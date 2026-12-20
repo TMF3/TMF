@@ -63,21 +63,21 @@ class RscDisplayCurator {
                     h="1 * ((((safeZoneW / safeZoneH) min 1.2) / 1.2) / 25)";
                     SizeEx = "((((safeZoneW / safeZoneH) min 1.2) / 1.2) / 25) * 0.8";
                     text = "All Units";
-                    action = QUOTE(_this call FUNC(toggleAllUnitsZeus));
+                    onButtonClick = QUOTE(call FUNC(toggleAllUnitsZeus));
                     tooltip = "Toggle making AI units 'editable'";
                 };
                 class GVAR(toggleStaticsZeus): GVAR(toggleUnitsZeus) {
                     idc = IDC_ToggleStaticsZeus;
                     x ="9 * (((safeZoneW / safeZoneH) min 1.2) / 40)";
                     text = "Static Objects";
-                    action = QUOTE(_this call FUNC(toggleAllStaticsZeus));
+                    onButtonClick = QUOTE(call FUNC(toggleAllStaticsZeus));
                     tooltip = "Toggle making Static objects 'editable'";
                 };
                 class GVAR(toggleACRESpectator): GVAR(toggleStaticsZeus) {
                     idc = IDC_ToggleACRESpectator;
                     x ="14 * (((safeZoneW / safeZoneH) min 1.2) / 40)";
                     text = "ACRE Spectator";
-                    action = QUOTE(_this call FUNC(toggleACRESpectator));
+                    onButtonClick = QUOTE(call FUNC(toggleACRESpectator));
                     tooltip = "Toggle ACRE Spectator, allowing you to hear specators and in-game players via the Zeus interface.";
                 };
             };
