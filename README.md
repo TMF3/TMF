@@ -34,7 +34,9 @@ Every pull request gets a signed build, which can be downloaded from the artifac
 To make a release:
 1. Update the version in `addons/main/script_mod.hpp` and merge it
 2. Push a tag with the same version, for example `v1.0.0`
-3. Review and publish the draft release that CI creates
+3. Review and publish the draft release that CI creates, this also updates the [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=2049316130) item
+
+Releases are signed with a new key each time. Servers have to install the `.bikey` from the `keys` folder when they update.
 
 ## Discord
 [![Discord](https://img.shields.io/discord/162548584342880256.svg)](https://discord.gg/0uICmkBFR3w3dKbJ)

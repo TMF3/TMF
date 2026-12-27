@@ -70,6 +70,11 @@ jobs:
           echo "version=$version" >> "$GITHUB_OUTPUT"
       - name: Run HEMTT release
         run: hemtt release
+      - name: Verify signatures
+        run: |
+          for pbo in .hemttout/release/addons/*.pbo; do
+            hemtt utils verify "$pbo" .hemttout/release/keys/*.bikey
+          done
       - name: Upload build
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
