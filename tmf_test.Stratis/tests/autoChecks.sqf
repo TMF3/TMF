@@ -33,9 +33,9 @@ private _garrison = testGarrison getVariable ["spawned_units", []];
 private _wrong = _garrison select {side _x != independent};
 ["Garrison units are on their group's side", _garrison isNotEqualTo [] && _wrong isEqualTo [], format ["%1 wrong", count _wrong]] call _fnc_check;
 
-// Ambient vehicles
-private _ambient = (testAmbient getVariable ["TMF_modules_spawnedVehicles", []]) select {alive _x};
-["Ambient vehicles spawned", count _ambient >= 10, format ["%1 vehicles, 10 wanted", count _ambient]] call _fnc_check;
+// Ambient vehicles. Counts deleted ones too, the module removes vehicles that get launched when they spawn
+private _ambient = testAmbient getVariable ["TMF_modules_spawnedVehicles", []];
+["Ambient vehicles spawned", count _ambient == 10, format ["%1 vehicles, 10 wanted, %2 left", count _ambient, {alive _x} count _ambient]] call _fnc_check;
 
 // Waves. The handler runs on the machine that spawns the wave (server or headless client)
 {
