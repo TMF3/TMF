@@ -12,7 +12,6 @@ if(_vehicle == _caller) exitWith {
     hint "You have to be in the vehicle";
 };
 _vehicle setFuel 0;
-private _initalDamage = damage _vehicle;
 while {damage _vehicle > 0} do {
     _vehicle setDamage (damage _vehicle - _repairPerTick);
     hint "Repairing";
