@@ -18,6 +18,8 @@ PREP(init);
 PREP(isOpen);
 PREP(keyHandler);
 PREP(updateGroupCache);
+PREP(updateGroupControl);
+PREP(updateGroupNode);
 PREP(menuHandler);
 PREP(mouseHandler);
 PREP(onMapClick);

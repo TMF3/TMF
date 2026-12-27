@@ -32,6 +32,20 @@ if(!isNil QGVAR(unit) && {player == GVAR(unit)}) exitWith {
     call _fnc_openDialog;
 };
 
+// Save information about the unit now, the body and its group can be gone after the waits below
+private _dataUnit = [_oldUnit, _unit] select (isNull _oldUnit); // JIP players have no old unit
+private _group = group _dataUnit;
+private _unitData = _dataUnit getVariable [QGVAR(unitData), [
+    _group,
+    _dataUnit getVariable [QEGVAR(assignGear,faction),""],
+    _dataUnit getVariable [QEGVAR(assignGear,role),""],
+    side _group,
+    getPos _dataUnit,
+    objectParent _dataUnit,
+    [groupId _group, _group getVariable ["TMF_groupMarker", []], _group getVariable ["TMF_OrbatParent", -1]],
+    [_dataUnit] call EFUNC(orbat,getFaction)
+]];
+
 // Wait until mission is loaded properly. Prevents JIP issues.
 waitUntil {!isNull ([] call BIS_fnc_DisplayMission)};
 
@@ -53,11 +67,14 @@ if(_isJip) then {
     };
 };
 
-if(isNil QGVAR(unit)) then {GVAR(unit) = objNull};
-
-
 // Create a Virtual Agent to act as our player to make sure we get to keep Draw3D
-if(isNull GVAR(unit) || (typeOf GVAR(unit) isNotEqualTo QGVAR(unit))) then {
+// Unscheduled, as creating the unit starts this function again and that must not create a second unit
+isNil {
+    if (isNil QGVAR(unit)) then { GVAR(unit) = objNull; };
+
+    if (!isNull GVAR(unit) && {typeOf GVAR(unit) isEqualTo QGVAR(unit)}) exitWith {
+        selectPlayer GVAR(unit);
+    };
 
     if (isNull GVAR(group)) then { /* Incase spectator group is null */
         createCenter sideLogic;
@@ -72,41 +89,23 @@ if(isNull GVAR(unit) || (typeOf GVAR(unit) isNotEqualTo QGVAR(unit))) then {
     };
 
     private _newUnit = (GVAR(group)) createUnit [QGVAR(unit), [0,0,5], [], 0, "FORM"];
-    if (isNull _newUnit) then {
+    if (isNull _newUnit) exitWith {
         // Unable to create new unit - Usually if too many groups for sideLogic exist.
-
         GVAR(unit) = _oldUnit;
-    }
-    else {
-        _newUnit allowDamage false;
-        _newUnit hideObjectGlobal true;
-        _newUnit enableSimulationGlobal false;
-        _newUnit setPos [0,0,5];
-
-        // save some infomation regarding the units death and role etc.
-        _newUnit setVariable [QGVAR(name),profileName,true];
-
-        _newUnit setVariable [QGVAR(unitData),
-            [
-                group _oldUnit,
-                _oldUnit getVariable [QEGVAR(assignGear,faction),""],
-                _oldUnit getVariable [QEGVAR(assignGear,role),""],
-                side (group _oldUnit),
-                getPos _oldUnit,
-                objectParent _oldUnit
-            ],
-            true
-        ];
-
-        selectPlayer _newUnit;
-        GVAR(unit) = _newUnit;
     };
-}
-else {
-    selectPlayer GVAR(unit);
+
+    _newUnit allowDamage false;
+    _newUnit hideObjectGlobal true;
+    _newUnit enableSimulationGlobal false;
+    _newUnit setPos [0,0,5];
+
+    // save some infomation regarding the units death and role etc.
+    _newUnit setVariable [QGVAR(name),profileName,true];
+    _newUnit setVariable [QGVAR(unitData),_unitData,true];
+
+    selectPlayer _newUnit;
+    GVAR(unit) = _newUnit;
 };
-
-
 
 // If oldunit is null set a new starting target
 if(isNull _oldUnit ) then {_oldUnit = allUnits select 0};
