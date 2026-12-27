@@ -6,6 +6,7 @@ Covers the pull request checklist. Not part of the released mod.
 |---|---|
 | Automatic checks only (about 90 s, no game window) | `hemtt build`, then `.\tools\test_server.ps1 -Auto` |
 | Full test with a headless client | `hemtt build`, then `.\tools\test_server.ps1`, and log in with `#login tmf` |
+| With a test player on CSAT, in a second window on the same PC | `.\tools\test_server.ps1 -Players 2` |
 | In Eden | `hemtt launch test` |
 
 ## Automatic checks
