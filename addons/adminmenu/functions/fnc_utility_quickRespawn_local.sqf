@@ -12,7 +12,9 @@ if (_oldUnitdata isEqualType []) then {
         case independent: {"I_soldier_F"};
         default {"C_man_1"};
     };
-    private _newUnit = _group createUnit [_unitType, _pos, [], 0, "NONE"];
+    // The old group can be gone or on another machine, so use a local one until the player is in the unit
+    private _localGroup = createGroup [[_side, civilian] select (_side isEqualTo sideUnknown), true];
+    private _newUnit = _localGroup createUnit [_unitType, _pos, [], 0, "NONE"];
     _newUnit setVariable [QGVARMAIN(isRespawnUnit), true];
 
     if (!isNull _objectParent && {alive _objectParent}) then {
@@ -23,7 +25,11 @@ if (_oldUnitdata isEqualType []) then {
         [_newUnit, _faction, _role] call EFUNC(assignGear,assignGear);
     };
 
+    selectPlayer _newUnit;
     deleteVehicle _oldUnit;
+    if (!isNull _group) then {
+        [_newUnit] joinSilent _group;
+    };
 
     // Re-enable other text/marker channels
     private _radioChannelIndexSpectator = missionNamespace getVariable [QEGVAR(spectator,radioChannel), -1];
@@ -36,8 +42,10 @@ if (_oldUnitdata isEqualType []) then {
 
 
     [{ // Close spectator
-        while {dialog} do {closeDialog 0;};
-        [_this select 1] call CBA_fnc_removePerFrameHandler;
+        if (!dialog) exitWith {
+            [_this select 1] call CBA_fnc_removePerFrameHandler;
+        };
+        closeDialog 0;
     }, 0, 0] call CBA_fnc_addPerFrameHandler;
 
     // ACRE setup
