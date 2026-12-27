@@ -29,6 +29,8 @@ TMF is built with [HEMTT](https://hemtt.dev). Before opening a pull request, run
 hemtt check --error-on-all
 ```
 
+The [test mission](tmf_test.Stratis/README.md) checks modules and waves on a local dedicated server, and has steps for testing the rest by hand.
+
 Every pull request gets a signed build, which can be downloaded from the artifacts of its CI run.
 
 To make a release:

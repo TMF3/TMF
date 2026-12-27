@@ -5,3 +5,7 @@ workshop = [
     "751965892", # ACRE2
 ]
 # HEMTT already passes -skipIntro -noSplash -showScriptErrors -debug and -filePatching
+
+[test]
+extends = "default"
+mission = "tmf_test.Stratis" # Test mission for the pull request checklist
