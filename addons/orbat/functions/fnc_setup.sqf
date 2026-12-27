@@ -119,7 +119,7 @@ _validParents = _validParents - [-1];
 private _playableUnits = (playableUnits+switchableUnits);
 
 {
-    if ({_x in _playableUnits} count (units _x) > 0) then {
+    if ((units _x) findIf {_x in _playableUnits} != -1) then {
         private _var = _x getVariable ["TMF_OrbatParent",-1];
         if (_var in _validParents) then {
             _toPlace pushBack [_var, _x];

@@ -1,5 +1,6 @@
 
 #include "\x\tmf\addons\orbat\script_component.hpp"
+#pragma hemtt ignore_variables ["_mode"] // Defined by the calling code
 TRACE_1("OrbatSettings moveAny",_params);
 with uiNamespace do {
     private _ctrlTree = OrbatSettings_ctrlGroup controlsGroupCtrl 102;
@@ -234,7 +235,7 @@ with uiNamespace do {
             {
                 _x params ["","_entry"];
                 if (_entry isEqualType []) then {
-                    [_entry, _myLocation] call fn_processTreeEntry;
+                    [_entry, _location] call fn_processTreeEntry;
                 };
             } forEach orbat_queue;
         };

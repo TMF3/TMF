@@ -86,7 +86,7 @@ _validParents = _validParents - [-1];
 private _playableUnits = (playableUnits+switchableUnits);
 {
     private _var = _x getVariable ["TMF_OrbatParent",-1];
-    if ({_x in _playableUnits} count (units _x) > 0) then {
+    if ((units _x) findIf {_x in _playableUnits} != -1) then {
         if (_var in _validParents) then {
             _toPlace pushBack [_var, _x];
         } else {
@@ -269,10 +269,12 @@ _fnc_processOrbatTrackerBriefingRawData = {
                             case "Cannon";
                             case "Launcher";
                             case "RocketLauncher": {
-                                if ((getNumber (configFile >> "CfgWeapons" >> (primaryWeapon _x) >> "rhs_disposable") == 1) or
+                                ["\x\tmf\addons\orbat\weapon_textures\mat", "\x\tmf\addons\orbat\weapon_textures\lat"] select (
+                                    (getNumber (configFile >> "CfgWeapons" >> (primaryWeapon _x) >> "rhs_disposable") == 1) or
                                     (getNumber (configFile >> "CfgWeapons" >> (primaryWeapon _x) >> "tf47_disposable") == 1) or
                                     (isText (configFile >> "CfgWeapons" >> (primaryWeapon _x) >> "UK3CB_used_launcher")) or
-                                    (isText (configFile >> "CfgWeapons" >> (primaryWeapon _x) >> "ACE_UsedTube"))) then {"\x\tmf\addons\orbat\weapon_textures\lat"} else {"\x\tmf\addons\orbat\weapon_textures\mat"}
+                                    (isText (configFile >> "CfgWeapons" >> (primaryWeapon _x) >> "ACE_UsedTube"))
+                                )
                                 };
                             case "GrenadeLauncher": {"\x\tmf\addons\orbat\weapon_textures\gl"};
                             case "MissileLauncher": {"\x\tmf\addons\orbat\weapon_textures\hat"};
@@ -280,7 +282,7 @@ _fnc_processOrbatTrackerBriefingRawData = {
                             case "SubmachineGun":{"\x\tmf\addons\orbat\weapon_textures\smg"};
                             case "Shotgun":{"\x\tmf\addons\orbat\weapon_textures\shotgun"};
                             case "AssaultRifle"; //{"\x\tmf\addons\orbat\weapon_textures\carbine"}; carbine too hard to know
-                            default {if (_bipod != "") then {"\x\tmf\addons\orbat\weapon_textures\dmr"} else { "\x\tmf\addons\orbat\weapon_textures\rifleman"}};
+                            default {["\x\tmf\addons\orbat\weapon_textures\rifleman", "\x\tmf\addons\orbat\weapon_textures\dmr"] select (_bipod != "")};
                             //"AssaultRifle"
                         };
                         // Handle grenadiers
@@ -314,10 +316,12 @@ _fnc_processOrbatTrackerBriefingRawData = {
                             case "Cannon";
                             case "Launcher";
                             case "RocketLauncher": {
-                                if ((getNumber (configFile >> "CfgWeapons" >> (secondaryWeapon _x) >> "rhs_disposable") == 1) or
+                                ["\x\tmf\addons\orbat\weapon_textures\mat", "\x\tmf\addons\orbat\weapon_textures\lat"] select (
+                                    (getNumber (configFile >> "CfgWeapons" >> (secondaryWeapon _x) >> "rhs_disposable") == 1) or
                                     (getNumber (configFile >> "CfgWeapons" >> (secondaryWeapon _x) >> "tf47_disposable") == 1) or
                                     (isText (configFile >> "CfgWeapons" >> (secondaryWeapon _x) >> "UK3CB_used_launcher")) or
-                                    (isText (configFile >> "CfgWeapons" >> (secondaryWeapon _x) >> "ACE_UsedTube"))) then {"\x\tmf\addons\orbat\weapon_textures\lat"} else {"\x\tmf\addons\orbat\weapon_textures\mat"}
+                                    (isText (configFile >> "CfgWeapons" >> (secondaryWeapon _x) >> "ACE_UsedTube"))
+                                )
                                 };
                             case "GrenadeLauncher": {"\x\tmf\addons\orbat\weapon_textures\gl"};
                             case "MissileLauncher": {"\x\tmf\addons\orbat\weapon_textures\hat"};
@@ -400,5 +404,4 @@ _fnc_processOrbatTrackerBriefingRawData = {
 private _briefingText = [_ourData, ""] call _fnc_processOrbatTrackerBriefingRawData;
 _briefingText = "Note: This is only valid at time of creation.<br/><font size='18'>ORBAT:</font><br/>" + _briefingText;
 _unit createDiaryRecord ["diary", ["ORBAT", _briefingText]];
-_fnc_processOrbatTrackerBriefingRawData = nil;
 

@@ -4,7 +4,7 @@ TRACE_1("OrbatSettings treeEditClick",_params);
 with uiNamespace do {
 
     private _ctrlTree = OrbatSettings_ctrlGroup controlsGroupCtrl 102;
-    if ( count (tvCurSel _ctrlTree) == 0 ) exitWith {};
+    if (tvCurSel _ctrlTree isEqualTo []) exitWith {};
 
     private _treeSel = tvCurSel _ctrlTree;
     private _value = OrbatTree_Data select (_ctrlTree tvValue _treeSel);

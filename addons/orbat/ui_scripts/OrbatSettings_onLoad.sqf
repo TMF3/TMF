@@ -1,4 +1,5 @@
 #include "\x\tmf\addons\orbat\script_component.hpp"
+#pragma hemtt ignore_variables ["_params"] // Defined by the calling code
 TRACE_1("OrbatSettings onLoad",_params);
 //Add EH On touch
 private _ctrlGroup = _params select 0;
@@ -6,7 +7,7 @@ OrbatSettings_ctrlGroup = _ctrlGroup;
 
 private _playableUnits = playableUnits;
 _playableUnits pushBackUnique player;
-cacheAllPlayerGroups = allGroups select {{_x in _playableUnits} count (units _x) > 0};
+cacheAllPlayerGroups = allGroups select {(units _x) findIf {_x in _playableUnits} != -1};
 
 _ctrlGroup ctrlAddEventHandler ["SetFocus",{with uiNamespace do {OrbatSettings_ctrlGroup = _this select 0;};}];
 _ctrlGroup ctrlAddEventHandler ["KillFocus",{with uiNamespace do {OrbatSettings_ctrlGroup = nil;};}];

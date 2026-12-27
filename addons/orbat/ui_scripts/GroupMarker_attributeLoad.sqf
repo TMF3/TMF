@@ -1,4 +1,5 @@
 #include "\x\tmf\addons\orbat\script_component.hpp"
+#pragma hemtt ignore_variables ["_params", "_value"] // Defined by the calling code
 private _ctrlGroup = _params;
 
 private _groupMarkerArray = _value;
@@ -37,7 +38,7 @@ if (count _groupMarkerArray > 0) then {
     };
     _ctrlNameEdit ctrlSetText _mName;
 } else {
-    if (count (get3DENSelected "group") > 0) then {
+    if ((get3DENSelected "group") isNotEqualTo []) then {
         private _entity = (get3DENSelected "group") select 0;
         _ctrlNameEdit ctrlSetText (groupId _entity);
     };

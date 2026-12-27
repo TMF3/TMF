@@ -5,7 +5,7 @@ with uiNamespace do {
     private _ctrlTree = OrbatSettings_ctrlGroup controlsGroupCtrl 102;
     private _treeSel = tvCurSel _ctrlTree;
 
-    if (count _treeSel == 0) exitWith {};
+    if (_treeSel isEqualTo []) exitWith {};
     private _value =  OrbatTree_Data select (_ctrlTree tvValue _treeSel);
 
     if (_value isEqualType 0) then {

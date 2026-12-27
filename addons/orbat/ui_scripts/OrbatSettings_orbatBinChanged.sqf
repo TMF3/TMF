@@ -1,5 +1,6 @@
 
 #include "\x\tmf\addons\orbat\script_component.hpp"
+#pragma hemtt ignore_variables ["_params"] // Defined by the calling code
 TRACE_1("OrbatSettings orbatBinChanged",_params);
 if ((_params select 1)==0)then { //side
     with uiNamespace do {
