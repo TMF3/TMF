@@ -56,7 +56,7 @@ switch _input do {
             };
         } forEach (allPlayers);
 
-        if (count _missionConfig > 0) then {
+        if (_missionConfig isNotEqualTo []) then {
             private _players = 0;
             {
                 private _factionName = (toLower(configName _x));
@@ -389,7 +389,7 @@ switch _input do {
             respawnMenuRoles pushBack [_configName,_displayName];
             _control lbSetData [_index,_configName];
         } forEach _classes;
-        if (count _classes > 0) then {
+        if (_classes isNotEqualTo []) then {
             _control lbSetCurSel 0;
         };
 
@@ -522,7 +522,7 @@ switch _input do {
             if (playableUnits isNotEqualTo []) then {
                 _pos = getPos (playableUnits select 0);
             } else {
-                if (count allUnits > 0) then {
+                if (allUnits isNotEqualTo []) then {
                     _pos = getPos (allUnits select 0);
                 };
             };                          

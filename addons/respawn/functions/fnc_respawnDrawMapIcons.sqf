@@ -7,7 +7,7 @@ params["_fullmapWindow"];
     if(alive _x) then {
         private _name = "";
         if(isPlayer _x) then {_name = name _x};
-        if(leader _x == _x && {isPlayer _x} count units _x > 0) then {_name = format["%1 - %2",toString(toArray(groupId (group _x)) - [45]),_name]};
+        if(leader _x == _x && (units _x) findIf {isPlayer _x} != -1) then {_name = format["%1 - %2",toString(toArray(groupId (group _x)) - [45]),_name]};
         if(!isNull objectParent _x && crew (vehicle _x) select 0 == _x || isNull objectParent _x) then
         {
             private _icon = (vehicle _x getVariable ["f_cam_icon",""]);
