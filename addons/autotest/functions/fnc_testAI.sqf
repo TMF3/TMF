@@ -1,4 +1,5 @@
 #include "\x\tmf\addons\autotest\script_component.hpp"
+#pragma hemtt ignore_variables ["_test"] // Defined by the calling code
 
 // AI Numbers check
 private _output = [];
