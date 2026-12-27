@@ -2,8 +2,8 @@
 
 // Defines
 #include "\a3\ui_f\hpp\defineDIKCodes.inc"
-#include "\a3\3den\UI\macros.inc"
-#include "\a3\3den\UI\resincl.inc"
+#include "\a3\3DEN\UI\macros.inc"
+#include "\a3\3DEN\UI\resincl.inc"
 
 
 #define MSGBOX_W    100

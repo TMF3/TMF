@@ -11,7 +11,7 @@ private _onroad = cbChecked (_display displayCtrl 1340);
 
 private _groups = get3DENSelected "Group";
 private _over = get3DENMouseOver;
-if(count _over > 0 && {(_over select 0) == "Group"}) then {_groups pushBackUnique (_over select 1)};
+if(_over isNotEqualTo [] && {(_over select 0) == "Group"}) then {_groups pushBackUnique (_over select 1)};
 {
     [_x,getPos leader _x,_type,_radius,_points,_onroad] call FUNC(patrol);
 } forEach _groups;
