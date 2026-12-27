@@ -1,5 +1,8 @@
 #include "\x\tmf\addons\safeStart\script_component.hpp"
 
+// Serialized by CBA_fnc_createPerFrameHandlerObject (see fnc_init.sqf), making these private breaks safestart
+#pragma hemtt ignore_variables ["_textCtrl", "_playerAction", "_firedEH"]
+
 // Set timer variable
 _this setVariable ["timer", _this getVariable ["params", -1]];
 
