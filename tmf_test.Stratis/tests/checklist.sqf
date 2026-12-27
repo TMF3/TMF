@@ -7,7 +7,7 @@ player createDiarySubject ["TMFTest", "PR tests"];
 private _records = [
     ["1. Start here", "The automatic checks take about 80 seconds. Read the result on the info stand next to the start position, every line should say PASS.<br/><br/>Log in as admin (#login tmf on the test server) for the admin menu steps. The info stand also has shortcuts for the steps below."],
     ["2. Briefing", "The credits page shows version 2.0.0 and a build date.<br/><br/>The ORBAT page shows NATO CO, A and B with their markers, and an icon for the launchers of the AT soldiers."],
-    ["3. Safe start", "Use the stand to start a safe start. The banner and countdown are not cut off, and dry-firing shows the text.<br/><br/>When it ends you can fire again."],
+    ["3. Safe start", "Use the stand to start a safe start. The banner and countdown are not cut off, and trying to fire shows a cross on the crosshair.<br/><br/>When it ends you can fire again."],
     ["4. Chat", "Injure all players at the stand, then write #heal all. Everyone is healed and 'Healed everyone' shows once.<br/><br/>Repeat with ACE loaded.<br/><br/>#loadout finds your faction."],
     ["5. Admin menu: players", "Teleport a player on foot, then one sitting in the Hunter without a gun.<br/><br/>Heal a player and use quick respawn on a dead player."],
     ["6. Admin menu: radios", "You are on network 2 (blu_f), CSAT players are on network 1 (opf_f). In the radio tool, tick a radio, tick the network box, select network 2 and give it to a CSAT player.<br/><br/>Use Show the radio frequencies of all players on the info stand. The new radio is on NATO, the one they already had is still on CSAT."],
