@@ -1,6 +1,6 @@
 name: Release
 
-# Push a tag such as v1.0.0 to build a draft release.
+# Push a tag such as v2.0.0 to build a draft release.
 # The tag has to match the version in addons/main/script_mod.hpp.
 on:
   push:
@@ -28,8 +28,9 @@ jobs:
     steps:
       - name: Check that the tag matches the mod version
         run: |
-          if [ "$TAG" != "v${BUILD_VERSION%%-*}" ]; then
-            echo "::error::Tag $TAG doesn't match version ${BUILD_VERSION%%-*} in addons/main/script_mod.hpp"
+          version="$(echo "$BUILD_VERSION" | cut -d. -f1-3)" # Without the build date and git hash
+          if [ "$TAG" != "v$version" ]; then
+            echo "::error::Tag $TAG doesn't match version $version in addons/main/script_mod.hpp"
             exit 1
           fi
       - name: Download build

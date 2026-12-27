@@ -10,7 +10,7 @@ on:
   workflow_call: # Used by release.yml
     outputs:
       version:
-        description: Version of the built mod, including the git hash
+        description: Version of the built mod, including the build date and git hash
         value: ${{ jobs.build.outputs.version }}
 
 permissions:
@@ -63,13 +63,13 @@ jobs:
           persist-credentials: false
       - name: Setup HEMTT
         uses: ./.github/actions/setup-hemtt
-      - name: Read version
-        id: version
-        run: |
-          version="$(hemtt value project.version)"
-          echo "version=$version" >> "$GITHUB_OUTPUT"
       - name: Run HEMTT release
         run: hemtt release
+      - name: Read version # From the zip name, as the build date is only set during the build
+        id: version
+        run: |
+          zip="$(basename releases/tmf-[0-9]*.zip .zip)"
+          echo "version=${zip#tmf-}" >> "$GITHUB_OUTPUT"
       - name: Verify signatures
         run: |
           for pbo in .hemttout/release/addons/*.pbo; do

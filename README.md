@@ -32,8 +32,8 @@ hemtt check --error-on-all
 Every pull request gets a signed build, which can be downloaded from the artifacts of its CI run.
 
 To make a release:
-1. Update the version in `addons/main/script_mod.hpp` and merge it
-2. Push a tag with the same version, for example `v1.0.0`
+1. Update `MAJOR`, `MINOR` or `PATCH` in `addons/main/script_mod.hpp` and merge it, `BUILD` is set to the build date automatically
+2. Push a tag with the same version, for example `v2.0.0`
 3. Review and publish the draft release that CI creates, this also updates the [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=2049316130) item
 
 Releases are signed with a new key each time. Servers have to install the `.bikey` from the `keys` folder when they update.
