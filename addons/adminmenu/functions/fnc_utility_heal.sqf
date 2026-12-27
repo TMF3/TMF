@@ -3,8 +3,8 @@
 if (!isNil "ace_medical_treatment_fnc_fullHeal") then {
     {
         [player, _x] call ace_medical_treatment_fnc_fullHeal;
-        (format ["[TMF Admin Menu] Your health was restored by '%1'", profileName]) remoteExec ["systemChat", _x];
     } forEach GVAR(utilityData);
+    (format ["[TMF Admin Menu] Your health was restored by '%1'", profileName]) remoteExec ["systemChat", GVAR(utilityData)];
 } else {
     {
         _x setDamage 0;

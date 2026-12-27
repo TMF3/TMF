@@ -61,7 +61,7 @@ _ctrlMap ctrlAddEventHandler ["MouseButtonClick", {
 
                     "[TMF Admin Menu] You were paradropped" remoteExec ["systemChat", _unit];
                 } else {
-                    _unit setVehiclePosition [_pos, [], 0, "FORM"];
+                    _unit setVehiclePosition [_pos, [], 0, "NONE"];
                     "[TMF Admin Menu] You were teleported" remoteExec ["systemChat", _unit];
                 };
             } else { // vehicles
@@ -86,7 +86,7 @@ _ctrlMap ctrlAddEventHandler ["MouseButtonClick", {
                         [_unit, _velocity] remoteExec ["setVelocity", _unit];
                     };
                 } else {
-                    _unit setVehiclePosition [_pos, [], 0, "FORM"];
+                    _unit setVehiclePosition [_pos, [], 0, "NONE"];
                 };
 
                 private _crew = crew _unit;
