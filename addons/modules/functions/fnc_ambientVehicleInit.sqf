@@ -153,9 +153,7 @@ switch _mode do {
 
         // Clean up objects later
         [{
-            {
-                deleteVehicle _x;
-            } forEach _this;
+            deleteVehicle _this;
         }, _syncedObjects] call CBA_fnc_execNextFrame;
 
         TRACE_2("Ambient Vehicle PreInit run with result",_vehicleTypes,_area);
@@ -173,9 +171,7 @@ switch _mode do {
             ["_area", objNull]
         ];
 
-        {
-            deleteVehicle _x;
-        } forEach (_logic getVariable [QGVAR(spawnedVehicles), []]);
+        deleteVehicle (_logic getVariable [QGVAR(spawnedVehicles), []]);
 
         private _vehicles = [_area, _vehicleTypes, _vehicleNumber, _spacing] call FUNC(createAmbientVehicles);
         {
@@ -187,9 +183,7 @@ switch _mode do {
 
     // When removed from the world (i.e., by deletion or undoing creation)
     case "unregisteredFromWorld3DEN": {
-        {
-            deleteVehicle _x;
-        } forEach (_logic getVariable [QGVAR(spawnedVehicles), []]);
+        deleteVehicle (_logic getVariable [QGVAR(spawnedVehicles), []]);
     };
 };
 true
