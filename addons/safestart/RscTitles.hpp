@@ -28,20 +28,20 @@ class RscTitles {
         duration = 0.3;
         fadein = 0;
         fadeout = 0.3;
+        onLoad = QUOTE(uiNamespace setVariable [ARR_2(QUOTE(QGVAR(refusefire)),_this select 0)];);
         movingEnable = 0;
         class controls {
-            class Text : RscText
+            // Moved to the crosshair by FUNC(showRefuseFire)
+            class Cross : RscPicture
             {
-                text = "X"; //--- ToDo: Localize;
-                x = QUOTE(safeZoneX);
-                y = "safeZoneY + 0.825 * safeZoneH";
-                w = QUOTE(safeZoneW);
-                h = "3.5 * ((((safeZoneW / safeZoneH) min 1.2) / 1.2) / 25)";
-                style = 0x02;
-                SizeEx = "(((((safeZoneW / safeZoneH) min 1.2) / 1.2) / 25) * 3)";
+                idc = 101;
+                text = "\a3\ui_f\data\GUI\Rsc\RscDisplayArcadeMap\icon_exit_cross_ca.paa";
+                x = "0.5 - 0.75 * ((((safeZoneW / safeZoneH) min 1.2) / 40))";
+                y = "0.5 - 0.75 * ((((safeZoneW / safeZoneH) min 1.2) / 1.2) / 25)";
+                w = "1.5 * ((((safeZoneW / safeZoneH) min 1.2) / 40))";
+                h = "1.5 * ((((safeZoneW / safeZoneH) min 1.2) / 1.2) / 25)";
                 colorText[] = {1,1,1,1};
                 shadow = 2;
-                font = "EtelkaMonospaceProBold";
             };
         };
     };

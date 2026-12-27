@@ -33,10 +33,7 @@ _textCtrl = (uiNamespace getVariable [QGVAR(display),displayNull]) displayCtrl 1
 // Disable left click
 private _fn_leftClick = {
     LOG("Attempted for fire during safestart");
-    5412 cutRsc [QGVAR(refusefire),"PLAIN"];
-    if (GVAR(triggerSound)) then {
-        playSound3D ['a3\sounds_f\weapons\Other\dry9.wss', _this select 0];
-    };
+    [] call FUNC(showRefuseFire);
 };
 if !(isNil "ace_interaction_fnc_showMouseHint") then {
 
@@ -72,11 +69,7 @@ _firedEH = player addEventHandler ["Fired",{
         LOG("Attempted to throw grenade during safestart");
         player addMagazine (_this select 5);
 
-        5412 cutRsc [QGVAR(refusefire),"PLAIN"];
-
-        if (GVAR(triggerSound)) then {
-            playSound3D ['a3\sounds_f\weapons\Other\dry9.wss', _this select 0];
-        };
+        [] call FUNC(showRefuseFire);
     };
 }];
 

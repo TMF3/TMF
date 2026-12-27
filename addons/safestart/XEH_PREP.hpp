@@ -5,3 +5,4 @@ PREP(briefingText);
 PREP(end);
 PREP(set);
 PREP(timeRemaining);
+PREP(showRefuseFire);

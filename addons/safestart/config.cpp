@@ -21,6 +21,7 @@ class CfgPatches
 #include "CfgNonAIVehicles.hpp"
 
 class RscText;
+class RscPicture;
 class RscDisplayMainMap;
 #include "RscDisplayGetReady.hpp"
 #include "RscTitles.hpp"
