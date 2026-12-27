@@ -42,7 +42,7 @@ _unitListControl tvSetPictureColor [[_index], _color];
     };
 } forEach (units _grp);
 
-if({isPlayer _x} count (units _grp) > 0) then {
+if((units _grp) findIf {isPlayer _x} != -1) then {
     _unitListControl tvExpand [_index];
 };
 

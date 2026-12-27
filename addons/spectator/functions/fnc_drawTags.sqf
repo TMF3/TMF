@@ -24,7 +24,7 @@ private _screenSize = [(0.04 * (safeZoneW min (safeZoneH * 4 / 3))), (0.01 * saf
     // check if the average pos is on the screen
     private _screenPos = worldToScreen _grpPos;
     private _distToCam = _grpPos distance _camPos;
-    private _render = (GVAR(showGroupMarkers) == 1 || !_isAI) && {count _screenPos > 0 && _distToCam <= _viewDistance};
+    private _render = (GVAR(showGroupMarkers) == 1 || !_isAI) && {_screenPos isNotEqualTo [] && _distToCam <= _viewDistance};
 
     // circumevent the restriction on storing controls in namespace
     private _control = _x getVariable [QGVAR(tagControl), [controlNull]] select 0;
@@ -62,7 +62,7 @@ private _screenSize = [(0.04 * (safeZoneW min (safeZoneH * 4 / 3))), (0.01 * saf
 
                 // circumevent the restriction on storing controls in namespace
 
-                if (count _screenPos > 0 && _distToCam <= 500) then {
+                if (_screenPos isNotEqualTo [] && _distToCam <= 500) then {
                     if (isNull _control) then {
                         [_x] call FUNC(createUnitControl);
                         _control = _x getVariable [QGVAR(tagControl), [controlNull]] select 0;
@@ -117,7 +117,7 @@ private _screenSize = [(0.04 * (safeZoneW min (safeZoneH * 4 / 3))), (0.01 * saf
     private _screenPos = worldToScreen _pos;
     private _distToCam = _pos distance _camPos;
 
-    if (alive _x && { count _screenPos > 0 } && {({alive _x} count crew _x) > 0} && {_distToCam <= 500} ) then {
+    if (alive _x && { _screenPos isNotEqualTo [] } && {crew _x findIf {alive _x} != -1} && {_distToCam <= 500} ) then {
         private _color = (side _x) call CFUNC(sideToColor);
         private _hasFired = _x getVariable [QGVAR(fired), 0];
         if (_hasFired > 0) then {
