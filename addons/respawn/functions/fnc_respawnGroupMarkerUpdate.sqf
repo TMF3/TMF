@@ -16,14 +16,8 @@ if (isNil QGVAR(respawnedGroupsMarkerData)) exitWith {};
         //If not add the new group.
         if (!_found) then {
           //Check if we should be adding the group.
-            private _toAdd = false;
-            if(_entity isEqualType grpNull) then {
-                _toAdd = faction player == faction leader _entity;
-            } else {
-                _toAdd = faction player == faction _entity;
-            };
-
-            if (_toAdd) then {
+            // Compare sides, as respawned units always have the default faction of their side
+            if (side group player == side _entity) then {
                // private _markerTexture = ((GVAR(respawnMenuMarkers) select (_x select 2)) select 0);
                 //private _markerColorRGB = (GVAR(respawnMenuMarkerColours) select (_x select 3)) select 0;
                 //private _size = [28,28];
