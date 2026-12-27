@@ -39,10 +39,10 @@ private _vehicles = [];
         private _sideStr = str (_side call EFUNC(common,sideToNum));
         _vehicles = vehicles select {((_x getVariable ["tmf_orbat_team",""]) param [0,""]) isEqualTo _sideStr};
     };
-    if ((faction (leader (group _unit)) isEqualTo _condition)) exitWith {
+    if ((([group _unit] call FUNC(getFaction)) isEqualTo _condition)) exitWith {
         private _faction = _condition;
         _ourIdx = _forEachIndex;
-        _groups = allGroups select {faction (leader _x) == _faction};
+        _groups = allGroups select {([_x] call FUNC(getFaction)) == _faction};
         _vehicles = vehicles select {((_x getVariable ["tmf_orbat_team",""]) param [0,""]) isEqualTo (toLower _faction)};
     };
 } forEach (GVAR(orbatRawData));

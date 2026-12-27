@@ -2,8 +2,16 @@
 
 params ["_group"];
 
-private _cachedData = _group getVariable ["TMF_groupMarker_Cached",-1];
-if (_cachedData isEqualTo -1) exitWith {
+// Only use the cached data while it is still correct, groups made during the mission get their data after they are created
+private _cacheKey = [
+    _group getVariable ["TMF_groupMarker",[]],
+    _group getVariable ["TMF_OrbatParent",-1],
+    groupId _group,
+    side _group,
+    [_group] call FUNC(getFaction)
+];
+(_group getVariable ["TMF_groupMarker_Cached",[]]) params [["_cachedKey",[]],["_cachedData",[]]];
+if (_cachedKey isNotEqualTo _cacheKey) exitWith {
     private _data = _group getVariable ["TMF_groupMarker",[]];
     if(_data isEqualType "") then {
         _data = call compile _data;
@@ -69,7 +77,7 @@ if (_cachedData isEqualTo -1) exitWith {
     if (count _data > 3) then {
         _data resize 3;
     };
-    _group setVariable ["TMF_groupMarker_Cached", _data];
+    _group setVariable ["TMF_groupMarker_Cached", [_cacheKey, _data]];
     _data;
 };
 

@@ -7,5 +7,6 @@ PREP(updateArray);
 PREP(createBriefingPage);
 PREP(getGroupMarkerData);
 PREP(findOrbatParent);
+PREP(getFaction);
 PREP(renameUnitAndGroups);
 PREP(loadTeams);
