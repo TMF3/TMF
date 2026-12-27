@@ -4,7 +4,7 @@ private _oldUnit = player;
 private _oldUnitdata = _oldUnit getVariable [QEGVAR(spectator,unitData), false];
 
 if (_oldUnitdata isEqualType []) then {
-    _oldUnitdata params ["_group", "_faction", "_role", "_side", "_pos", "_objectParent"];
+    _oldUnitdata params ["_group", "_faction", "_role", "_side", "_pos", "_objectParent", ["_groupData", []], ["_orbatFaction", ""]];
 
     private _unitType = switch (_side) do {
         case blufor: {"B_Soldier_F"};
@@ -16,6 +16,10 @@ if (_oldUnitdata isEqualType []) then {
     private _localGroup = createGroup [[_side, civilian] select (_side isEqualTo sideUnknown), true];
     private _newUnit = _localGroup createUnit [_unitType, _pos, [], 0, "NONE"];
     _newUnit setVariable [QGVARMAIN(isRespawnUnit), true];
+
+    if (_orbatFaction != "") then {
+        _newUnit setVariable [QEGVAR(orbat,faction), _orbatFaction, true];
+    };
 
     if (!isNull _objectParent && {alive _objectParent}) then {
         _newUnit moveInAny _objectParent;
@@ -29,6 +33,14 @@ if (_oldUnitdata isEqualType []) then {
     deleteVehicle _oldUnit;
     if (!isNull _group) then {
         [_newUnit] joinSilent _group;
+    } else {
+        // Give the new group the name and ORBAT marker of the old one
+        _groupData params [["_groupName", ""], ["_groupMarker", []], ["_orbatParent", -1]];
+        if (_groupName != "") then {
+            _localGroup setGroupIdGlobal [_groupName];
+        };
+        _localGroup setVariable ["TMF_groupMarker", _groupMarker, true];
+        _localGroup setVariable ["TMF_OrbatParent", _orbatParent, true];
     };
 
     // Re-enable other text/marker channels
