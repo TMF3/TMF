@@ -138,7 +138,7 @@ switch _mode do {
             _area = [getPos _area, _area getVariable "objectarea"] call BIS_fnc_getArea;
         };
 
-        _syncedObjects = _syncedObjects select {
+        private _templateObjects = _syncedObjects select {
             (_x call BIS_fnc_objectType) params ["_category", "_type"];
             _category in ["Vehicle", "VehicleAutonomous", "Object"] &&
             !(_type in [
@@ -147,14 +147,14 @@ switch _mode do {
                 "Seagull", "Sound", "Target", "Trigger", "UnknownObject", "VASI"
             ])
         };
-        private _vehicleTypes = _syncedObjects apply {
+        private _vehicleTypes = _templateObjects apply {
             typeOf _x
         };
 
         // Clean up objects later
         [{
             deleteVehicle _this;
-        }, _syncedObjects] call CBA_fnc_execNextFrame;
+        }, _templateObjects] call CBA_fnc_execNextFrame;
 
         TRACE_2("Ambient Vehicle PreInit run with result",_vehicleTypes,_area);
         _logic setVariable [QGVAR(data), [_vehicleTypes, _area]];
