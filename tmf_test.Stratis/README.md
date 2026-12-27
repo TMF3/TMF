@@ -23,7 +23,7 @@ They run on the server when the mission starts and write `TMF TEST PASS/FAIL/SKI
 Open the map and pick **PR tests**. The info stand has shortcuts, for example to start a safe start or injure all players.
 
 ## Steps in Eden
-- **ORBAT settings:** NATO CO, A and B and CSAT A have parents. Switch Side/Faction and press Cancel, the parents are still there when you open it again. Do the same with OK, they are cleared.
+- **ORBAT settings:** NATO CO, A and B and CSAT A have parents. Switch Side/Faction and press Switch in the warning: the tree stays the same. Cancel in the settings window goes back to Faction, OK keeps Side.
 - **Autotest:** it should warn about `testLongInit` (long init field) and report `HC3_not_playable` (headless client that is not playable). Both are placed on purpose.
 - **Ambient vehicles:** move and delete `testAmbient` in Agia Marina, the vehicles follow and disappear.
 - **AssignGear, ACRE2 settings and patrol:** use any of the player units.
