@@ -48,6 +48,9 @@ switch _mode do {
     case "onLoad": {
        #include "OrbatSettings_onLoad.sqf"
     };
+    case "onUnload": {
+       #include "OrbatSettings_onUnload.sqf"
+    };
     case "refreshTree": {
        #include "OrbatSettings_refreshTree.sqf"
     };

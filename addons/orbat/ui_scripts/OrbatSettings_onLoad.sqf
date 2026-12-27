@@ -9,6 +9,17 @@ private _playableUnits = playableUnits;
 _playableUnits pushBackUnique player;
 cacheAllPlayerGroups = allGroups select {(units _x) findIf {_x in _playableUnits} != -1};
 
+// The editor changes ORBAT parents right away, remember them so Cancel can restore them (see onUnload)
+OrbatSettings_oldParents = [];
+{
+    {
+        OrbatSettings_oldParents pushBack [_x, (_x get3DENAttribute "TMF_OrbatParent") param [0, -1]];
+    } forEach ([_x] + units _x);
+} forEach cacheAllPlayerGroups;
+{
+    OrbatSettings_oldParents pushBack [_x, (_x get3DENAttribute "TMF_OrbatParent") param [0, -1]];
+} forEach vehicles;
+
 _ctrlGroup ctrlAddEventHandler ["SetFocus",{with uiNamespace do {OrbatSettings_ctrlGroup = _this select 0;};}];
 _ctrlGroup ctrlAddEventHandler ["KillFocus",{with uiNamespace do {OrbatSettings_ctrlGroup = nil;};}];
 {(_ctrlGroup controlsGroupCtrl _x) ctrlShow true;} forEach (MAIN_IDCS);

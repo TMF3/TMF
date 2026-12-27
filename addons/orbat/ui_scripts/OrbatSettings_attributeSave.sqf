@@ -1,5 +1,6 @@
 
 #include "\x\tmf\addons\orbat\script_component.hpp"
+uiNamespace setVariable ["OrbatSettings_oldParents", []]; // Saved, so there is nothing to restore in onUnload
 private _array = +(uiNamespace getVariable "OrbatSettings_Array");
 if (count _array > 0) then {
     if ((((_array) select 0) select 0) isEqualType east) then {
