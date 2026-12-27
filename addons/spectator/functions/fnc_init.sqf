@@ -21,8 +21,15 @@ if (!isNil QGVAR(controls)) then {
     GVAR(controls) = [];
 };
 
+// This function runs more than once per death, but the dialog should only be opened once
+private _fnc_openDialog = {
+    if !([] call FUNC(isOpen)) then {
+        createDialog QGVAR(dialog);
+    };
+};
+
 if(!isNil QGVAR(unit) && {player == GVAR(unit)}) exitWith {
-    createDialog QGVAR(dialog);
+    call _fnc_openDialog;
 };
 
 // Wait until mission is loaded properly. Prevents JIP issues.
@@ -106,7 +113,7 @@ if(isNull _oldUnit ) then {_oldUnit = allUnits select 0};
 
 GVAR(entrySide) = side _oldUnit;
 
-if(!isNil QGVAR(freeCam) && {!isNull GVAR(freeCam)}) exitWith { createDialog QGVAR(dialog); };
+if(!isNil QGVAR(freeCam) && {!isNull GVAR(freeCam)}) exitWith { call _fnc_openDialog; };
 
 
 
@@ -229,7 +236,7 @@ showCinemaBorder false;
 GVAR(mute_key) = -1;
 GVAR(mute_modifers) = [false,false,false];
 
-createDialog QGVAR(dialog);
+call _fnc_openDialog;
 
 // Add to the text channel.
 GVAR(radioChannel) radioChannelAdd [player];

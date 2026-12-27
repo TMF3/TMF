@@ -20,7 +20,11 @@ _map drawIcon [CAMERA_ICON, [0,0,0,1],getPos GVAR(camera),20,20,getDir GVAR(came
 
 {
     private _grp = _x;
-    private _grpCache = _grp getVariable [QGVAR(grpCache),[[],[1,1,1,1],false]];
+    private _grpCache = _grp getVariable QGVAR(grpCache);
+    // New groups have no cache until the next FUNC(processData)
+    if (isNil "_grpCache") then {
+        _grpCache = [_grp] call FUNC(updateGroupCache);
+    };
     _grpCache params ["_grpPos","_color","_isAI"];
 
 
