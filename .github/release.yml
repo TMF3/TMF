@@ -1,0 +1,21 @@
+# Sections of the generated release notes, based on pull request labels
+changelog:
+  exclude:
+    authors:
+      - dependabot[bot]
+  categories:
+    - title: Added
+      labels:
+        - New feature
+        - feature request
+    - title: Fixed
+      labels:
+        - bug
+        - bug fix
+    - title: Improved
+      labels:
+        - enhancement
+        - optimization
+    - title: Other changes
+      labels:
+        - '*'

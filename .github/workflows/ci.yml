@@ -1,0 +1,78 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - dev
+      - master
+  pull_request:
+  workflow_dispatch:
+  workflow_call: # Used by release.yml
+    outputs:
+      version:
+        description: Version of the built mod, including the git hash
+        value: ${{ jobs.build.outputs.version }}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout the source code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Setup HEMTT
+        uses: ./.github/actions/setup-hemtt
+      - name: Run HEMTT check
+        run: hemtt check --error-on-all
+
+  validate:
+    name: Validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout the source code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Validate SQF
+        run: python3 tools/sqf_validator.py
+      - name: Validate config style
+        if: ${{ !cancelled() }}
+        run: python3 tools/config_style_checker.py
+
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - name: Checkout the source code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Setup HEMTT
+        uses: ./.github/actions/setup-hemtt
+      - name: Read version
+        id: version
+        run: |
+          version="$(hemtt value project.version)"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: Run HEMTT release
+        run: hemtt release
+      - name: Upload build
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tmf-${{ steps.version.outputs.version }}
+          path: releases/tmf-${{ steps.version.outputs.version }}.zip
+          if-no-files-found: error
