@@ -33,10 +33,10 @@ switch (toLower _name) do {
                 [_x, _x] call ace_medical_treatment_fnc_fullHeal;
             };
             _x setDamage 0;
-            systemChat "TMF: Healed everyone";
-
-            (FORMAT_1("TMF: Healed by %1",name player)) remoteExecCall ["systemChat", _x];
         } forEach allPlayers;
+        systemChat "TMF: Healed everyone";
+
+        (FORMAT_1("TMF: Healed by %1",name player)) remoteExecCall ["systemChat", allPlayers];
     };
     default { // Heal target player
         private _target = [_name] call FUNC(findMatch);
