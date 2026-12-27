@@ -325,7 +325,7 @@ _fnc_processOrbatTrackerBriefingRawData = {
                             case "AssaultRifle"; //{"\x\tmf\addons\orbat\weapon_textures\carbine"}; Need a method to find if a weapon is a carbine
                             case "SubmachineGun":{"\x\tmf\addons\orbat\weapon_textures\smg"};
                             case "Shotgun":{"\x\tmf\addons\orbat\weapon_textures\shotgun"};
-                            default {};
+                            default {"\x\tmf\addons\orbat\weapon_textures\mat"};
                         };
                         private _postfix = "_st.paa";
 
