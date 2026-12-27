@@ -120,7 +120,7 @@ if(!(_logic getVariable [QGVAR(init),false])) then {
 
     // Generate Admin Map data (Lite version of data for broadcast)
     // Array of [typeof, pos, direction]
-    private _adminData = _vehicles apply {[_x select 0, _x select 1, _x select 6]};
+    private _adminData = _vehicles apply {[_x select 0, _x select 1, _x select 5]};
     {
         _x params ["", "_units"];
         _adminData append (_units apply {[_x select 0, _x select 1, _x select 6]});

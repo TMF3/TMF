@@ -13,6 +13,8 @@
  * Handles spawning units. Spawning is spread over several frames to avoid
  * freezing the machine when a large wave spawns. Each vehicle is spawned in
  * the same frame as its crew. Does nothing while a wave is already spawning.
+ * Manual triggers are also ignored shortly after a wave, so a double key press
+ * gives one wave.
  */
 
 // Spawn cost budget per frame. Units and vehicles cost 4, objects cost 1.
@@ -20,11 +22,17 @@
 #define COST_OBJECT 1
 #define COST_HEAVY 4
 
-params ["_logic"];
+// Seconds after a wave in which a manual trigger is ignored
+#define MANUAL_COOLDOWN 3
+
+params ["_logic", ["_isManual", false]];
 if (isNull _logic) exitWith {}; // Deleted after its last wave
 private _data = _logic getVariable [QGVAR(waveData), []];
 if (_data isEqualTo [] || {_logic getVariable [QGVAR(waveSpawning), false]}) exitWith {};
+// Spawning takes a fraction of a second, so pressing the key twice needs a longer pause than that
+if (_isManual && {CBA_missionTime < (_logic getVariable [QGVAR(lastWaveTime), -MANUAL_COOLDOWN]) + MANUAL_COOLDOWN}) exitWith {};
 _logic setVariable [QGVAR(waveSpawning), true];
+_logic setVariable [QGVAR(lastWaveTime), CBA_missionTime];
 
 // This wave replaces the one that was waiting for its conditions
 private _pendingWave = _logic getVariable [QGVAR(pendingWave), -1];
