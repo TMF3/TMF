@@ -9,7 +9,7 @@ lbClear _ctrl;
 
 // Add mission category to top
 private _hasMission = false;
-if (count ("true" configClasses (missionConfigFile >> "CfgLoadouts")) > 0) then {
+if (("true" configClasses (missionConfigFile >> "CfgLoadouts")) isNotEqualTo []) then {
     _ctrl lbAdd "From Mission File";
     _hasMission = true;
 };

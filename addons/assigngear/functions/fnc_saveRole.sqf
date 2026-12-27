@@ -30,7 +30,7 @@ if(hmd _unit != "") then {
 if(primaryWeapon _unit != "") then {
     _data = _data + format ["    primaryWeapon[] = {%1};"+_nl,str primaryWeapon _unit];
 };
-if(count primaryWeaponItems _unit > 0) then {
+if(primaryWeaponItems _unit isNotEqualTo []) then {
     _data = _data + format ["    primaryAttachments[] = %1;"+_nl,[primaryWeaponItems _unit] call CFUNC(arrayToStringArray)];
 };
 

@@ -31,7 +31,7 @@ if (_activeFactionCategory == "") then {
 // Get the selected unit
 private _selected = get3DENSelected "object";
 private _activeFaction = "";
-if (count _selected > 0) then {
+if (_selected isNotEqualTo []) then {
     _activeFaction = (((_selected select 0) get3DENAttribute "TMF_assignGear_faction") select 0);
     if (isNil "_activeFaction") then { _activeFaction = "";};
 };

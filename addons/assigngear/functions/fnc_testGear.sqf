@@ -1,13 +1,14 @@
 //fn_testGear
 //
 #include "\x\tmf\addons\assigngear\script_component.hpp"
+#pragma hemtt ignore_variables ["_test"] // Defined by the calling code
 
 
 private _cfgWeapons = configFile >> "CfgWeapons";
 private _cfgVehicles = configFile >> "CfgVehicles";
 private _cfgGlasses = configFile >> "CfgGlasses";
 private _cfgMagazines = configFile >> "CfgMagazines";
-private _warnWeight = getNumber (_test >> "maxWeight"); // _test is set by the autotest runner
+private _warnWeight = getNumber (_test >> "maxWeight");
 private _maxWeight = (getNumber (configFile >> "CfgInventoryGlobalVariable" >> "maxSoldierLoad")) * 0.95; // Add a bit of padding for radios
 private _maxWeightKG = ACE_MASSTOKG(_maxWeight);
 
