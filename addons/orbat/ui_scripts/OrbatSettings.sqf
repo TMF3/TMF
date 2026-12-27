@@ -100,6 +100,9 @@ switch _mode do {
     case "orbatBinChanged": {
        #include "OrbatSettings_orbatBinChanged.sqf"
     };
+    case "orbatBinSwitch": {
+       #include "OrbatSettings_orbatBinSwitch.sqf"
+    };
     case "moveUp";
     case "moveDown";
     case "moveBottom";

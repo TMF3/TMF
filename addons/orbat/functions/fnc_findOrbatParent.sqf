@@ -32,10 +32,11 @@ if (count GVAR(orbatRawData)  > 0) then {
     _type = (GVAR(orbatRawData) select 0) select 0;
 };
 
-if (_type isEqualType "") then {
-    _type = faction (leader _entity); 
-} else {
-    _type = side _entity; 
+// Bins are factions, or sides which the editor saves as numbers
+_type = switch (typeName _type) do {
+    case "STRING": {faction (leader _entity)};
+    case "SCALAR": {(side _entity) call EFUNC(common,sideToNum)};
+    default {side _entity};
 };
 
 

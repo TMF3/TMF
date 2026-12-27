@@ -3,6 +3,8 @@
 TRACE_1("OrbatSettings moveTreeDoubleClick",_params);
 with uiNamespace do {
 
+    if (tvCurSel (OrbatSettings_ctrlGroup controlsGroupCtrl 108) isEqualTo []) exitWith {}; // No new parent, the entry would be lost
+
     //Find entry to move and remove it
     private _ctrlTree = OrbatSettings_ctrlGroup controlsGroupCtrl 102;
     private _value = (_ctrlTree tvValue (tvCurSel _ctrlTree));

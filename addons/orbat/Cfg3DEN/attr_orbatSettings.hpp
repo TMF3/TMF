@@ -20,7 +20,7 @@ class ORBATSettings : Toolbox
             y = 0;
             x = 0;
             colorBackground[] = {0,0,0,0};
-            tooltip = "Use this to control whether group markers are shared with everyone on the same faction or instead on the same side. Changing this system will erase the previous heirarchy.";
+            tooltip = "Use this to control whether group markers are shared with everyone on the same faction or instead on the same side. The hierarchy is converted when you change this, and you are asked first.";
         };
         class Value: ctrlToolbox
         {
