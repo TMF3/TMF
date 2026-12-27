@@ -31,7 +31,6 @@ switch _mode do {
             private _weaponCfg = configFile >> "cfgWeapons" >> _x;
             private _displayName = getText (_weaponCfg >> "displayName");
             private _picture = getText (_weaponCfg >> "picture");
-            private _description = getText (_weaponCfg >> "descriptionShort");
             private _lnbAdd = _ctrlList lnbAddRow ["",_displayName];
             _ctrlList lnbSetData [[_lnbAdd,0],_x];
             _ctrlList lnbSetPicture [[_lnbAdd,0],_picture];
@@ -58,7 +57,6 @@ switch _mode do {
             private _weaponCfg = configFile >> "cfgWeapons" >> _x;
             private _displayName = getText (_weaponCfg >> "displayName");
             private _picture = getText (_weaponCfg >> "picture");
-            private _description = getText (_weaponCfg >> "descriptionShort");
             private _lnbAdd = _ctrlList lnbAddRow ["",_displayName];
             _ctrlList lnbSetData [[_lnbAdd,0],_x];
             _ctrlList lnbSetPicture [[_lnbAdd,0],_picture];

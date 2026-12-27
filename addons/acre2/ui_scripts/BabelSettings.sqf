@@ -58,7 +58,7 @@ switch _mode do {
     case "onLoad": {
         private _playableUnits = playableUnits;
         _playableUnits pushBackUnique player;
-        cacheAllPlayerGroups = allGroups select {{_x in _playableUnits} count (units _x) > 0};
+        cacheAllPlayerGroups = allGroups select {(units _x) findIf {_x in _playableUnits} != -1};
         BabelArray = ("TMF_MissionAcre2Attributes" get3DENMissionAttribute "TMF_AcreBabelSettings");
         if (BabelArray isEqualType "") then { BabelArray = call compile BabelArray;};
         if (isNil "BabelArray") then {            
