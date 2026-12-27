@@ -56,7 +56,7 @@ with uiNamespace do {
     //Find element in the tree
     if (_value isEqualType grpNull) then {
         GroupMarker_numID = 0;
-        private _groupMarkerArray = (_value get3DENAttribute "TMF_groupMarker") select 0;
+        private _groupMarkerArray = ([_value, "TMF_groupMarker"] call fn_getDraft) select 0;
         if (_groupMarkerArray isEqualType "") then {
             _groupMarkerArray = call compile _groupMarkerArray;
         };

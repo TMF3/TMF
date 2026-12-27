@@ -9,16 +9,7 @@ private _playableUnits = playableUnits;
 _playableUnits pushBackUnique player;
 cacheAllPlayerGroups = allGroups select {(units _x) findIf {_x in _playableUnits} != -1};
 
-// The editor changes ORBAT parents right away, remember them so Cancel can restore them (see onUnload)
-OrbatSettings_oldParents = [];
-{
-    {
-        OrbatSettings_oldParents pushBack [_x, (_x get3DENAttribute "TMF_OrbatParent") param [0, -1]];
-    } forEach ([_x] + units _x);
-} forEach cacheAllPlayerGroups;
-{
-    OrbatSettings_oldParents pushBack [_x, (_x get3DENAttribute "TMF_OrbatParent") param [0, -1]];
-} forEach vehicles;
+OrbatSettings_drafts = createHashMap; // See fn_setDraft
 
 _ctrlGroup ctrlAddEventHandler ["SetFocus",{with uiNamespace do {OrbatSettings_ctrlGroup = _this select 0;};}];
 _ctrlGroup ctrlAddEventHandler ["KillFocus",{with uiNamespace do {OrbatSettings_ctrlGroup = nil;};}];
@@ -117,13 +108,9 @@ if (!_found) then {
     if (count OrbatSettings_Array > 0) then {
         private _entry = ((OrbatSettings_Array select 0) select 0);
         OrbatSelection = _entry;
-        if (_entry isEqualType east) then {
-            _ctrlBin lbSetCurSel 0;
-        } else {
-            _ctrlBin lbSetCurSel 1;
-        };
     };
 };
+_ctrlBin lbSetCurSel (parseNumber !(OrbatSelection isEqualType east)); // 0: side, 1: faction
 if (OrbatSelection isEqualType east) then {
     _string = OrbatSelection call EFUNC(common,sideToString);
 };

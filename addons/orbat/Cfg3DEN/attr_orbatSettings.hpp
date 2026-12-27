@@ -3,7 +3,6 @@ class ORBATSettings : Toolbox
     scriptName = "ORBATSettings";
     scriptPath = "TMF_orbat";
     onLoad = "['onLoad',_this,'ORBATSettings','TMF_orbat',false] call (uinamespace getvariable 'BIS_fnc_initDisplay');"; // 3rd param is the path PATH\scriptName.sqf
-    onUnload = "['onUnload',_this] call (uinamespace getvariable 'ORBATSettings_script');";
 
     attributeLoad = "['attributeLoad',_this] call (uinamespace getvariable 'ORBATSettings_script');";
     attributeSave = "['attributeSave',_this] call (uinamespace getvariable 'ORBATSettings_script');";

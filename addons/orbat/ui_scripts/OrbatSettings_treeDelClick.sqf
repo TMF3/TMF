@@ -33,11 +33,11 @@ with uiNamespace do {
 
         //Ensure all attributes and purged from groups/units with the attribute.
         {
-            private _attrValue = (_x get3DENAttribute "TMF_OrbatParent") select 0;
-            if (_attrValue == _value) then { _x set3DENAttribute ["TMF_OrbatParent", -1]; };
+            private _attrValue = ([_x, "TMF_OrbatParent"] call fn_getDraft) select 0;
+            if (_attrValue == _value) then { [_x, "TMF_OrbatParent", -1] call fn_setDraft; };
             {
-                private _attrValue = (_x get3DENAttribute "TMF_OrbatParent") select 0;
-                if (_attrValue == _value) then { _x set3DENAttribute ["TMF_OrbatParent", -1]; }
+                private _attrValue = ([_x, "TMF_OrbatParent"] call fn_getDraft) select 0;
+                if (_attrValue == _value) then { [_x, "TMF_OrbatParent", -1] call fn_setDraft; }
             } forEach (units _x);
         } forEach (cacheAllPlayerGroups);
     };

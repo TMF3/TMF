@@ -56,7 +56,7 @@ with uiNamespace do {
     };
     if (_value isEqualType grpNull || {_value in vehicles}) then {
         _ctrlTree = OrbatSettings_ctrlGroup controlsGroupCtrl 108;
-        _value set3DENAttribute ["TMF_OrbatParent", (_ctrlTree tvValue (tvCurSel _ctrlTree))];
+        [_value, "TMF_OrbatParent", (_ctrlTree tvValue (tvCurSel _ctrlTree))] call fn_setDraft;
     };
 
     {(OrbatSettings_ctrlGroup controlsGroupCtrl _x) ctrlShow true;} forEach (MAIN_IDCS);

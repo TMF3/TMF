@@ -17,9 +17,9 @@ with uiNamespace do {
 
     //ERASE ATTRIBUTES
     {
-        _x set3DENAttribute ["TMF_OrbatParent", -1];
+        [_x, "TMF_OrbatParent", -1] call fn_setDraft;
         {
-            _x set3DENAttribute ["TMF_OrbatParent", -1];
+            [_x, "TMF_OrbatParent", -1] call fn_setDraft;
         } forEach (units _x);
     } forEach (cacheAllPlayerGroups);
 
