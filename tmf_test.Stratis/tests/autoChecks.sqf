@@ -66,6 +66,10 @@ private _handler = {
     [_x, _handler, true] call tmf_ai_fnc_addWaveHandler;
 } forEach [testWave_auto, testWave_autoHC];
 
+// Admin Eye draws the units and vehicles of a spawner from this data: type, position and direction
+private _drawData = (testWave_T getVariable ["tmf_ai_waveAdminData", []]) + (testWave_THC getVariable ["tmf_ai_waveAdminData", []]);
+["Admin Eye can draw the waves", _drawData isNotEqualTo [] && {_drawData findIf {!(_x isEqualTypeArray ["", [], 0])} == -1}, format ["%1 units and vehicles", count _drawData]] call _fnc_check;
+
 private _spawners = [["Server", testWave_auto, "TMFTest_wave_server", 8]];
 if (isNil "HC1" || {local HC1}) then {
     ["SKIP", "Headless client waves", "no headless client in slot HC1"] call _fnc_report;
@@ -84,14 +88,16 @@ waitUntil { sleep 0.2; time > _timeout || {_spawners findIf {(_x select 2) call 
 } forEach _spawners;
 
 sleep 5;
-{
-    private _logic = _x select 1;
-    // Same call as the T key in Admin Eye (adminEye_onKeyPress)
-    for "_i" from 1 to 2 do {
-        [_logic] remoteExecCall ["tmf_ai_fnc_spawnWave", _logic getVariable ["tmf_ai_waveOwner", _logic]];
-    };
-} forEach _spawners;
-sleep 3; // Before the timer of the wave that was waiting
+// Press T twice with half a second in between, like a player would
+for "_i" from 1 to 2 do {
+    {
+        private _logic = _x select 1;
+        // Same call as the T key in Admin Eye (adminEye_onKeyPress)
+        [_logic, true] remoteExecCall ["tmf_ai_fnc_spawnWave", _logic getVariable ["tmf_ai_waveOwner", _logic]];
+    } forEach _spawners;
+    sleep 0.5;
+};
+sleep 2; // Before the timer of the wave that was waiting
 {
     _x params ["_name", "", "_key"];
     [format ["%1 T spawns a wave right away", _name], _key call _fnc_count == 2, format ["%1 waves, 2 wanted", _key call _fnc_count]] call _fnc_check;

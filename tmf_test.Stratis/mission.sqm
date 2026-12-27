@@ -8,7 +8,7 @@ class EditorData
 	toggles=1;
 	class ItemIDProvider
 	{
-		nextID=84;
+		nextID=83;
 	};
 	class Camera
 	{
@@ -163,7 +163,7 @@ class CustomAttributes
 					{
 						type[]={"STRING"};
 					};
-					value="[[[""opf_f""],[[""Alpha"",""Alpha Squad Net"",""ACRE_PRC343"",[],false],[""Bravo"",""Bravo Squad Net"",""ACRE_PRC343"",[],false],[""Charlie"",""Charlie Squad Net"",""ACRE_PRC343"",[],false],[""COMMAND"",""Command Net"",""ACRE_PRC148"",[],false]]],[[""blu_f""],[[""Alpha"",""Alpha Squad Net"",""ACRE_PRC343"",[],false],[""Bravo"",""Bravo Squad Net"",""ACRE_PRC343"",[],false],[""Charlie"",""Charlie Squad Net"",""ACRE_PRC343"",[],false],[""COMMAND"",""Command Net"",""ACRE_PRC148"",[],false]]]]";
+					value="[[[""opf_f""],[[""CSAT Alpha"",""CSAT Alpha Squad Net"",""ACRE_PRC343"",[],false],[""CSAT Bravo"",""CSAT Bravo Squad Net"",""ACRE_PRC343"",[],false],[""CSAT Charlie"",""CSAT Charlie Squad Net"",""ACRE_PRC343"",[],false],[""CSAT CMD"",""CSAT Command Net"",""ACRE_PRC148"",[],false]]],[[""blu_f""],[[""NATO Alpha"",""NATO Alpha Squad Net"",""ACRE_PRC343"",[],false],[""NATO Bravo"",""NATO Bravo Squad Net"",""ACRE_PRC343"",[],false],[""NATO Charlie"",""NATO Charlie Squad Net"",""ACRE_PRC343"",[],false],[""NATO CMD"",""NATO Command Net"",""ACRE_PRC148"",[],false]]]]";
 				};
 			};
 		};
@@ -304,7 +304,7 @@ class Mission
 	};
 	class Entities
 	{
-		items=42;
+		items=41;
 		class Item0
 		{
 			dataType="Group";
@@ -1754,10 +1754,9 @@ class Mission
 			dataType="Logic";
 			class PositionInfo
 			{
-				position[]={1712,5.5,5228};
+				position[]={1712,5.5,5232};
 			};
-			name="HC2";
-			isPlayable=1;
+			name="HC3_not_playable";
 			id=26;
 			type="HeadlessClient_F";
 		};
@@ -1766,21 +1765,10 @@ class Mission
 			dataType="Logic";
 			class PositionInfo
 			{
-				position[]={1712,5.5,5232};
-			};
-			name="HC3_not_playable";
-			id=27;
-			type="HeadlessClient_F";
-		};
-		class Item18
-		{
-			dataType="Logic";
-			class PositionInfo
-			{
 				position[]={1800,5.5,5490};
 			};
 			name="testWave_auto";
-			id=28;
+			id=27;
 			type="TMF_ai_wavespawn";
 			class CustomAttributes
 			{
@@ -1867,7 +1855,7 @@ class Mission
 				nAttributes=5;
 			};
 		};
-		class Item19
+		class Item18
 		{
 			dataType="Group";
 			side="Independent";
@@ -1887,7 +1875,7 @@ class Mission
 					{
 						rank="SERGEANT";
 					};
-					id=29;
+					id=28;
 					type="O_Soldier_SL_F";
 				};
 				class Item1
@@ -1902,7 +1890,7 @@ class Mission
 					class Attributes
 					{
 					};
-					id=30;
+					id=29;
 					type="B_Soldier_F";
 				};
 				class Item2
@@ -1917,7 +1905,7 @@ class Mission
 					class Attributes
 					{
 					};
-					id=31;
+					id=30;
 					type="I_soldier_F";
 				};
 				class Item3
@@ -1932,7 +1920,7 @@ class Mission
 					class Attributes
 					{
 					};
-					id=32;
+					id=31;
 					type="O_medic_F";
 				};
 				class Item4
@@ -1947,7 +1935,7 @@ class Mission
 					class Attributes
 					{
 					};
-					id=34;
+					id=33;
 					type="B_crew_F";
 				};
 				class Item5
@@ -1962,7 +1950,7 @@ class Mission
 					class Attributes
 					{
 					};
-					id=35;
+					id=34;
 					type="O_crew_F";
 				};
 				class Item6
@@ -1973,14 +1961,14 @@ class Mission
 					class Effects
 					{
 					};
-					id=36;
+					id=35;
 					type="Move";
 				};
 			};
 			class Attributes
 			{
 			};
-			id=37;
+			id=36;
 			class CrewLinks
 			{
 				class LinkIDProvider
@@ -1993,8 +1981,8 @@ class Mission
 					class Item0
 					{
 						linkID=0;
-						item0=34;
-						item1=33;
+						item0=33;
+						item1=32;
 						class CustomData
 						{
 							role=1;
@@ -2003,8 +1991,8 @@ class Mission
 					class Item1
 					{
 						linkID=1;
-						item0=35;
-						item1=33;
+						item0=34;
+						item1=32;
 						class CustomData
 						{
 							role=2;
@@ -2014,7 +2002,7 @@ class Mission
 				};
 			};
 		};
-		class Item20
+		class Item19
 		{
 			dataType="Object";
 			class PositionInfo
@@ -2026,10 +2014,10 @@ class Mission
 			class Attributes
 			{
 			};
-			id=33;
+			id=32;
 			type="I_MRAP_03_hmg_F";
 		};
-		class Item21
+		class Item20
 		{
 			dataType="Object";
 			class PositionInfo
@@ -2041,11 +2029,11 @@ class Mission
 			class Attributes
 			{
 			};
-			id=38;
+			id=37;
 			type="I_Heli_light_03_unarmed_F";
 			atlOffset=60;
 		};
-		class Item22
+		class Item21
 		{
 			dataType="Group";
 			side="Independent";
@@ -2064,7 +2052,7 @@ class Mission
 					class Attributes
 					{
 					};
-					id=39;
+					id=38;
 					type="O_helipilot_F";
 				};
 				class Item1
@@ -2079,14 +2067,14 @@ class Mission
 					class Attributes
 					{
 					};
-					id=40;
+					id=39;
 					type="B_helicrew_F";
 				};
 			};
 			class Attributes
 			{
 			};
-			id=41;
+			id=40;
 			class CrewLinks
 			{
 				class LinkIDProvider
@@ -2099,8 +2087,8 @@ class Mission
 					class Item0
 					{
 						linkID=0;
-						item0=39;
-						item1=38;
+						item0=38;
+						item1=37;
 						class CustomData
 						{
 							role=1;
@@ -2109,8 +2097,8 @@ class Mission
 					class Item1
 					{
 						linkID=1;
-						item0=40;
-						item1=38;
+						item0=39;
+						item1=37;
 						class CustomData
 						{
 							role=2;
@@ -2120,7 +2108,7 @@ class Mission
 				};
 			};
 		};
-		class Item23
+		class Item22
 		{
 			dataType="Trigger";
 			position[]={1800,5.5,5486};
@@ -2131,10 +2119,10 @@ class Mission
 				sizeA=0;
 				sizeB=0;
 			};
-			id=42;
+			id=41;
 			type="EmptyDetector";
 		};
-		class Item24
+		class Item23
 		{
 			dataType="Logic";
 			class PositionInfo
@@ -2142,7 +2130,7 @@ class Mission
 				position[]={1760,5.5,5460};
 			};
 			name="testWave_autoHC";
-			id=43;
+			id=42;
 			type="TMF_ai_wavespawn";
 			class CustomAttributes
 			{
@@ -2229,7 +2217,7 @@ class Mission
 				nAttributes=5;
 			};
 		};
-		class Item25
+		class Item24
 		{
 			dataType="Group";
 			side="Independent";
@@ -2249,7 +2237,7 @@ class Mission
 					{
 						rank="SERGEANT";
 					};
-					id=44;
+					id=43;
 					type="O_Soldier_SL_F";
 				};
 				class Item1
@@ -2264,7 +2252,7 @@ class Mission
 					class Attributes
 					{
 					};
-					id=45;
+					id=44;
 					type="B_Soldier_F";
 				};
 				class Item2
@@ -2279,7 +2267,7 @@ class Mission
 					class Attributes
 					{
 					};
-					id=46;
+					id=45;
 					type="I_soldier_F";
 				};
 				class Item3
@@ -2294,7 +2282,7 @@ class Mission
 					class Attributes
 					{
 					};
-					id=47;
+					id=46;
 					type="O_medic_F";
 				};
 				class Item4
@@ -2309,7 +2297,7 @@ class Mission
 					class Attributes
 					{
 					};
-					id=49;
+					id=48;
 					type="B_crew_F";
 				};
 				class Item5
@@ -2324,7 +2312,7 @@ class Mission
 					class Attributes
 					{
 					};
-					id=50;
+					id=49;
 					type="O_crew_F";
 				};
 				class Item6
@@ -2335,14 +2323,14 @@ class Mission
 					class Effects
 					{
 					};
-					id=51;
+					id=50;
 					type="Move";
 				};
 			};
 			class Attributes
 			{
 			};
-			id=52;
+			id=51;
 			class CrewLinks
 			{
 				class LinkIDProvider
@@ -2355,8 +2343,8 @@ class Mission
 					class Item0
 					{
 						linkID=0;
-						item0=49;
-						item1=48;
+						item0=48;
+						item1=47;
 						class CustomData
 						{
 							role=1;
@@ -2365,8 +2353,8 @@ class Mission
 					class Item1
 					{
 						linkID=1;
-						item0=50;
-						item1=48;
+						item0=49;
+						item1=47;
 						class CustomData
 						{
 							role=2;
@@ -2376,7 +2364,7 @@ class Mission
 				};
 			};
 		};
-		class Item26
+		class Item25
 		{
 			dataType="Object";
 			class PositionInfo
@@ -2388,10 +2376,10 @@ class Mission
 			class Attributes
 			{
 			};
-			id=48;
+			id=47;
 			type="I_MRAP_03_hmg_F";
 		};
-		class Item27
+		class Item26
 		{
 			dataType="Trigger";
 			position[]={1760,5.5,5456};
@@ -2402,10 +2390,10 @@ class Mission
 				sizeA=0;
 				sizeB=0;
 			};
-			id=53;
+			id=52;
 			type="EmptyDetector";
 		};
-		class Item28
+		class Item27
 		{
 			dataType="Logic";
 			class PositionInfo
@@ -2413,7 +2401,7 @@ class Mission
 				position[]={1660,5.5,5100};
 			};
 			name="testWave_T";
-			id=54;
+			id=53;
 			type="TMF_ai_wavespawn";
 			class CustomAttributes
 			{
@@ -2500,7 +2488,7 @@ class Mission
 				nAttributes=5;
 			};
 		};
-		class Item29
+		class Item28
 		{
 			dataType="Group";
 			side="Independent";
@@ -2520,7 +2508,7 @@ class Mission
 					{
 						rank="SERGEANT";
 					};
-					id=55;
+					id=54;
 					type="O_Soldier_SL_F";
 				};
 				class Item1
@@ -2535,7 +2523,7 @@ class Mission
 					class Attributes
 					{
 					};
-					id=56;
+					id=55;
 					type="B_Soldier_F";
 				};
 				class Item2
@@ -2550,7 +2538,7 @@ class Mission
 					class Attributes
 					{
 					};
-					id=57;
+					id=56;
 					type="I_soldier_F";
 				};
 				class Item3
@@ -2565,7 +2553,7 @@ class Mission
 					class Attributes
 					{
 					};
-					id=58;
+					id=57;
 					type="O_medic_F";
 				};
 				class Item4
@@ -2580,7 +2568,7 @@ class Mission
 					class Attributes
 					{
 					};
-					id=60;
+					id=59;
 					type="B_crew_F";
 				};
 				class Item5
@@ -2595,7 +2583,7 @@ class Mission
 					class Attributes
 					{
 					};
-					id=61;
+					id=60;
 					type="O_crew_F";
 				};
 				class Item6
@@ -2606,14 +2594,14 @@ class Mission
 					class Effects
 					{
 					};
-					id=62;
+					id=61;
 					type="Move";
 				};
 			};
 			class Attributes
 			{
 			};
-			id=63;
+			id=62;
 			class CrewLinks
 			{
 				class LinkIDProvider
@@ -2626,8 +2614,8 @@ class Mission
 					class Item0
 					{
 						linkID=0;
-						item0=60;
-						item1=59;
+						item0=59;
+						item1=58;
 						class CustomData
 						{
 							role=1;
@@ -2636,8 +2624,8 @@ class Mission
 					class Item1
 					{
 						linkID=1;
-						item0=61;
-						item1=59;
+						item0=60;
+						item1=58;
 						class CustomData
 						{
 							role=2;
@@ -2647,7 +2635,7 @@ class Mission
 				};
 			};
 		};
-		class Item30
+		class Item29
 		{
 			dataType="Object";
 			class PositionInfo
@@ -2659,10 +2647,10 @@ class Mission
 			class Attributes
 			{
 			};
-			id=59;
+			id=58;
 			type="I_MRAP_03_hmg_F";
 		};
-		class Item31
+		class Item30
 		{
 			dataType="Trigger";
 			position[]={1660,5.5,5096};
@@ -2673,10 +2661,10 @@ class Mission
 				sizeA=0;
 				sizeB=0;
 			};
-			id=64;
+			id=63;
 			type="EmptyDetector";
 		};
-		class Item32
+		class Item31
 		{
 			dataType="Logic";
 			class PositionInfo
@@ -2684,7 +2672,7 @@ class Mission
 				position[]={1700,5.5,5120};
 			};
 			name="testWave_THC";
-			id=65;
+			id=64;
 			type="TMF_ai_wavespawn";
 			class CustomAttributes
 			{
@@ -2771,7 +2759,7 @@ class Mission
 				nAttributes=5;
 			};
 		};
-		class Item33
+		class Item32
 		{
 			dataType="Group";
 			side="Independent";
@@ -2791,7 +2779,7 @@ class Mission
 					{
 						rank="SERGEANT";
 					};
-					id=66;
+					id=65;
 					type="O_Soldier_SL_F";
 				};
 				class Item1
@@ -2806,7 +2794,7 @@ class Mission
 					class Attributes
 					{
 					};
-					id=67;
+					id=66;
 					type="B_Soldier_F";
 				};
 				class Item2
@@ -2821,7 +2809,7 @@ class Mission
 					class Attributes
 					{
 					};
-					id=68;
+					id=67;
 					type="I_soldier_F";
 				};
 				class Item3
@@ -2836,7 +2824,7 @@ class Mission
 					class Attributes
 					{
 					};
-					id=69;
+					id=68;
 					type="O_medic_F";
 				};
 				class Item4
@@ -2851,7 +2839,7 @@ class Mission
 					class Attributes
 					{
 					};
-					id=71;
+					id=70;
 					type="B_crew_F";
 				};
 				class Item5
@@ -2866,7 +2854,7 @@ class Mission
 					class Attributes
 					{
 					};
-					id=72;
+					id=71;
 					type="O_crew_F";
 				};
 				class Item6
@@ -2877,14 +2865,14 @@ class Mission
 					class Effects
 					{
 					};
-					id=73;
+					id=72;
 					type="Move";
 				};
 			};
 			class Attributes
 			{
 			};
-			id=74;
+			id=73;
 			class CrewLinks
 			{
 				class LinkIDProvider
@@ -2897,8 +2885,8 @@ class Mission
 					class Item0
 					{
 						linkID=0;
-						item0=71;
-						item1=70;
+						item0=70;
+						item1=69;
 						class CustomData
 						{
 							role=1;
@@ -2907,8 +2895,8 @@ class Mission
 					class Item1
 					{
 						linkID=1;
-						item0=72;
-						item1=70;
+						item0=71;
+						item1=69;
 						class CustomData
 						{
 							role=2;
@@ -2918,7 +2906,7 @@ class Mission
 				};
 			};
 		};
-		class Item34
+		class Item33
 		{
 			dataType="Object";
 			class PositionInfo
@@ -2930,10 +2918,10 @@ class Mission
 			class Attributes
 			{
 			};
-			id=70;
+			id=69;
 			type="I_MRAP_03_hmg_F";
 		};
-		class Item35
+		class Item34
 		{
 			dataType="Trigger";
 			position[]={1700,5.5,5116};
@@ -2944,10 +2932,10 @@ class Mission
 				sizeA=0;
 				sizeB=0;
 			};
-			id=75;
+			id=74;
 			type="EmptyDetector";
 		};
-		class Item36
+		class Item35
 		{
 			dataType="Logic";
 			class PositionInfo
@@ -2958,7 +2946,7 @@ class Mission
 			areaSize[]={60,0,60};
 			areaIsRectangle=1;
 			flags=1;
-			id=76;
+			id=75;
 			type="TMF_ai_garrisonQuantity";
 			class CustomAttributes
 			{
@@ -3029,7 +3017,7 @@ class Mission
 				nAttributes=4;
 			};
 		};
-		class Item37
+		class Item36
 		{
 			dataType="Group";
 			side="Independent";
@@ -3048,7 +3036,7 @@ class Mission
 					class Attributes
 					{
 					};
-					id=77;
+					id=76;
 					type="O_Soldier_F";
 				};
 				class Item1
@@ -3063,16 +3051,16 @@ class Mission
 					class Attributes
 					{
 					};
-					id=78;
+					id=77;
 					type="B_Soldier_F";
 				};
 			};
 			class Attributes
 			{
 			};
-			id=79;
+			id=78;
 		};
-		class Item38
+		class Item37
 		{
 			dataType="Logic";
 			class PositionInfo
@@ -3080,7 +3068,7 @@ class Mission
 				position[]={2950,3.49,5960};
 			};
 			name="testAmbient";
-			id=80;
+			id=79;
 			type="TMF_modules_ambientVehicles";
 			class CustomAttributes
 			{
@@ -3167,7 +3155,7 @@ class Mission
 				nAttributes=5;
 			};
 		};
-		class Item39
+		class Item38
 		{
 			dataType="Logic";
 			class PositionInfo
@@ -3178,10 +3166,10 @@ class Mission
 			areaSize[]={200,0,200};
 			areaIsRectangle=1;
 			flags=1;
-			id=81;
+			id=80;
 			type="TMF_ai_area";
 		};
-		class Item40
+		class Item39
 		{
 			dataType="Object";
 			class PositionInfo
@@ -3193,10 +3181,10 @@ class Mission
 			class Attributes
 			{
 			};
-			id=82;
+			id=81;
 			type="C_Offroad_01_F";
 		};
-		class Item41
+		class Item40
 		{
 			dataType="Object";
 			class PositionInfo
@@ -3208,7 +3196,7 @@ class Mission
 			class Attributes
 			{
 			};
-			id=83;
+			id=82;
 			type="C_Hatchback_01_F";
 		};
 	};
@@ -3224,8 +3212,8 @@ class Mission
 			class Item0
 			{
 				linkID=0;
-				item0=28;
-				item1=29;
+				item0=27;
+				item1=28;
 				class CustomData
 				{
 					type="Sync";
@@ -3234,8 +3222,8 @@ class Mission
 			class Item1
 			{
 				linkID=1;
-				item0=28;
-				item1=39;
+				item0=27;
+				item1=38;
 				class CustomData
 				{
 					type="Sync";
@@ -3244,8 +3232,8 @@ class Mission
 			class Item2
 			{
 				linkID=2;
-				item0=28;
-				item1=42;
+				item0=27;
+				item1=41;
 				class CustomData
 				{
 					type="Sync";
@@ -3254,8 +3242,8 @@ class Mission
 			class Item3
 			{
 				linkID=3;
-				item0=43;
-				item1=44;
+				item0=42;
+				item1=43;
 				class CustomData
 				{
 					type="Sync";
@@ -3264,8 +3252,8 @@ class Mission
 			class Item4
 			{
 				linkID=4;
-				item0=43;
-				item1=53;
+				item0=42;
+				item1=52;
 				class CustomData
 				{
 					type="Sync";
@@ -3274,7 +3262,7 @@ class Mission
 			class Item5
 			{
 				linkID=5;
-				item0=43;
+				item0=42;
 				item1=25;
 				class CustomData
 				{
@@ -3284,8 +3272,8 @@ class Mission
 			class Item6
 			{
 				linkID=6;
-				item0=54;
-				item1=55;
+				item0=53;
+				item1=54;
 				class CustomData
 				{
 					type="Sync";
@@ -3294,8 +3282,8 @@ class Mission
 			class Item7
 			{
 				linkID=7;
-				item0=54;
-				item1=64;
+				item0=53;
+				item1=63;
 				class CustomData
 				{
 					type="Sync";
@@ -3304,8 +3292,8 @@ class Mission
 			class Item8
 			{
 				linkID=8;
-				item0=65;
-				item1=66;
+				item0=64;
+				item1=65;
 				class CustomData
 				{
 					type="Sync";
@@ -3314,8 +3302,8 @@ class Mission
 			class Item9
 			{
 				linkID=9;
-				item0=65;
-				item1=75;
+				item0=64;
+				item1=74;
 				class CustomData
 				{
 					type="Sync";
@@ -3324,7 +3312,7 @@ class Mission
 			class Item10
 			{
 				linkID=10;
-				item0=65;
+				item0=64;
 				item1=25;
 				class CustomData
 				{
@@ -3334,8 +3322,8 @@ class Mission
 			class Item11
 			{
 				linkID=11;
-				item0=76;
-				item1=77;
+				item0=75;
+				item1=76;
 				class CustomData
 				{
 					type="Sync";
@@ -3344,8 +3332,8 @@ class Mission
 			class Item12
 			{
 				linkID=12;
-				item0=80;
-				item1=81;
+				item0=79;
+				item1=80;
 				class CustomData
 				{
 					type="Sync";
@@ -3354,8 +3342,8 @@ class Mission
 			class Item13
 			{
 				linkID=13;
-				item0=80;
-				item1=82;
+				item0=79;
+				item1=81;
 				class CustomData
 				{
 					type="Sync";
@@ -3364,8 +3352,8 @@ class Mission
 			class Item14
 			{
 				linkID=14;
-				item0=80;
-				item1=83;
+				item0=79;
+				item1=82;
 				class CustomData
 				{
 					type="Sync";
