@@ -12,7 +12,7 @@ if (alive player && !(player isKindOf "tmf_spectator_unit")) then {
     if (playableUnits isNotEqualTo []) then {
         _pos = getPos (playableUnits select 0);
     } else {
-        if (count allUnits > 0) then {
+        if (allUnits isNotEqualTo []) then {
             _pos = getPos (allUnits select 0);
         };
     };                          

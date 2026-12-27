@@ -24,7 +24,7 @@ respawnMenuRoles = [];
     respawnMenuRoles pushBack [_configName,_displayName];
     _control lbSetData [_index,_configName];
 } forEach _classes;
-if (count _classes > 0) then {
+if (_classes isNotEqualTo []) then {
     _control lbSetCurSel 0;
 };
 

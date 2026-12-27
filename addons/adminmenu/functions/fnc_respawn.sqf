@@ -50,7 +50,7 @@ private _playerFactions = [] call CBA_fnc_hashCreate;
     };
 } forEach (allPlayers);
 
-if (count _missionConfig > 0) then {
+if (_missionConfig isNotEqualTo []) then {
     private _players = 0;
     {
         private _factionName = (toLower(configName _x));
