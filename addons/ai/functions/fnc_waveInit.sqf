@@ -103,6 +103,10 @@ if(!(_logic getVariable [QGVAR(init),false])) then {
     _vehicles = _vehicles apply {[typeOf _x,getPosATL _x,[vectorDir _x,vectorUp _x],[_x] call BIS_fnc_getVehicleCustomization, getPylonMagazines _x, getDir _x]};
 
     _logic setVariable [QGVAR(waveData), [_groups, _vehicles, _cachedObjects]];
+    if (!isServer) then {
+        // Only this headless client has the wave data, so Admin Eye has to trigger waves here
+        _logic setVariable [QGVAR(waveOwner), clientOwner, true];
+    };
 
     // Clean up the template units.
     {
