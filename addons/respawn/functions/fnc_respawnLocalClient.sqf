@@ -62,6 +62,12 @@ if (_radioChannelIndexSpectator != -1) then {
 selectPlayer tmf_localRespawnedUnit;
 //localRespawnedUnit setName _name;
 
+// Keep the ORBAT of the faction the player had before, unless they changed side
+(_oldUnit getVariable [QEGVAR(spectator,unitData), []]) params ["", "", "", ["_oldSide", sideUnknown], "", "", "", ["_orbatFaction", ""]];
+if (_orbatFaction != "" && {_oldSide isEqualTo (_side call EFUNC(common,numToSide))}) then {
+    player setVariable [QEGVAR(orbat,faction), _orbatFaction, true];
+};
+
 deleteVehicle _oldUnit; // Delete the old spectator module
 player setPos (_position);
 
