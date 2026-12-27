@@ -12,7 +12,7 @@
  * Description:
  * Handles spawning units. Spawning is spread over several frames to avoid
  * freezing the machine when a large wave spawns. Each vehicle is spawned in
- * the same frame as its crew.
+ * the same frame as its crew. Does nothing while a wave is already spawning.
  */
 
 // Spawn cost budget per frame. Units and vehicles cost 4, objects cost 1.
@@ -21,7 +21,18 @@
 #define COST_HEAVY 4
 
 params ["_logic"];
+if (isNull _logic) exitWith {}; // Deleted after its last wave
 private _data = _logic getVariable [QGVAR(waveData), []];
+if (_data isEqualTo [] || {_logic getVariable [QGVAR(waveSpawning), false]}) exitWith {};
+_logic setVariable [QGVAR(waveSpawning), true];
+
+// This wave replaces the one that was waiting for its conditions
+private _pendingWave = _logic getVariable [QGVAR(pendingWave), -1];
+if (_pendingWave != -1) then {
+    [_pendingWave] call CBA_fnc_removePerFrameHandler;
+    _logic setVariable [QGVAR(pendingWave), -1];
+};
+
 _data params ['_groups', '_vehicles', '_objects'];
 
 // Sort units into vehicle crews and units on foot: [groupIndex, unitIndex, unitData]
@@ -70,6 +81,7 @@ private _fnc_spawnUnit = {
 
     _unitData params ["_type","_pos","_vectorDirAndUp","_gear", "", "_vehicleRole"];
     private _unit = _grp createUnit [_type, [0,0,0],[] , 0, "NONE"];
+    [_unit] joinSilent _grp; // createUnit keeps the side of the unit's class, joining sets the side of the group
     _grp deleteGroupWhenEmpty true;
     _spawnedUnits pushBack _unit;
     (_groupUnits select _groupIndex) set [_unitIndex, _unit];
@@ -187,6 +199,7 @@ private _fnc_spawnUnit = {
 
     // Wave fully spawned
     [_pfh] call CBA_fnc_removePerFrameHandler;
+    _logic setVariable [QGVAR(waveSpawning), false];
     _spawnedGroups = _spawnedGroups select {!isNull _x};
 
     private _wave = _logic getVariable ["Waves",1];
@@ -204,15 +217,17 @@ private _fnc_spawnUnit = {
         private _whenDead = _logic getVariable ["WhenDead",0];
 
         // Wait for conditions before spawning the next wave, checked once a second
-        [{
+        private _pendingWave = [{
             params ["_args", "_pfh"];
             _args params ["_logic", "_minimumDead", "_spawnedUnits", "_targetTime"];
             if (CBA_missionTime < _targetTime) exitWith {};
             if ({!alive _x || lifeState _x isEqualTo "INCAPACITATED"} count _spawnedUnits < _minimumDead) exitWith {};
 
             [_pfh] call CBA_fnc_removePerFrameHandler;
+            _logic setVariable [QGVAR(pendingWave), -1];
             [_logic] call FUNC(spawnWave);
         }, 1, [_logic, _whenDead * count _spawnedUnits, _spawnedUnits, CBA_missionTime + _time]] call CBA_fnc_addPerFrameHandler;
+        _logic setVariable [QGVAR(pendingWave), _pendingWave];
     } else {
         deleteVehicle _logic;
     };
