@@ -112,9 +112,7 @@ if(!(_logic getVariable [QGVAR(init),false])) then {
             deleteVehicle _x;
         } forEach _units;
     } forEach _synchronizedGroups;
-    {
-        deleteVehicle _x;
-    } forEach _objects;
+    deleteVehicle _objects;
 
     // Generate Admin Map data (Lite version of data for broadcast)
     // Array of [typeof, pos, direction]
