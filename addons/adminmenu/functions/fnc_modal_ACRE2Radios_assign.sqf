@@ -13,7 +13,7 @@ if (_network > -1 && (_presetName isNotEqualTo _oldPresetName)) then {
         {
             [_x, _presetName] call acre_api_fnc_setPreset;
         } forEach _radioList;
-    } forEach EGVAR(acre,radioCoreSettings);
+    } forEach EGVAR(acre2,radioCoreSettings);
 };
 
 {
@@ -44,6 +44,6 @@ if (_network > -1 && (_presetName isNotEqualTo _oldPresetName)) then {
             {
                 [_x, _oldPresetName] call acre_api_fnc_setPreset;
             } forEach _radioList;
-        } forEach EGVAR(acre,radioCoreSettings);
+        } forEach EGVAR(acre2,radioCoreSettings);
     }, [player, _oldPresetName]] call CBA_fnc_waitUntilAndExecute;
 };

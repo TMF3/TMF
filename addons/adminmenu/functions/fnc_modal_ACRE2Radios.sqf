@@ -95,7 +95,7 @@ if (!isNil QEGVAR(acre2,networksWithRadioChannels)) then {
         }) joinString ", ";
 
         private _idx = _ctrlListNetwork lbAdd format ["%1: %2", _netId, _conditionsStr];
-        _ctrlListNetwork lbSetValue [_idx, _netId];
+        _ctrlListNetwork lbSetValue [_idx, _forEachIndex]; // Presets are numbered from 0
         systemChat format ["Network %1: %2", _netId, _conditionsStr];
     } forEach EGVAR(acre2,networksWithRadioChannels);
 };
@@ -127,10 +127,10 @@ _ctrlButton ctrlAddEventHandler ["ButtonClick", {
             };
 
             _network = _ctrlNetworkList lbValue _idx;
-            systemChat format ["Selected network %1", _network];
+            systemChat format ["Selected network %1", _network + 1];
         };
     };
 
     [_radios, _network] remoteExecCall [QFUNC(modal_ACRE2Radios_assign), GVAR(utilityData)];
-    [format ["%1 Assigned radios %2 on network %3",profileName,_radios,_network],false,"Admin Menu"] call FUNC(log);
+    [format ["%1 Assigned radios %2 on network %3",profileName,_radios,["(unchanged)", _network + 1] select (_network > -1)],false,"Admin Menu"] call FUNC(log);
 }];
