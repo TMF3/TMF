@@ -1,4 +1,5 @@
 #include "\x\tmf\addons\safeStart\script_component.hpp"
+#pragma hemtt ignore_variables ["_firedEH", "_playerAction"] // Defined by the calling code
 
 INFO_1("Safestart Ended, Mission time: %1",CBA_missionTime);
 

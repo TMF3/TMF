@@ -1,4 +1,5 @@
 #include "\x\tmf\addons\safeStart\script_component.hpp"
+#pragma hemtt ignore_variables ["_textCtrl"] // Defined by the calling code
 
 if (TIMER > 0) then {
     // Timer is counting down
