@@ -3,7 +3,7 @@
 TRACE_1("OrbatSettings treeMoveClick",_params);
 with uiNamespace do {
     private _ctrlTree = OrbatSettings_ctrlGroup controlsGroupCtrl 102;
-    if ( count (tvCurSel _ctrlTree) == 0 ) exitWith {};
+    if (tvCurSel _ctrlTree isEqualTo []) exitWith {};
     {(OrbatSettings_ctrlGroup controlsGroupCtrl _x) ctrlShow false;} forEach (MAIN_IDCS);
     {(OrbatSettings_ctrlGroup controlsGroupCtrl _x) ctrlShow false;} forEach (EDIT_IDCS);
     {(OrbatSettings_ctrlGroup controlsGroupCtrl _x) ctrlShow true;} forEach (MOVE_IDCS);

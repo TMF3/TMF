@@ -1,3 +1,9 @@
+[config.math_could_be_unquoted]
+options.ignore = [
+    "text", "name", "displayname", "icontext", # HEMTT defaults
+    "defaultvalue", "attributesave", # Eden attributes, these are SQF expressions
+]
+
 [sqf.banned_commands]
 options.ignore = [
     "addPublicVariableEventHandler", # Alt syntax is broken, we are using main syntax
@@ -7,7 +13,12 @@ options.ignore = [
 
 [sqf.var_all_caps]
 options.ignore = [
-    "SLX_*", "ACE_*"
+    "SLX_*", "ACE_*", "ACRE_*", "MAIN_IDCS", "EDIT_IDCS", "MOVE_IDCS"
+]
+
+[sqf.banned_macros]
+options.release = [
+    "DEBUG_MODE_FULL", "DISABLE_COMPILE_CACHE", "ENABLE_PERFORMANCE_COUNTERS"
 ]
 
 [sqf.undefined]
@@ -15,7 +26,7 @@ enabled = true
 options.check_orphan_code = true
 
 [sqf.unused]
-#enabled = true #many false positives without DEBUG_MODE_FULL
+enabled = true
 options.check_params = false
 
 [sqf.shadowed]

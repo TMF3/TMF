@@ -18,23 +18,11 @@ params ["_grp"];
 
 disableSerialization;
 
-private _twGrpMkr = [_grp] call EFUNC(orbat,getGroupMarkerData);
-
-private _grpName = groupID _grp;
-private _icon = "\A3\ui_f\data\map\markers\nato\b_unknown.paa";
-private _color = (side _grp) call CFUNC(sideToColor);
-
-if (count _twGrpMkr >= 3) then {
-    _icon = _twGrpMkr select 0;
-    _color = [1,1,1,1];
-};
-
 private _unitListControl = (uiNamespace getVariable [QGVAR(unitlist),controlNull]);
 
-private _index = _unitListControl tvAdd [[],_grpName];
-_unitListControl tvSetPicture [[_index], _icon];
+private _index = _unitListControl tvAdd [[],groupId _grp];
 _unitListControl tvSetData [[_index], _grp call BIS_fnc_netId];
-_unitListControl tvSetPictureColor [[_index], _color];
+[_grp, _index] call FUNC(updateGroupNode);
 
 {
     if (alive _x) then {
@@ -42,7 +30,7 @@ _unitListControl tvSetPictureColor [[_index], _color];
     };
 } forEach (units _grp);
 
-if({isPlayer _x} count (units _grp) > 0) then {
+if((units _grp) findIf {isPlayer _x} != -1) then {
     _unitListControl tvExpand [_index];
 };
 

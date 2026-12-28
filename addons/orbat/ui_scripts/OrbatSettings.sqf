@@ -34,14 +34,30 @@ fn_findNextFreeId = {
 
     {
         _x params ["","_root"];
-        _root call fn_nextHelper;
+        if (_root isNotEqualTo []) then { // Empty right after switching between side and faction
+            _root call fn_nextHelper;
+        };
     } forEach OrbatSettings_Array;
 
-    if (count _usedIDs == 0) exitWith {0};
+    if (_usedIDs isEqualTo []) exitWith {0};
     _usedIDs sort false;
     //Return last ID + 1. Alternatively go conservatively and re-use?
     (_usedIDs select 0)+1
 
+};
+
+// Changes to groups and units are kept in OrbatSettings_drafts and only written to the mission by attributeSave, so Cancel
+// has nothing to undo. Same return value as get3DENAttribute.
+fn_getDraft = {
+    params ["_entity", "_attribute"];
+    private _draft = (uiNamespace getVariable "OrbatSettings_drafts") get [get3DENEntityID _entity, _attribute];
+    if (isNil "_draft") exitWith {_entity get3DENAttribute _attribute};
+    [_draft select 1]
+};
+
+fn_setDraft = {
+    params ["_entity", "_attribute", "_value"];
+    (uiNamespace getVariable "OrbatSettings_drafts") set [[get3DENEntityID _entity, _attribute], [_entity, _value]];
 };
 
 switch _mode do {
@@ -83,6 +99,9 @@ switch _mode do {
     };
     case "orbatBinChanged": {
        #include "OrbatSettings_orbatBinChanged.sqf"
+    };
+    case "orbatBinSwitch": {
+       #include "OrbatSettings_orbatBinSwitch.sqf"
     };
     case "moveUp";
     case "moveDown";

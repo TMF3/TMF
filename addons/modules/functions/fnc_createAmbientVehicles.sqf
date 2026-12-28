@@ -1,4 +1,4 @@
-#include "../script_component.hpp"
+#include "\x\tmf\addons\modules\script_component.hpp"
 /* ----------------------------------------------------------------------------
 Internal Function: TMF_modules_fnc_createAmbientVehicles
 
@@ -119,9 +119,9 @@ _roadPosArray = _roadPosArray select {count (roadsConnectedTo _x) == 2};
 
 _roadPosArray = _roadPosArray call BIS_fnc_arrayShuffle;
 
-for "_i" from 0 to _vehicleCount do {
-    if (_i > (count _roadPosArray) - 2) exitWith {
-        WARNING_2("Not enough positions to spawn desired number of vehicles. Spawned %1 out of %2",_i,_vehicleCount);
+for "_i" from 1 to _vehicleCount do {
+    if (_i > (count _roadPosArray) - 1) exitWith {
+        WARNING_2("Not enough positions to spawn desired number of vehicles. Spawned %1 out of %2",_i - 1,_vehicleCount);
     };
 
     private _road = _roadPosArray # 0;

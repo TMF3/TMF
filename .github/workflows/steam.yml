@@ -1,0 +1,44 @@
+name: Steam Workshop
+
+# Uploads the zip of a GitHub release once it is published, drafts and pre-releases are skipped.
+# Needs STEAM_USERNAME and STEAM_PASSWORD in the "steam" environment. If the upload fails, re-run the job.
+on:
+  release:
+    types:
+      - released
+
+permissions:
+  contents: read
+
+concurrency:
+  group: steam-workshop
+
+jobs:
+  upload:
+    name: Upload
+    if: github.repository == 'TMF3/TMF'
+    runs-on: ubuntu-24.04 # SteamCMD fails on some newer Docker versions, see CM2Walki/steamcmd#78
+    timeout-minutes: 30
+    environment:
+      name: steam
+      url: https://steamcommunity.com/sharedfiles/filedetails/?id=2049316130
+    steps:
+      - name: Download release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          gh release download "$TAG" --pattern "tmf-${TAG#v}.zip"
+          unzip -q "tmf-${TAG#v}.zip"
+          ls @tmf/addons/*.pbo @tmf/addons/*.bisign @tmf/keys/*.bikey @tmf/mod.cpp
+      - name: Upload to Steam Workshop
+        uses: arma-actions/workshop-upload@e80cfb7c9f78eccca76a6ddbec742c89612d4a03 # v1.0.2
+        with:
+          appId: '107410'
+          itemId: '2049316130'
+          contentPath: '@tmf'
+          changelog: 'TMF ${{ github.event.release.tag_name }} - ${{ github.event.release.html_url }}'
+        env:
+          STEAM_USERNAME: ${{ secrets.STEAM_USERNAME }}
+          STEAM_PASSWORD: ${{ secrets.STEAM_PASSWORD }}

@@ -1,0 +1,46 @@
+name: Release
+
+# Push a tag such as v2.0.0 to build a draft release.
+# The tag has to match the version in addons/main/script_mod.hpp.
+on:
+  push:
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+'
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    name: CI
+    uses: ./.github/workflows/ci.yml
+
+  draft:
+    name: Draft release
+    needs: ci
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write # Create the release
+    env:
+      BUILD_VERSION: ${{ needs.ci.outputs.version }}
+      TAG: ${{ github.ref_name }}
+    steps:
+      - name: Check that the tag matches the mod version
+        run: |
+          version="$(echo "$BUILD_VERSION" | cut -d. -f1-3)" # Without the build date and git hash
+          if [ "$TAG" != "v$version" ]; then
+            echo "::error::Tag $TAG doesn't match version $version in addons/main/script_mod.hpp"
+            exit 1
+          fi
+      - name: Download build
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: tmf-${{ needs.ci.outputs.version }}
+      - name: Create draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          mv "tmf-$BUILD_VERSION.zip" "tmf-${TAG#v}.zip"
+          gh release create "$TAG" "tmf-${TAG#v}.zip" --draft --verify-tag --generate-notes --title "TMF $TAG"

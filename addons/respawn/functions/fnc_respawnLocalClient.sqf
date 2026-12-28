@@ -62,6 +62,12 @@ if (_radioChannelIndexSpectator != -1) then {
 selectPlayer tmf_localRespawnedUnit;
 //localRespawnedUnit setName _name;
 
+// Keep the ORBAT of the faction the player had before, unless they changed side
+(_oldUnit getVariable [QEGVAR(spectator,unitData), []]) params ["", "", "", ["_oldSide", sideUnknown], "", "", "", ["_orbatFaction", ""]];
+if (_orbatFaction != "" && {_oldSide isEqualTo (_side call EFUNC(common,numToSide))}) then {
+    player setVariable [QEGVAR(orbat,faction), _orbatFaction, true];
+};
+
 deleteVehicle _oldUnit; // Delete the old spectator module
 player setPos (_position);
 
@@ -97,7 +103,7 @@ if (isClass(configFile >> "CfgPatches" >> "acre_main")) then  {
     }, 0.1] call CBA_fnc_addPerFrameHandler;
 };
 
- _groupVarName = format ["GrpRespawn_%1",_groupNum];
+private _groupVarName = format ["GrpRespawn_%1",_groupNum];
 if (_leader) then {
     //Broadcast group var to everyone so people can join.
     missionNamespace setVariable[_groupVarName,_dummyGroup];

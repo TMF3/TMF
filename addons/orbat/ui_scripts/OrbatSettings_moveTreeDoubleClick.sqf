@@ -3,6 +3,8 @@
 TRACE_1("OrbatSettings moveTreeDoubleClick",_params);
 with uiNamespace do {
 
+    if (tvCurSel (OrbatSettings_ctrlGroup controlsGroupCtrl 108) isEqualTo []) exitWith {}; // No new parent, the entry would be lost
+
     //Find entry to move and remove it
     private _ctrlTree = OrbatSettings_ctrlGroup controlsGroupCtrl 102;
     private _value = (_ctrlTree tvValue (tvCurSel _ctrlTree));
@@ -56,7 +58,7 @@ with uiNamespace do {
     };
     if (_value isEqualType grpNull || {_value in vehicles}) then {
         _ctrlTree = OrbatSettings_ctrlGroup controlsGroupCtrl 108;
-        _value set3DENAttribute ["TMF_OrbatParent", (_ctrlTree tvValue (tvCurSel _ctrlTree))];
+        [_value, "TMF_OrbatParent", (_ctrlTree tvValue (tvCurSel _ctrlTree))] call fn_setDraft;
     };
 
     {(OrbatSettings_ctrlGroup controlsGroupCtrl _x) ctrlShow true;} forEach (MAIN_IDCS);

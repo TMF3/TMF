@@ -1,4 +1,5 @@
 #include "\x\tmf\addons\safeStart\script_component.hpp"
+#pragma hemtt ignore_variables ["_textCtrl"] // Defined by the calling code
 
 if (TIMER > 0) then {
     // Timer is counting down
@@ -11,7 +12,7 @@ if (TIMER > 0) then {
     };
 } else {
     // Timer is set to infinite
-    if !(ctrlText _textCtrl isEqualTo "SAFESTART ACTIVE") then {
+    if (ctrlText _textCtrl isNotEqualTo "SAFESTART ACTIVE") then {
         _textCtrl ctrlSetText "SAFESTART ACTIVE";
     };
 };

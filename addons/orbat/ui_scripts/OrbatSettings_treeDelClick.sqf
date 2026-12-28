@@ -5,7 +5,7 @@ with uiNamespace do {
     private _ctrlTree = OrbatSettings_ctrlGroup controlsGroupCtrl 102;
     private _treeSel = tvCurSel _ctrlTree;
 
-    if (count _treeSel == 0) exitWith {};
+    if (_treeSel isEqualTo []) exitWith {};
     private _value =  OrbatTree_Data select (_ctrlTree tvValue _treeSel);
 
     if (_value isEqualType 0) then {
@@ -33,11 +33,11 @@ with uiNamespace do {
 
         //Ensure all attributes and purged from groups/units with the attribute.
         {
-            private _attrValue = (_x get3DENAttribute "TMF_OrbatParent") select 0;
-            if (_attrValue == _val) then { _x set3DENAttribute ["TMF_OrbatParent", -1]; };
+            private _attrValue = ([_x, "TMF_OrbatParent"] call fn_getDraft) select 0;
+            if (_attrValue == _value) then { [_x, "TMF_OrbatParent", -1] call fn_setDraft; };
             {
-                private _attrValue = (_x get3DENAttribute "TMF_OrbatParent") select 0;
-                if (_attrValue == _val) then { _x set3DENAttribute ["TMF_OrbatParent", -1]; }
+                private _attrValue = ([_x, "TMF_OrbatParent"] call fn_getDraft) select 0;
+                if (_attrValue == _value) then { [_x, "TMF_OrbatParent", -1] call fn_setDraft; }
             } forEach (units _x);
         } forEach (cacheAllPlayerGroups);
     };

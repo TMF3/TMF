@@ -1,0 +1,3364 @@
+version=53;
+class EditorData
+{
+	moveGridStep=1;
+	angleGridStep=0.2617994;
+	scaleGridStep=1;
+	autoGroupingDist=10;
+	toggles=1;
+	class ItemIDProvider
+	{
+		nextID=83;
+	};
+	class Camera
+	{
+		pos[]={1700,45,5150};
+		dir[]={0,-0.6,0.8};
+		up[]={0,0.8,0.6};
+		aside[]={1,0,0};
+	};
+};
+binarizationWanted=0;
+addons[]={"A3_Characters_F","A3_Soft_F_MRAP_01","A3_Soft_F_Beta_MRAP_03","A3_Air_F_EPB_Heli_Light_03","A3_Soft_F_Offroad_01","A3_Soft_F_Gamma_Hatchback_01","A3_Structures_F_Civ_InfoBoards","A3_Structures_F_Civ_Camping","A3_Modules_F","A3_Modules_F_Curator_Curator","A3_Data_F_Curator_Virtual","tmf_ai","tmf_modules","tmf_safestart","tmf_spectator"};
+randomSeed=2445;
+class ScenarioData
+{
+	author="TMF";
+	overviewText="Tests for the TMF pull request checklist";
+	respawn=1;
+	minPlayers=1;
+	maxPlayers=16;
+};
+class CustomAttributes
+{
+	class Category0
+	{
+		name="TMF_ORBAT_Settings";
+		class Attribute0
+		{
+			property="TMF_ORBATTrackerCondition";
+			expression="false";
+			class Value
+			{
+				class data
+				{
+					class type
+					{
+						type[]={"STRING"};
+					};
+					value="true";
+				};
+			};
+		};
+		class Attribute1
+		{
+			property="TMF_ORBATTracker";
+			expression="false";
+			class Value
+			{
+				class data
+				{
+					class type
+					{
+						type[]={"BOOL"};
+					};
+					value=1;
+				};
+			};
+		};
+		class Attribute2
+		{
+			property="TMF_ORBATMarkersFT";
+			expression="false";
+			class Value
+			{
+				class data
+				{
+					class type
+					{
+						type[]={"BOOL"};
+					};
+					value=1;
+				};
+			};
+		};
+		class Attribute3
+		{
+			property="TMF_ORBATSettings";
+			expression="false";
+			class Value
+			{
+				class data
+				{
+					class type
+					{
+						type[]={"STRING"};
+					};
+					value="[[""BLU_F"",[[1,""1PLT"",""x\tmf\addons\orbat\textures\blue_inf.paa"",""x\tmf\addons\orbat\textures\modif_3dot.paa"",""1st Platoon"",0],[[[8,""A"",""x\tmf\addons\orbat\textures\red_inf.paa"",""x\tmf\addons\orbat\textures\modif_dot.paa"",""Alpha Squad"",0],[]],[[9,""B"",""x\tmf\addons\orbat\textures\blue_inf.paa"",""x\tmf\addons\orbat\textures\modif_dot.paa"",""Bravo Squad"",1],[]]]]],[""OPF_F"",[[0,""1PLT"",""x\tmf\addons\orbat\textures\blue_inf.paa"",""x\tmf\addons\orbat\textures\modif_3dot.paa"",""1st Platoon"",0],[[[5,""A"",""x\tmf\addons\orbat\textures\red_inf.paa"",""x\tmf\addons\orbat\textures\modif_dot.paa"",""Alpha Squad"",0],[]]]]]]";
+				};
+			};
+		};
+		nAttributes=4;
+	};
+	class Category1
+	{
+		name="TMF_MissionAcre2Attributes";
+		class Attribute0
+		{
+			property="TMF_AcreNetworkEnabled";
+			expression="false";
+			class Value
+			{
+				class data
+				{
+					class type
+					{
+						type[]={"BOOL"};
+					};
+					value=1;
+				};
+			};
+		};
+		class Attribute1
+		{
+			property="TMF_AcreAddRadioActions";
+			expression="false";
+			class Value
+			{
+				class data
+				{
+					class type
+					{
+						type[]={"STRING"};
+					};
+					value="[""ACRE_PRC343"",""ACRE_PRC148""]";
+				};
+			};
+		};
+		class Attribute2
+		{
+			property="TMF_AcreBabelSettings";
+			expression="false";
+			class Value
+			{
+				class data
+				{
+					class type
+					{
+						type[]={"STRING"};
+					};
+					value="[[""English"",[1]],[""Farsi"",[0]],[""Greek"",[2]]]";
+				};
+			};
+		};
+		class Attribute3
+		{
+			property="TMF_AcreSettings";
+			expression="false";
+			class Value
+			{
+				class data
+				{
+					class type
+					{
+						type[]={"STRING"};
+					};
+					value="[[[""opf_f""],[[""CSAT Alpha"",""CSAT Alpha Squad Net"",""ACRE_PRC343"",[],false],[""CSAT Bravo"",""CSAT Bravo Squad Net"",""ACRE_PRC343"",[],false],[""CSAT Charlie"",""CSAT Charlie Squad Net"",""ACRE_PRC343"",[],false],[""CSAT CMD"",""CSAT Command Net"",""ACRE_PRC148"",[],false]]],[[""blu_f""],[[""NATO Alpha"",""NATO Alpha Squad Net"",""ACRE_PRC343"",[],false],[""NATO Bravo"",""NATO Bravo Squad Net"",""ACRE_PRC343"",[],false],[""NATO Charlie"",""NATO Charlie Squad Net"",""ACRE_PRC343"",[],false],[""NATO CMD"",""NATO Command Net"",""ACRE_PRC148"",[],false]]]]";
+				};
+			};
+		};
+		class Attribute4
+		{
+			property="TMF_AcreBabelEnabled";
+			expression="false";
+			class Value
+			{
+				class data
+				{
+					class type
+					{
+						type[]={"BOOL"};
+					};
+					value=1;
+				};
+			};
+		};
+		nAttributes=5;
+	};
+	class Category2
+	{
+		name="TMF_MissionBriefingAttributes";
+		class Attribute0
+		{
+			property="TMF_Briefing";
+			expression="false";
+			class Value
+			{
+				class data
+				{
+					class type
+					{
+						type[]={"STRING"};
+					};
+					value="[[""NATO"",[""blu_f""],""briefing\briefing_nato.sqf""],[""CSAT"",[""opf_f""],""briefing\briefing_csat.sqf""]]";
+				};
+			};
+		};
+		class Attribute1
+		{
+			property="TMF_Briefing_Loadout";
+			expression="false";
+			class Value
+			{
+				class data
+				{
+					class type
+					{
+						type[]={"BOOL"};
+					};
+					value=1;
+				};
+			};
+		};
+		nAttributes=2;
+	};
+	class Category3
+	{
+		name="Multiplayer";
+		class Attribute0
+		{
+			property="RespawnButton";
+			expression="true";
+			class Value
+			{
+				class data
+				{
+					class type
+					{
+						type[]={"SCALAR"};
+					};
+					value=1;
+				};
+			};
+		};
+		class Attribute1
+		{
+			property="RespawnTemplates";
+			expression="true";
+			class Value
+			{
+				class data
+				{
+					class type
+					{
+						type[]={"ARRAY"};
+					};
+					class value
+					{
+						items=2;
+						class Item0
+						{
+							class data
+							{
+								class type
+								{
+									type[]={"STRING"};
+								};
+								value="EndMission";
+							};
+						};
+						class Item1
+						{
+							class data
+							{
+								class type
+								{
+									type[]={"STRING"};
+								};
+								value="TMF_Spectator";
+							};
+						};
+					};
+				};
+			};
+		};
+		nAttributes=2;
+	};
+};
+class Mission
+{
+	class Intel
+	{
+		briefingName="TMF PR test";
+		resistanceWest=1;
+		resistanceEast=1;
+		startWeather=0;
+		startWind=0;
+		forecastWeather=0;
+		forecastWind=0;
+		year=2035;
+		month=6;
+		day=24;
+		hour=12;
+		minute=0;
+	};
+	class Entities
+	{
+		items=41;
+		class Item0
+		{
+			dataType="Group";
+			side="West";
+			class Entities
+			{
+				items=2;
+				class Item0
+				{
+					dataType="Object";
+					class PositionInfo
+					{
+						position[]={1700,5.5,5200};
+					};
+					side="West";
+					flags=6;
+					class Attributes
+					{
+						description="Commander (log in as admin)@NATO CO";
+						rank="SERGEANT";
+						isPlayer=1;
+						isPlayable=1;
+					};
+					id=1;
+					type="B_officer_F";
+					class CustomAttributes
+					{
+						class Attribute0
+						{
+							property="TMF_assignGear_faction";
+							expression="false";
+							class Value
+							{
+								class data
+								{
+									class type
+									{
+										type[]={"STRING"};
+									};
+									value="example_loadout";
+								};
+							};
+						};
+						class Attribute1
+						{
+							property="TMF_assignGear_enabled";
+							expression="false";
+							class Value
+							{
+								class data
+								{
+									class type
+									{
+										type[]={"BOOL"};
+									};
+									value=1;
+								};
+							};
+						};
+						class Attribute2
+						{
+							property="TMF_assignGear_full";
+							expression="[_this,_value] call tmf_assignGear_fnc_helper;";
+							class Value
+							{
+								class data
+								{
+									class type
+									{
+										type[]={"STRING"};
+									};
+									value="[""co"",""example_loadout"",true]";
+								};
+							};
+						};
+						class Attribute3
+						{
+							property="TMF_assignGear_role";
+							expression="false";
+							class Value
+							{
+								class data
+								{
+									class type
+									{
+										type[]={"STRING"};
+									};
+									value="co";
+								};
+							};
+						};
+						nAttributes=4;
+					};
+				};
+				class Item1
+				{
+					dataType="Object";
+					class PositionInfo
+					{
+						position[]={1703,5.5,5200};
+					};
+					side="West";
+					flags=4;
+					class Attributes
+					{
+						description="Medic";
+						isPlayable=1;
+					};
+					id=2;
+					type="B_medic_F";
+					class CustomAttributes
+					{
+						class Attribute0
+						{
+							property="TMF_assignGear_faction";
+							expression="false";
+							class Value
+							{
+								class data
+								{
+									class type
+									{
+										type[]={"STRING"};
+									};
+									value="example_loadout";
+								};
+							};
+						};
+						class Attribute1
+						{
+							property="TMF_assignGear_enabled";
+							expression="false";
+							class Value
+							{
+								class data
+								{
+									class type
+									{
+										type[]={"BOOL"};
+									};
+									value=1;
+								};
+							};
+						};
+						class Attribute2
+						{
+							property="TMF_assignGear_full";
+							expression="[_this,_value] call tmf_assignGear_fnc_helper;";
+							class Value
+							{
+								class data
+								{
+									class type
+									{
+										type[]={"STRING"};
+									};
+									value="[""m"",""example_loadout"",true]";
+								};
+							};
+						};
+						class Attribute3
+						{
+							property="TMF_assignGear_role";
+							expression="false";
+							class Value
+							{
+								class data
+								{
+									class type
+									{
+										type[]={"STRING"};
+									};
+									value="m";
+								};
+							};
+						};
+						class Attribute4
+						{
+							property="TMF_SpecialistMarker";
+							expression="_this setVariable ['TMF_SpecialistMarker',_value,true];";
+							class Value
+							{
+								class data
+								{
+									class type
+									{
+										type[]={"STRING"};
+									};
+									value="[""x\tmf\addons\orbat\textures\yellow_cross.paa"",""NATO CO M"",1]";
+								};
+							};
+						};
+						nAttributes=5;
+					};
+				};
+			};
+			class Attributes
+			{
+			};
+			id=3;
+			class CustomAttributes
+			{
+				class Attribute0
+				{
+					property="groupID";
+					expression="[_this, _value] call CBA_fnc_setCallsign";
+					class Value
+					{
+						class data
+						{
+							class type
+							{
+								type[]={"STRING"};
+							};
+							value="NATO CO";
+						};
+					};
+				};
+				class Attribute1
+				{
+					property="TMF_OrbatParent";
+					expression="[_this,'TMF_OrbatParent',_value] call tmf_common_fnc_initGroupVar;";
+					class Value
+					{
+						class data
+						{
+							class type
+							{
+								type[]={"SCALAR"};
+							};
+							value=1;
+						};
+					};
+				};
+				class Attribute2
+				{
+					property="TMF_Channellist";
+					expression="[_this,'TMF_Channellist',_value] call tmf_common_fnc_initGroupVar;";
+					class Value
+					{
+						class data
+						{
+							class type
+							{
+								type[]={"STRING"};
+							};
+							value="[3]";
+						};
+					};
+				};
+				class Attribute3
+				{
+					property="TMF_groupMarker";
+					expression="[_this,'TMF_groupMarker',_value] call tmf_common_fnc_initGroupVar;";
+					class Value
+					{
+						class data
+						{
+							class type
+							{
+								type[]={"STRING"};
+							};
+							value="[""x\tmf\addons\orbat\textures\blue_inf.paa"",""NATO CO"","""",0]";
+						};
+					};
+				};
+				nAttributes=4;
+			};
+		};
+		class Item1
+		{
+			dataType="Group";
+			side="West";
+			class Entities
+			{
+				items=3;
+				class Item0
+				{
+					dataType="Object";
+					class PositionInfo
+					{
+						position[]={1700,5.5,5192};
+					};
+					side="West";
+					flags=6;
+					class Attributes
+					{
+						description="Squad leader@NATO A";
+						rank="SERGEANT";
+						isPlayable=1;
+					};
+					id=4;
+					type="B_Soldier_SL_F";
+					class CustomAttributes
+					{
+						class Attribute0
+						{
+							property="TMF_assignGear_faction";
+							expression="false";
+							class Value
+							{
+								class data
+								{
+									class type
+									{
+										type[]={"STRING"};
+									};
+									value="example_loadout";
+								};
+							};
+						};
+						class Attribute1
+						{
+							property="TMF_assignGear_enabled";
+							expression="false";
+							class Value
+							{
+								class data
+								{
+									class type
+									{
+										type[]={"BOOL"};
+									};
+									value=1;
+								};
+							};
+						};
+						class Attribute2
+						{
+							property="TMF_assignGear_full";
+							expression="[_this,_value] call tmf_assignGear_fnc_helper;";
+							class Value
+							{
+								class data
+								{
+									class type
+									{
+										type[]={"STRING"};
+									};
+									value="[""sl"",""example_loadout"",true]";
+								};
+							};
+						};
+						class Attribute3
+						{
+							property="TMF_assignGear_role";
+							expression="false";
+							class Value
+							{
+								class data
+								{
+									class type
+									{
+										type[]={"STRING"};
+									};
+									value="sl";
+								};
+							};
+						};
+						nAttributes=4;
+					};
+				};
+				class Item1
+				{
+					dataType="Object";
+					class PositionInfo
+					{
+						position[]={1703,5.5,5192};
+					};
+					side="West";
+					flags=4;
+					class Attributes
+					{
+						description="Rifleman (AT)";
+						isPlayable=1;
+					};
+					id=5;
+					type="B_soldier_LAT_F";
+					class CustomAttributes
+					{
+						class Attribute0
+						{
+							property="TMF_assignGear_faction";
+							expression="false";
+							class Value
+							{
+								class data
+								{
+									class type
+									{
+										type[]={"STRING"};
+									};
+									value="example_loadout";
+								};
+							};
+						};
+						class Attribute1
+						{
+							property="TMF_assignGear_enabled";
+							expression="false";
+							class Value
+							{
+								class data
+								{
+									class type
+									{
+										type[]={"BOOL"};
+									};
+									value=1;
+								};
+							};
+						};
+						class Attribute2
+						{
+							property="TMF_assignGear_full";
+							expression="[_this,_value] call tmf_assignGear_fnc_helper;";
+							class Value
+							{
+								class data
+								{
+									class type
+									{
+										type[]={"STRING"};
+									};
+									value="[""rat"",""example_loadout"",true]";
+								};
+							};
+						};
+						class Attribute3
+						{
+							property="TMF_assignGear_role";
+							expression="false";
+							class Value
+							{
+								class data
+								{
+									class type
+									{
+										type[]={"STRING"};
+									};
+									value="rat";
+								};
+							};
+						};
+						nAttributes=4;
+					};
+				};
+				class Item2
+				{
+					dataType="Object";
+					class PositionInfo
+					{
+						position[]={1706,5.5,5192};
+					};
+					side="West";
+					flags=4;
+					class Attributes
+					{
+						description="Medic";
+						isPlayable=1;
+					};
+					id=6;
+					type="B_medic_F";
+					class CustomAttributes
+					{
+						class Attribute0
+						{
+							property="TMF_assignGear_faction";
+							expression="false";
+							class Value
+							{
+								class data
+								{
+									class type
+									{
+										type[]={"STRING"};
+									};
+									value="example_loadout";
+								};
+							};
+						};
+						class Attribute1
+						{
+							property="TMF_assignGear_enabled";
+							expression="false";
+							class Value
+							{
+								class data
+								{
+									class type
+									{
+										type[]={"BOOL"};
+									};
+									value=1;
+								};
+							};
+						};
+						class Attribute2
+						{
+							property="TMF_assignGear_full";
+							expression="[_this,_value] call tmf_assignGear_fnc_helper;";
+							class Value
+							{
+								class data
+								{
+									class type
+									{
+										type[]={"STRING"};
+									};
+									value="[""m"",""example_loadout"",true]";
+								};
+							};
+						};
+						class Attribute3
+						{
+							property="TMF_assignGear_role";
+							expression="false";
+							class Value
+							{
+								class data
+								{
+									class type
+									{
+										type[]={"STRING"};
+									};
+									value="m";
+								};
+							};
+						};
+						class Attribute4
+						{
+							property="TMF_SpecialistMarker";
+							expression="_this setVariable ['TMF_SpecialistMarker',_value,true];";
+							class Value
+							{
+								class data
+								{
+									class type
+									{
+										type[]={"STRING"};
+									};
+									value="[""x\tmf\addons\orbat\textures\yellow_cross.paa"",""NATO A M"",1]";
+								};
+							};
+						};
+						nAttributes=5;
+					};
+				};
+			};
+			class Attributes
+			{
+			};
+			id=7;
+			class CustomAttributes
+			{
+				class Attribute0
+				{
+					property="groupID";
+					expression="[_this, _value] call CBA_fnc_setCallsign";
+					class Value
+					{
+						class data
+						{
+							class type
+							{
+								type[]={"STRING"};
+							};
+							value="NATO A";
+						};
+					};
+				};
+				class Attribute1
+				{
+					property="TMF_OrbatParent";
+					expression="[_this,'TMF_OrbatParent',_value] call tmf_common_fnc_initGroupVar;";
+					class Value
+					{
+						class data
+						{
+							class type
+							{
+								type[]={"SCALAR"};
+							};
+							value=8;
+						};
+					};
+				};
+				class Attribute2
+				{
+					property="TMF_Channellist";
+					expression="[_this,'TMF_Channellist',_value] call tmf_common_fnc_initGroupVar;";
+					class Value
+					{
+						class data
+						{
+							class type
+							{
+								type[]={"STRING"};
+							};
+							value="[0]";
+						};
+					};
+				};
+				class Attribute3
+				{
+					property="TMF_groupMarker";
+					expression="[_this,'TMF_groupMarker',_value] call tmf_common_fnc_initGroupVar;";
+					class Value
+					{
+						class data
+						{
+							class type
+							{
+								type[]={"STRING"};
+							};
+							value="[""x\tmf\addons\orbat\textures\red_inf.paa"",""NATO A"","""",0]";
+						};
+					};
+				};
+				nAttributes=4;
+			};
+		};
+		class Item2
+		{
+			dataType="Group";
+			side="West";
+			class Entities
+			{
+				items=2;
+				class Item0
+				{
+					dataType="Object";
+					class PositionInfo
+					{
+						position[]={1700,5.5,5184};
+					};
+					side="West";
+					flags=6;
+					class Attributes
+					{
+						description="Squad leader@NATO B";
+						rank="SERGEANT";
+						isPlayable=1;
+					};
+					id=8;
+					type="B_Soldier_SL_F";
+					class CustomAttributes
+					{
+						class Attribute0
+						{
+							property="TMF_assignGear_faction";
+							expression="false";
+							class Value
+							{
+								class data
+								{
+									class type
+									{
+										type[]={"STRING"};
+									};
+									value="example_loadout";
+								};
+							};
+						};
+						class Attribute1
+						{
+							property="TMF_assignGear_enabled";
+							expression="false";
+							class Value
+							{
+								class data
+								{
+									class type
+									{
+										type[]={"BOOL"};
+									};
+									value=1;
+								};
+							};
+						};
+						class Attribute2
+						{
+							property="TMF_assignGear_full";
+							expression="[_this,_value] call tmf_assignGear_fnc_helper;";
+							class Value
+							{
+								class data
+								{
+									class type
+									{
+										type[]={"STRING"};
+									};
+									value="[""sl"",""example_loadout"",true]";
+								};
+							};
+						};
+						class Attribute3
+						{
+							property="TMF_assignGear_role";
+							expression="false";
+							class Value
+							{
+								class data
+								{
+									class type
+									{
+										type[]={"STRING"};
+									};
+									value="sl";
+								};
+							};
+						};
+						nAttributes=4;
+					};
+				};
+				class Item1
+				{
+					dataType="Object";
+					class PositionInfo
+					{
+						position[]={1703,5.5,5184};
+					};
+					side="West";
+					flags=4;
+					class Attributes
+					{
+						description="Missile specialist (AT)";
+						isPlayable=1;
+					};
+					id=9;
+					type="B_soldier_AT_F";
+					class CustomAttributes
+					{
+						class Attribute0
+						{
+							property="TMF_assignGear_faction";
+							expression="false";
+							class Value
+							{
+								class data
+								{
+									class type
+									{
+										type[]={"STRING"};
+									};
+									value="example_loadout";
+								};
+							};
+						};
+						class Attribute1
+						{
+							property="TMF_assignGear_enabled";
+							expression="false";
+							class Value
+							{
+								class data
+								{
+									class type
+									{
+										type[]={"BOOL"};
+									};
+									value=1;
+								};
+							};
+						};
+						class Attribute2
+						{
+							property="TMF_assignGear_full";
+							expression="[_this,_value] call tmf_assignGear_fnc_helper;";
+							class Value
+							{
+								class data
+								{
+									class type
+									{
+										type[]={"STRING"};
+									};
+									value="[""matg"",""example_loadout"",true]";
+								};
+							};
+						};
+						class Attribute3
+						{
+							property="TMF_assignGear_role";
+							expression="false";
+							class Value
+							{
+								class data
+								{
+									class type
+									{
+										type[]={"STRING"};
+									};
+									value="matg";
+								};
+							};
+						};
+						nAttributes=4;
+					};
+				};
+			};
+			class Attributes
+			{
+			};
+			id=10;
+			class CustomAttributes
+			{
+				class Attribute0
+				{
+					property="groupID";
+					expression="[_this, _value] call CBA_fnc_setCallsign";
+					class Value
+					{
+						class data
+						{
+							class type
+							{
+								type[]={"STRING"};
+							};
+							value="NATO B";
+						};
+					};
+				};
+				class Attribute1
+				{
+					property="TMF_OrbatParent";
+					expression="[_this,'TMF_OrbatParent',_value] call tmf_common_fnc_initGroupVar;";
+					class Value
+					{
+						class data
+						{
+							class type
+							{
+								type[]={"SCALAR"};
+							};
+							value=9;
+						};
+					};
+				};
+				class Attribute2
+				{
+					property="TMF_Channellist";
+					expression="[_this,'TMF_Channellist',_value] call tmf_common_fnc_initGroupVar;";
+					class Value
+					{
+						class data
+						{
+							class type
+							{
+								type[]={"STRING"};
+							};
+							value="[1]";
+						};
+					};
+				};
+				class Attribute3
+				{
+					property="TMF_groupMarker";
+					expression="[_this,'TMF_groupMarker',_value] call tmf_common_fnc_initGroupVar;";
+					class Value
+					{
+						class data
+						{
+							class type
+							{
+								type[]={"STRING"};
+							};
+							value="[""x\tmf\addons\orbat\textures\green_inf.paa"",""NATO B"","""",0]";
+						};
+					};
+				};
+				nAttributes=4;
+			};
+		};
+		class Item3
+		{
+			dataType="Group";
+			side="East";
+			class Entities
+			{
+				items=2;
+				class Item0
+				{
+					dataType="Object";
+					class PositionInfo
+					{
+						position[]={1720,5.5,5200};
+					};
+					side="East";
+					flags=6;
+					class Attributes
+					{
+						description="Squad leader@CSAT A";
+						rank="SERGEANT";
+						isPlayable=1;
+					};
+					id=11;
+					type="O_Soldier_SL_F";
+					class CustomAttributes
+					{
+						class Attribute0
+						{
+							property="TMF_assignGear_faction";
+							expression="false";
+							class Value
+							{
+								class data
+								{
+									class type
+									{
+										type[]={"STRING"};
+									};
+									value="example_loadout";
+								};
+							};
+						};
+						class Attribute1
+						{
+							property="TMF_assignGear_enabled";
+							expression="false";
+							class Value
+							{
+								class data
+								{
+									class type
+									{
+										type[]={"BOOL"};
+									};
+									value=1;
+								};
+							};
+						};
+						class Attribute2
+						{
+							property="TMF_assignGear_full";
+							expression="[_this,_value] call tmf_assignGear_fnc_helper;";
+							class Value
+							{
+								class data
+								{
+									class type
+									{
+										type[]={"STRING"};
+									};
+									value="[""sl"",""example_loadout"",true]";
+								};
+							};
+						};
+						class Attribute3
+						{
+							property="TMF_assignGear_role";
+							expression="false";
+							class Value
+							{
+								class data
+								{
+									class type
+									{
+										type[]={"STRING"};
+									};
+									value="sl";
+								};
+							};
+						};
+						nAttributes=4;
+					};
+				};
+				class Item1
+				{
+					dataType="Object";
+					class PositionInfo
+					{
+						position[]={1723,5.5,5200};
+					};
+					side="East";
+					flags=4;
+					class Attributes
+					{
+						description="Rifleman";
+						isPlayable=1;
+					};
+					id=12;
+					type="O_Soldier_F";
+					class CustomAttributes
+					{
+						class Attribute0
+						{
+							property="TMF_assignGear_faction";
+							expression="false";
+							class Value
+							{
+								class data
+								{
+									class type
+									{
+										type[]={"STRING"};
+									};
+									value="example_loadout";
+								};
+							};
+						};
+						class Attribute1
+						{
+							property="TMF_assignGear_enabled";
+							expression="false";
+							class Value
+							{
+								class data
+								{
+									class type
+									{
+										type[]={"BOOL"};
+									};
+									value=1;
+								};
+							};
+						};
+						class Attribute2
+						{
+							property="TMF_assignGear_full";
+							expression="[_this,_value] call tmf_assignGear_fnc_helper;";
+							class Value
+							{
+								class data
+								{
+									class type
+									{
+										type[]={"STRING"};
+									};
+									value="[""r"",""example_loadout"",true]";
+								};
+							};
+						};
+						class Attribute3
+						{
+							property="TMF_assignGear_role";
+							expression="false";
+							class Value
+							{
+								class data
+								{
+									class type
+									{
+										type[]={"STRING"};
+									};
+									value="r";
+								};
+							};
+						};
+						nAttributes=4;
+					};
+				};
+			};
+			class Attributes
+			{
+			};
+			id=13;
+			class CustomAttributes
+			{
+				class Attribute0
+				{
+					property="groupID";
+					expression="[_this, _value] call CBA_fnc_setCallsign";
+					class Value
+					{
+						class data
+						{
+							class type
+							{
+								type[]={"STRING"};
+							};
+							value="CSAT A";
+						};
+					};
+				};
+				class Attribute1
+				{
+					property="TMF_OrbatParent";
+					expression="[_this,'TMF_OrbatParent',_value] call tmf_common_fnc_initGroupVar;";
+					class Value
+					{
+						class data
+						{
+							class type
+							{
+								type[]={"SCALAR"};
+							};
+							value=5;
+						};
+					};
+				};
+				class Attribute2
+				{
+					property="TMF_Channellist";
+					expression="[_this,'TMF_Channellist',_value] call tmf_common_fnc_initGroupVar;";
+					class Value
+					{
+						class data
+						{
+							class type
+							{
+								type[]={"STRING"};
+							};
+							value="[0]";
+						};
+					};
+				};
+				class Attribute3
+				{
+					property="TMF_groupMarker";
+					expression="[_this,'TMF_groupMarker',_value] call tmf_common_fnc_initGroupVar;";
+					class Value
+					{
+						class data
+						{
+							class type
+							{
+								type[]={"STRING"};
+							};
+							value="[""x\tmf\addons\orbat\textures\red_inf.paa"",""CSAT A"","""",0]";
+						};
+					};
+				};
+				nAttributes=4;
+			};
+		};
+		class Item4
+		{
+			dataType="Object";
+			class PositionInfo
+			{
+				position[]={1700,6.1,5208};
+			};
+			side="Empty";
+			flags=4;
+			class Attributes
+			{
+				name="testStand";
+			};
+			id=14;
+			type="Land_InfoStand_V1_F";
+		};
+		class Item5
+		{
+			dataType="Object";
+			class PositionInfo
+			{
+				position[]={1688,7.7,5204};
+			};
+			side="Empty";
+			flags=4;
+			class Attributes
+			{
+				name="testTeleportVehicle";
+			};
+			id=15;
+			type="B_MRAP_01_F";
+		};
+		class Item6
+		{
+			dataType="Object";
+			class PositionInfo
+			{
+				position[]={1675,7.9,5204};
+			};
+			side="Empty";
+			flags=4;
+			class Attributes
+			{
+				name="testRearmVehicle";
+			};
+			id=16;
+			type="B_MRAP_01_hmg_F";
+			class CustomAttributes
+			{
+				class Attribute0
+				{
+					property="TMF_orbat_vehicleCallsign";
+					expression="_this setVariable ['TMF_orbat_vehicleCallsign',_value,true];";
+					class Value
+					{
+						class data
+						{
+							class type
+							{
+								type[]={"STRING"};
+							};
+							value="Hunter 1";
+						};
+					};
+				};
+				class Attribute1
+				{
+					property="TMF_orbat_team";
+					expression="_this setVariable ['TMF_orbat_team',_value,true];";
+					class Value
+					{
+						class data
+						{
+							class type
+							{
+								type[]={"STRING"};
+							};
+							value="blu_f";
+						};
+					};
+				};
+				class Attribute2
+				{
+					property="TMF_OrbatParent";
+					expression="_this setVariable ['TMF_OrbatParent',_value,true];";
+					class Value
+					{
+						class data
+						{
+							class type
+							{
+								type[]={"SCALAR"};
+							};
+							value=1;
+						};
+					};
+				};
+				class Attribute3
+				{
+					property="TMF_groupMarker";
+					expression="_this setVariable ['TMF_groupMarker',_value,true];";
+					class Value
+					{
+						class data
+						{
+							class type
+							{
+								type[]={"STRING"};
+							};
+							value="[""x\tmf\addons\orbat\textures\blue_inf.paa"",""H1"","""",1]";
+						};
+					};
+				};
+				nAttributes=4;
+			};
+		};
+		class Item7
+		{
+			dataType="Object";
+			class PositionInfo
+			{
+				position[]={1704,6.0,5209};
+			};
+			side="Empty";
+			flags=4;
+			class Attributes
+			{
+				init="comment ""Autotest should warn about this init field, it is longer than 50 characters and runs everywhere"";";
+				name="testLongInit";
+			};
+			id=17;
+			type="Land_CampingChair_V1_F";
+		};
+		class Item8
+		{
+			dataType="Logic";
+			class PositionInfo
+			{
+				position[]={1675,5.5,5204};
+			};
+			name="testRearmArea";
+			areaSize[]={12,0,12};
+			areaIsRectangle=1;
+			flags=1;
+			id=18;
+			type="TMF_ai_Rearm";
+		};
+		class Item9
+		{
+			dataType="Logic";
+			class PositionInfo
+			{
+				position[]={1700,5.5,5220};
+			};
+			name="tmf_respawnPoint1";
+			id=19;
+			type="LocationRespawnPoint_F";
+		};
+		class Item10
+		{
+			dataType="Logic";
+			class PositionInfo
+			{
+				position[]={1700,5.5,5224};
+			};
+			name="testSafestart";
+			id=20;
+			type="TMF_safestart_module";
+			class CustomAttributes
+			{
+				class Attribute0
+				{
+					property="TMF_safestart_module_duration";
+					expression="_this setVariable ['Duration',_value,true];";
+					class Value
+					{
+						class data
+						{
+							class type
+							{
+								type[]={"SCALAR"};
+							};
+							value=60;
+						};
+					};
+				};
+				nAttributes=1;
+			};
+		};
+		class Item11
+		{
+			dataType="Logic";
+			class PositionInfo
+			{
+				position[]={1704,5.5,5224};
+			};
+			name="zeus1";
+			isPlayable=1;
+			description="Zeus";
+			id=21;
+			type="VirtualCurator_F";
+		};
+		class Item12
+		{
+			dataType="Logic";
+			class PositionInfo
+			{
+				position[]={1704,5.5,5228};
+			};
+			id=22;
+			type="ModuleCurator_F";
+			class CustomAttributes
+			{
+				class Attribute0
+				{
+					property="ModuleCurator_F_Owner";
+					expression="_this setVariable ['Owner',_value,true];";
+					class Value
+					{
+						class data
+						{
+							class type
+							{
+								type[]={"STRING"};
+							};
+							value="zeus1";
+						};
+					};
+				};
+				class Attribute1
+				{
+					property="ModuleCurator_F_Forced";
+					expression="_this setVariable ['Forced',_value,true];";
+					class Value
+					{
+						class data
+						{
+							class type
+							{
+								type[]={"SCALAR"};
+							};
+							value=1;
+						};
+					};
+				};
+				class Attribute2
+				{
+					property="ModuleCurator_F_Name";
+					expression="_this setVariable ['Name',_value,true];";
+					class Value
+					{
+						class data
+						{
+							class type
+							{
+								type[]={"STRING"};
+							};
+							value="";
+						};
+					};
+				};
+				class Attribute3
+				{
+					property="ModuleCurator_F_Addons";
+					expression="_this setVariable ['Addons',_value,true];";
+					class Value
+					{
+						class data
+						{
+							class type
+							{
+								type[]={"SCALAR"};
+							};
+							value=3;
+						};
+					};
+				};
+				nAttributes=4;
+			};
+		};
+		class Item13
+		{
+			dataType="Logic";
+			class PositionInfo
+			{
+				position[]={1708,5.5,5224};
+			};
+			name="tmf_spectator1";
+			isPlayable=1;
+			description="Spectator";
+			id=23;
+			type="TMF_spectator_unit";
+		};
+		class Item14
+		{
+			dataType="Logic";
+			class PositionInfo
+			{
+				position[]={1708,5.5,5228};
+			};
+			name="tmf_spectator2";
+			isPlayable=1;
+			description="Spectator";
+			id=24;
+			type="TMF_spectator_unit";
+		};
+		class Item15
+		{
+			dataType="Logic";
+			class PositionInfo
+			{
+				position[]={1712,5.5,5224};
+			};
+			name="HC1";
+			isPlayable=1;
+			id=25;
+			type="HeadlessClient_F";
+		};
+		class Item16
+		{
+			dataType="Logic";
+			class PositionInfo
+			{
+				position[]={1712,5.5,5232};
+			};
+			name="HC3_not_playable";
+			id=26;
+			type="HeadlessClient_F";
+		};
+		class Item17
+		{
+			dataType="Logic";
+			class PositionInfo
+			{
+				position[]={1800,5.5,5490};
+			};
+			name="testWave_auto";
+			id=27;
+			type="TMF_ai_wavespawn";
+			class CustomAttributes
+			{
+				class Attribute0
+				{
+					property="TMF_ai_wavespawn_Layers";
+					expression="_this setVariable ['Layers',_value,true];";
+					class Value
+					{
+						class data
+						{
+							class type
+							{
+								type[]={"STRING"};
+							};
+							value="";
+						};
+					};
+				};
+				class Attribute1
+				{
+					property="TMF_ai_wavespawn_Delay";
+					expression="_this setVariable ['Delay',_value,true];";
+					class Value
+					{
+						class data
+						{
+							class type
+							{
+								type[]={"SCALAR"};
+							};
+							value=0;
+						};
+					};
+				};
+				class Attribute2
+				{
+					property="TMF_ai_wavespawn_Waves";
+					expression="_this setVariable ['Waves',_value,true];";
+					class Value
+					{
+						class data
+						{
+							class type
+							{
+								type[]={"STRING"};
+							};
+							value="3";
+						};
+					};
+				};
+				class Attribute3
+				{
+					property="TMF_ai_wavespawn_Time";
+					expression="_this setVariable ['Time',_value,true];";
+					class Value
+					{
+						class data
+						{
+							class type
+							{
+								type[]={"SCALAR"};
+							};
+							value=10;
+						};
+					};
+				};
+				class Attribute4
+				{
+					property="TMF_ai_wavespawn_WhenDead";
+					expression="_this setVariable ['WhenDead',_value,true];";
+					class Value
+					{
+						class data
+						{
+							class type
+							{
+								type[]={"SCALAR"};
+							};
+							value=0;
+						};
+					};
+				};
+				nAttributes=5;
+			};
+		};
+		class Item18
+		{
+			dataType="Group";
+			side="Independent";
+			class Entities
+			{
+				items=7;
+				class Item0
+				{
+					dataType="Object";
+					class PositionInfo
+					{
+						position[]={1800,5.5,5500};
+					};
+					side="Independent";
+					flags=6;
+					class Attributes
+					{
+						rank="SERGEANT";
+					};
+					id=28;
+					type="O_Soldier_SL_F";
+				};
+				class Item1
+				{
+					dataType="Object";
+					class PositionInfo
+					{
+						position[]={1803,5.5,5500};
+					};
+					side="Independent";
+					flags=4;
+					class Attributes
+					{
+					};
+					id=29;
+					type="B_Soldier_F";
+				};
+				class Item2
+				{
+					dataType="Object";
+					class PositionInfo
+					{
+						position[]={1806,5.5,5500};
+					};
+					side="Independent";
+					flags=4;
+					class Attributes
+					{
+					};
+					id=30;
+					type="I_soldier_F";
+				};
+				class Item3
+				{
+					dataType="Object";
+					class PositionInfo
+					{
+						position[]={1809,5.5,5500};
+					};
+					side="Independent";
+					flags=4;
+					class Attributes
+					{
+					};
+					id=31;
+					type="O_medic_F";
+				};
+				class Item4
+				{
+					dataType="Object";
+					class PositionInfo
+					{
+						position[]={1803,5.5,5512};
+					};
+					side="Independent";
+					flags=4;
+					class Attributes
+					{
+					};
+					id=33;
+					type="B_crew_F";
+				};
+				class Item5
+				{
+					dataType="Object";
+					class PositionInfo
+					{
+						position[]={1806,5.5,5512};
+					};
+					side="Independent";
+					flags=4;
+					class Attributes
+					{
+					};
+					id=34;
+					type="O_crew_F";
+				};
+				class Item6
+				{
+					dataType="Waypoint";
+					position[]={1830,5.5,5530};
+					showWP="NEVER";
+					class Effects
+					{
+					};
+					id=35;
+					type="Move";
+				};
+			};
+			class Attributes
+			{
+			};
+			id=36;
+			class CrewLinks
+			{
+				class LinkIDProvider
+				{
+					nextID=2;
+				};
+				class Links
+				{
+					items=2;
+					class Item0
+					{
+						linkID=0;
+						item0=33;
+						item1=32;
+						class CustomData
+						{
+							role=1;
+						};
+					};
+					class Item1
+					{
+						linkID=1;
+						item0=34;
+						item1=32;
+						class CustomData
+						{
+							role=2;
+							turretPath[]={0};
+						};
+					};
+				};
+			};
+		};
+		class Item19
+		{
+			dataType="Object";
+			class PositionInfo
+			{
+				position[]={1800,7.7,5512};
+			};
+			side="Independent";
+			flags=4;
+			class Attributes
+			{
+			};
+			id=32;
+			type="I_MRAP_03_hmg_F";
+		};
+		class Item20
+		{
+			dataType="Object";
+			class PositionInfo
+			{
+				position[]={1830,67.5,5512};
+			};
+			side="Independent";
+			flags=4;
+			class Attributes
+			{
+			};
+			id=37;
+			type="I_Heli_light_03_unarmed_F";
+			atlOffset=60;
+		};
+		class Item21
+		{
+			dataType="Group";
+			side="Independent";
+			class Entities
+			{
+				items=2;
+				class Item0
+				{
+					dataType="Object";
+					class PositionInfo
+					{
+						position[]={1834,5.5,5512};
+					};
+					side="Independent";
+					flags=6;
+					class Attributes
+					{
+					};
+					id=38;
+					type="O_helipilot_F";
+				};
+				class Item1
+				{
+					dataType="Object";
+					class PositionInfo
+					{
+						position[]={1837,5.5,5512};
+					};
+					side="Independent";
+					flags=4;
+					class Attributes
+					{
+					};
+					id=39;
+					type="B_helicrew_F";
+				};
+			};
+			class Attributes
+			{
+			};
+			id=40;
+			class CrewLinks
+			{
+				class LinkIDProvider
+				{
+					nextID=2;
+				};
+				class Links
+				{
+					items=2;
+					class Item0
+					{
+						linkID=0;
+						item0=38;
+						item1=37;
+						class CustomData
+						{
+							role=1;
+						};
+					};
+					class Item1
+					{
+						linkID=1;
+						item0=39;
+						item1=37;
+						class CustomData
+						{
+							role=2;
+							turretPath[]={0};
+						};
+					};
+				};
+			};
+		};
+		class Item22
+		{
+			dataType="Trigger";
+			position[]={1800,5.5,5486};
+			class Attributes
+			{
+				name="testWave_auto_trigger";
+				condition="missionNamespace getVariable ['TMFTest_startWaves', false]";
+				sizeA=0;
+				sizeB=0;
+			};
+			id=41;
+			type="EmptyDetector";
+		};
+		class Item23
+		{
+			dataType="Logic";
+			class PositionInfo
+			{
+				position[]={1760,5.5,5460};
+			};
+			name="testWave_autoHC";
+			id=42;
+			type="TMF_ai_wavespawn";
+			class CustomAttributes
+			{
+				class Attribute0
+				{
+					property="TMF_ai_wavespawn_Layers";
+					expression="_this setVariable ['Layers',_value,true];";
+					class Value
+					{
+						class data
+						{
+							class type
+							{
+								type[]={"STRING"};
+							};
+							value="";
+						};
+					};
+				};
+				class Attribute1
+				{
+					property="TMF_ai_wavespawn_Delay";
+					expression="_this setVariable ['Delay',_value,true];";
+					class Value
+					{
+						class data
+						{
+							class type
+							{
+								type[]={"SCALAR"};
+							};
+							value=0;
+						};
+					};
+				};
+				class Attribute2
+				{
+					property="TMF_ai_wavespawn_Waves";
+					expression="_this setVariable ['Waves',_value,true];";
+					class Value
+					{
+						class data
+						{
+							class type
+							{
+								type[]={"STRING"};
+							};
+							value="3";
+						};
+					};
+				};
+				class Attribute3
+				{
+					property="TMF_ai_wavespawn_Time";
+					expression="_this setVariable ['Time',_value,true];";
+					class Value
+					{
+						class data
+						{
+							class type
+							{
+								type[]={"SCALAR"};
+							};
+							value=10;
+						};
+					};
+				};
+				class Attribute4
+				{
+					property="TMF_ai_wavespawn_WhenDead";
+					expression="_this setVariable ['WhenDead',_value,true];";
+					class Value
+					{
+						class data
+						{
+							class type
+							{
+								type[]={"SCALAR"};
+							};
+							value=0;
+						};
+					};
+				};
+				nAttributes=5;
+			};
+		};
+		class Item24
+		{
+			dataType="Group";
+			side="Independent";
+			class Entities
+			{
+				items=7;
+				class Item0
+				{
+					dataType="Object";
+					class PositionInfo
+					{
+						position[]={1760,5.5,5470};
+					};
+					side="Independent";
+					flags=6;
+					class Attributes
+					{
+						rank="SERGEANT";
+					};
+					id=43;
+					type="O_Soldier_SL_F";
+				};
+				class Item1
+				{
+					dataType="Object";
+					class PositionInfo
+					{
+						position[]={1763,5.5,5470};
+					};
+					side="Independent";
+					flags=4;
+					class Attributes
+					{
+					};
+					id=44;
+					type="B_Soldier_F";
+				};
+				class Item2
+				{
+					dataType="Object";
+					class PositionInfo
+					{
+						position[]={1766,5.5,5470};
+					};
+					side="Independent";
+					flags=4;
+					class Attributes
+					{
+					};
+					id=45;
+					type="I_soldier_F";
+				};
+				class Item3
+				{
+					dataType="Object";
+					class PositionInfo
+					{
+						position[]={1769,5.5,5470};
+					};
+					side="Independent";
+					flags=4;
+					class Attributes
+					{
+					};
+					id=46;
+					type="O_medic_F";
+				};
+				class Item4
+				{
+					dataType="Object";
+					class PositionInfo
+					{
+						position[]={1763,5.5,5482};
+					};
+					side="Independent";
+					flags=4;
+					class Attributes
+					{
+					};
+					id=48;
+					type="B_crew_F";
+				};
+				class Item5
+				{
+					dataType="Object";
+					class PositionInfo
+					{
+						position[]={1766,5.5,5482};
+					};
+					side="Independent";
+					flags=4;
+					class Attributes
+					{
+					};
+					id=49;
+					type="O_crew_F";
+				};
+				class Item6
+				{
+					dataType="Waypoint";
+					position[]={1790,5.5,5500};
+					showWP="NEVER";
+					class Effects
+					{
+					};
+					id=50;
+					type="Move";
+				};
+			};
+			class Attributes
+			{
+			};
+			id=51;
+			class CrewLinks
+			{
+				class LinkIDProvider
+				{
+					nextID=2;
+				};
+				class Links
+				{
+					items=2;
+					class Item0
+					{
+						linkID=0;
+						item0=48;
+						item1=47;
+						class CustomData
+						{
+							role=1;
+						};
+					};
+					class Item1
+					{
+						linkID=1;
+						item0=49;
+						item1=47;
+						class CustomData
+						{
+							role=2;
+							turretPath[]={0};
+						};
+					};
+				};
+			};
+		};
+		class Item25
+		{
+			dataType="Object";
+			class PositionInfo
+			{
+				position[]={1760,7.7,5482};
+			};
+			side="Independent";
+			flags=4;
+			class Attributes
+			{
+			};
+			id=47;
+			type="I_MRAP_03_hmg_F";
+		};
+		class Item26
+		{
+			dataType="Trigger";
+			position[]={1760,5.5,5456};
+			class Attributes
+			{
+				name="testWave_autoHC_trigger";
+				condition="missionNamespace getVariable ['TMFTest_startWaves', false]";
+				sizeA=0;
+				sizeB=0;
+			};
+			id=52;
+			type="EmptyDetector";
+		};
+		class Item27
+		{
+			dataType="Logic";
+			class PositionInfo
+			{
+				position[]={1660,5.5,5100};
+			};
+			name="testWave_T";
+			id=53;
+			type="TMF_ai_wavespawn";
+			class CustomAttributes
+			{
+				class Attribute0
+				{
+					property="TMF_ai_wavespawn_Layers";
+					expression="_this setVariable ['Layers',_value,true];";
+					class Value
+					{
+						class data
+						{
+							class type
+							{
+								type[]={"STRING"};
+							};
+							value="";
+						};
+					};
+				};
+				class Attribute1
+				{
+					property="TMF_ai_wavespawn_Delay";
+					expression="_this setVariable ['Delay',_value,true];";
+					class Value
+					{
+						class data
+						{
+							class type
+							{
+								type[]={"SCALAR"};
+							};
+							value=0;
+						};
+					};
+				};
+				class Attribute2
+				{
+					property="TMF_ai_wavespawn_Waves";
+					expression="_this setVariable ['Waves',_value,true];";
+					class Value
+					{
+						class data
+						{
+							class type
+							{
+								type[]={"STRING"};
+							};
+							value="5";
+						};
+					};
+				};
+				class Attribute3
+				{
+					property="TMF_ai_wavespawn_Time";
+					expression="_this setVariable ['Time',_value,true];";
+					class Value
+					{
+						class data
+						{
+							class type
+							{
+								type[]={"SCALAR"};
+							};
+							value=60;
+						};
+					};
+				};
+				class Attribute4
+				{
+					property="TMF_ai_wavespawn_WhenDead";
+					expression="_this setVariable ['WhenDead',_value,true];";
+					class Value
+					{
+						class data
+						{
+							class type
+							{
+								type[]={"SCALAR"};
+							};
+							value=0;
+						};
+					};
+				};
+				nAttributes=5;
+			};
+		};
+		class Item28
+		{
+			dataType="Group";
+			side="Independent";
+			class Entities
+			{
+				items=7;
+				class Item0
+				{
+					dataType="Object";
+					class PositionInfo
+					{
+						position[]={1660,5.5,5110};
+					};
+					side="Independent";
+					flags=6;
+					class Attributes
+					{
+						rank="SERGEANT";
+					};
+					id=54;
+					type="O_Soldier_SL_F";
+				};
+				class Item1
+				{
+					dataType="Object";
+					class PositionInfo
+					{
+						position[]={1663,5.5,5110};
+					};
+					side="Independent";
+					flags=4;
+					class Attributes
+					{
+					};
+					id=55;
+					type="B_Soldier_F";
+				};
+				class Item2
+				{
+					dataType="Object";
+					class PositionInfo
+					{
+						position[]={1666,5.5,5110};
+					};
+					side="Independent";
+					flags=4;
+					class Attributes
+					{
+					};
+					id=56;
+					type="I_soldier_F";
+				};
+				class Item3
+				{
+					dataType="Object";
+					class PositionInfo
+					{
+						position[]={1669,5.5,5110};
+					};
+					side="Independent";
+					flags=4;
+					class Attributes
+					{
+					};
+					id=57;
+					type="O_medic_F";
+				};
+				class Item4
+				{
+					dataType="Object";
+					class PositionInfo
+					{
+						position[]={1663,5.5,5122};
+					};
+					side="Independent";
+					flags=4;
+					class Attributes
+					{
+					};
+					id=59;
+					type="B_crew_F";
+				};
+				class Item5
+				{
+					dataType="Object";
+					class PositionInfo
+					{
+						position[]={1666,5.5,5122};
+					};
+					side="Independent";
+					flags=4;
+					class Attributes
+					{
+					};
+					id=60;
+					type="O_crew_F";
+				};
+				class Item6
+				{
+					dataType="Waypoint";
+					position[]={1690,5.5,5140};
+					showWP="NEVER";
+					class Effects
+					{
+					};
+					id=61;
+					type="Move";
+				};
+			};
+			class Attributes
+			{
+			};
+			id=62;
+			class CrewLinks
+			{
+				class LinkIDProvider
+				{
+					nextID=2;
+				};
+				class Links
+				{
+					items=2;
+					class Item0
+					{
+						linkID=0;
+						item0=59;
+						item1=58;
+						class CustomData
+						{
+							role=1;
+						};
+					};
+					class Item1
+					{
+						linkID=1;
+						item0=60;
+						item1=58;
+						class CustomData
+						{
+							role=2;
+							turretPath[]={0};
+						};
+					};
+				};
+			};
+		};
+		class Item29
+		{
+			dataType="Object";
+			class PositionInfo
+			{
+				position[]={1660,7.7,5122};
+			};
+			side="Independent";
+			flags=4;
+			class Attributes
+			{
+			};
+			id=58;
+			type="I_MRAP_03_hmg_F";
+		};
+		class Item30
+		{
+			dataType="Trigger";
+			position[]={1660,5.5,5096};
+			class Attributes
+			{
+				name="testWave_T_trigger";
+				condition="false";
+				sizeA=0;
+				sizeB=0;
+			};
+			id=63;
+			type="EmptyDetector";
+		};
+		class Item31
+		{
+			dataType="Logic";
+			class PositionInfo
+			{
+				position[]={1700,5.5,5120};
+			};
+			name="testWave_THC";
+			id=64;
+			type="TMF_ai_wavespawn";
+			class CustomAttributes
+			{
+				class Attribute0
+				{
+					property="TMF_ai_wavespawn_Layers";
+					expression="_this setVariable ['Layers',_value,true];";
+					class Value
+					{
+						class data
+						{
+							class type
+							{
+								type[]={"STRING"};
+							};
+							value="";
+						};
+					};
+				};
+				class Attribute1
+				{
+					property="TMF_ai_wavespawn_Delay";
+					expression="_this setVariable ['Delay',_value,true];";
+					class Value
+					{
+						class data
+						{
+							class type
+							{
+								type[]={"SCALAR"};
+							};
+							value=0;
+						};
+					};
+				};
+				class Attribute2
+				{
+					property="TMF_ai_wavespawn_Waves";
+					expression="_this setVariable ['Waves',_value,true];";
+					class Value
+					{
+						class data
+						{
+							class type
+							{
+								type[]={"STRING"};
+							};
+							value="5";
+						};
+					};
+				};
+				class Attribute3
+				{
+					property="TMF_ai_wavespawn_Time";
+					expression="_this setVariable ['Time',_value,true];";
+					class Value
+					{
+						class data
+						{
+							class type
+							{
+								type[]={"SCALAR"};
+							};
+							value=60;
+						};
+					};
+				};
+				class Attribute4
+				{
+					property="TMF_ai_wavespawn_WhenDead";
+					expression="_this setVariable ['WhenDead',_value,true];";
+					class Value
+					{
+						class data
+						{
+							class type
+							{
+								type[]={"SCALAR"};
+							};
+							value=0;
+						};
+					};
+				};
+				nAttributes=5;
+			};
+		};
+		class Item32
+		{
+			dataType="Group";
+			side="Independent";
+			class Entities
+			{
+				items=7;
+				class Item0
+				{
+					dataType="Object";
+					class PositionInfo
+					{
+						position[]={1700,5.5,5130};
+					};
+					side="Independent";
+					flags=6;
+					class Attributes
+					{
+						rank="SERGEANT";
+					};
+					id=65;
+					type="O_Soldier_SL_F";
+				};
+				class Item1
+				{
+					dataType="Object";
+					class PositionInfo
+					{
+						position[]={1703,5.5,5130};
+					};
+					side="Independent";
+					flags=4;
+					class Attributes
+					{
+					};
+					id=66;
+					type="B_Soldier_F";
+				};
+				class Item2
+				{
+					dataType="Object";
+					class PositionInfo
+					{
+						position[]={1706,5.5,5130};
+					};
+					side="Independent";
+					flags=4;
+					class Attributes
+					{
+					};
+					id=67;
+					type="I_soldier_F";
+				};
+				class Item3
+				{
+					dataType="Object";
+					class PositionInfo
+					{
+						position[]={1709,5.5,5130};
+					};
+					side="Independent";
+					flags=4;
+					class Attributes
+					{
+					};
+					id=68;
+					type="O_medic_F";
+				};
+				class Item4
+				{
+					dataType="Object";
+					class PositionInfo
+					{
+						position[]={1703,5.5,5142};
+					};
+					side="Independent";
+					flags=4;
+					class Attributes
+					{
+					};
+					id=70;
+					type="B_crew_F";
+				};
+				class Item5
+				{
+					dataType="Object";
+					class PositionInfo
+					{
+						position[]={1706,5.5,5142};
+					};
+					side="Independent";
+					flags=4;
+					class Attributes
+					{
+					};
+					id=71;
+					type="O_crew_F";
+				};
+				class Item6
+				{
+					dataType="Waypoint";
+					position[]={1730,5.5,5160};
+					showWP="NEVER";
+					class Effects
+					{
+					};
+					id=72;
+					type="Move";
+				};
+			};
+			class Attributes
+			{
+			};
+			id=73;
+			class CrewLinks
+			{
+				class LinkIDProvider
+				{
+					nextID=2;
+				};
+				class Links
+				{
+					items=2;
+					class Item0
+					{
+						linkID=0;
+						item0=70;
+						item1=69;
+						class CustomData
+						{
+							role=1;
+						};
+					};
+					class Item1
+					{
+						linkID=1;
+						item0=71;
+						item1=69;
+						class CustomData
+						{
+							role=2;
+							turretPath[]={0};
+						};
+					};
+				};
+			};
+		};
+		class Item33
+		{
+			dataType="Object";
+			class PositionInfo
+			{
+				position[]={1700,7.7,5142};
+			};
+			side="Independent";
+			flags=4;
+			class Attributes
+			{
+			};
+			id=69;
+			type="I_MRAP_03_hmg_F";
+		};
+		class Item34
+		{
+			dataType="Trigger";
+			position[]={1700,5.5,5116};
+			class Attributes
+			{
+				name="testWave_THC_trigger";
+				condition="false";
+				sizeA=0;
+				sizeB=0;
+			};
+			id=74;
+			type="EmptyDetector";
+		};
+		class Item35
+		{
+			dataType="Logic";
+			class PositionInfo
+			{
+				position[]={2950,3.49,5950};
+			};
+			name="testGarrison";
+			areaSize[]={60,0,60};
+			areaIsRectangle=1;
+			flags=1;
+			id=75;
+			type="TMF_ai_garrisonQuantity";
+			class CustomAttributes
+			{
+				class Attribute0
+				{
+					property="debug";
+					expression="_this setVariable ['Debug',_value];";
+					class Value
+					{
+						class data
+						{
+							class type
+							{
+								type[]={"BOOL"};
+							};
+							value=0;
+						};
+					};
+				};
+				class Attribute1
+				{
+					property="holdPos";
+					expression="_this setVariable ['Hold',_value];";
+					class Value
+					{
+						class data
+						{
+							class type
+							{
+								type[]={"BOOL"};
+							};
+							value=1;
+						};
+					};
+				};
+				class Attribute2
+				{
+					property="aiNumberToSpawn";
+					expression="_this setVariable ['aiNumberToSpawn',_value];";
+					class Value
+					{
+						class data
+						{
+							class type
+							{
+								type[]={"SCALAR"};
+							};
+							value=10;
+						};
+					};
+				};
+				class Attribute3
+				{
+					property="WakeUp";
+					expression="_this setVariable ['WakeUp',_value];";
+					class Value
+					{
+						class data
+						{
+							class type
+							{
+								type[]={"BOOL"};
+							};
+							value=1;
+						};
+					};
+				};
+				nAttributes=4;
+			};
+		};
+		class Item36
+		{
+			dataType="Group";
+			side="Independent";
+			class Entities
+			{
+				items=2;
+				class Item0
+				{
+					dataType="Object";
+					class PositionInfo
+					{
+						position[]={2952,3.49,5950};
+					};
+					side="Independent";
+					flags=6;
+					class Attributes
+					{
+					};
+					id=76;
+					type="O_Soldier_F";
+				};
+				class Item1
+				{
+					dataType="Object";
+					class PositionInfo
+					{
+						position[]={2954,3.49,5950};
+					};
+					side="Independent";
+					flags=4;
+					class Attributes
+					{
+					};
+					id=77;
+					type="B_Soldier_F";
+				};
+			};
+			class Attributes
+			{
+			};
+			id=78;
+		};
+		class Item37
+		{
+			dataType="Logic";
+			class PositionInfo
+			{
+				position[]={2950,3.49,5960};
+			};
+			name="testAmbient";
+			id=79;
+			type="TMF_modules_ambientVehicles";
+			class CustomAttributes
+			{
+				class Attribute0
+				{
+					property="TMF_modules_ambientVehicles_vehicleNumber";
+					expression="_this setVariable ['TMF_modules_vehicleNumber', _value call BIS_fnc_parseNumberSafe, true];";
+					class Value
+					{
+						class data
+						{
+							class type
+							{
+								type[]={"STRING"};
+							};
+							value="10";
+						};
+					};
+				};
+				class Attribute1
+				{
+					property="TMF_modules_ambientVehicles_spacing";
+					expression="_this setVariable ['TMF_modules_spacing', _value call BIS_fnc_parseNumberSafe, true];";
+					class Value
+					{
+						class data
+						{
+							class type
+							{
+								type[]={"STRING"};
+							};
+							value="3";
+						};
+					};
+				};
+				class Attribute2
+				{
+					property="TMF_modules_ambientVehicles_emptyCargo";
+					expression="_this setVariable ['TMF_modules_emptyCargo',_value,true];";
+					class Value
+					{
+						class data
+						{
+							class type
+							{
+								type[]={"BOOL"};
+							};
+							value=0;
+						};
+					};
+				};
+				class Attribute3
+				{
+					property="TMF_modules_ambientVehicles_lockedRate";
+					expression="_this setVariable ['TMF_modules_lockedRate', _value call BIS_fnc_parseNumberSafe, true];";
+					class Value
+					{
+						class data
+						{
+							class type
+							{
+								type[]={"SCALAR"};
+							};
+							value=0;
+						};
+					};
+				};
+				class Attribute4
+				{
+					property="TMF_modules_ambientVehicles_code";
+					expression="_this setVariable ['TMF_modules_code',compile _value,true];";
+					class Value
+					{
+						class data
+						{
+							class type
+							{
+								type[]={"STRING"};
+							};
+							value="params [""_vehicle""];";
+						};
+					};
+				};
+				nAttributes=5;
+			};
+		};
+		class Item38
+		{
+			dataType="Logic";
+			class PositionInfo
+			{
+				position[]={2950,3.49,5964};
+			};
+			name="testAmbientArea";
+			areaSize[]={200,0,200};
+			areaIsRectangle=1;
+			flags=1;
+			id=80;
+			type="TMF_ai_area";
+		};
+		class Item39
+		{
+			dataType="Object";
+			class PositionInfo
+			{
+				position[]={2940,5.19,5920};
+			};
+			side="Empty";
+			flags=4;
+			class Attributes
+			{
+			};
+			id=81;
+			type="C_Offroad_01_F";
+		};
+		class Item40
+		{
+			dataType="Object";
+			class PositionInfo
+			{
+				position[]={2934,5.19,5920};
+			};
+			side="Empty";
+			flags=4;
+			class Attributes
+			{
+			};
+			id=82;
+			type="C_Hatchback_01_F";
+		};
+	};
+	class Connections
+	{
+		class LinkIDProvider
+		{
+			nextID=15;
+		};
+		class Links
+		{
+			items=15;
+			class Item0
+			{
+				linkID=0;
+				item0=27;
+				item1=28;
+				class CustomData
+				{
+					type="Sync";
+				};
+			};
+			class Item1
+			{
+				linkID=1;
+				item0=27;
+				item1=38;
+				class CustomData
+				{
+					type="Sync";
+				};
+			};
+			class Item2
+			{
+				linkID=2;
+				item0=27;
+				item1=41;
+				class CustomData
+				{
+					type="Sync";
+				};
+			};
+			class Item3
+			{
+				linkID=3;
+				item0=42;
+				item1=43;
+				class CustomData
+				{
+					type="Sync";
+				};
+			};
+			class Item4
+			{
+				linkID=4;
+				item0=42;
+				item1=52;
+				class CustomData
+				{
+					type="Sync";
+				};
+			};
+			class Item5
+			{
+				linkID=5;
+				item0=42;
+				item1=25;
+				class CustomData
+				{
+					type="Sync";
+				};
+			};
+			class Item6
+			{
+				linkID=6;
+				item0=53;
+				item1=54;
+				class CustomData
+				{
+					type="Sync";
+				};
+			};
+			class Item7
+			{
+				linkID=7;
+				item0=53;
+				item1=63;
+				class CustomData
+				{
+					type="Sync";
+				};
+			};
+			class Item8
+			{
+				linkID=8;
+				item0=64;
+				item1=65;
+				class CustomData
+				{
+					type="Sync";
+				};
+			};
+			class Item9
+			{
+				linkID=9;
+				item0=64;
+				item1=74;
+				class CustomData
+				{
+					type="Sync";
+				};
+			};
+			class Item10
+			{
+				linkID=10;
+				item0=64;
+				item1=25;
+				class CustomData
+				{
+					type="Sync";
+				};
+			};
+			class Item11
+			{
+				linkID=11;
+				item0=75;
+				item1=76;
+				class CustomData
+				{
+					type="Sync";
+				};
+			};
+			class Item12
+			{
+				linkID=12;
+				item0=79;
+				item1=80;
+				class CustomData
+				{
+					type="Sync";
+				};
+			};
+			class Item13
+			{
+				linkID=13;
+				item0=79;
+				item1=81;
+				class CustomData
+				{
+					type="Sync";
+				};
+			};
+			class Item14
+			{
+				linkID=14;
+				item0=79;
+				item1=82;
+				class CustomData
+				{
+					type="Sync";
+				};
+			};
+		};
+	};
+};

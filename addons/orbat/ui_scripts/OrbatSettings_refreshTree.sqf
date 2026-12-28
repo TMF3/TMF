@@ -9,7 +9,7 @@ with uiNamespace do {
     {
         if ((_x select 0) isEqualTo OrbatSelection) exitWith { _idx = _forEachIndex;};
     } forEach OrbatSettings_Array;
-    if ((count cacheAllPlayerGroups == 0) and _idx == -1) exitWith {};
+    if ((cacheAllPlayerGroups isEqualTo []) and _idx == -1) exitWith {};
     if (_idx == -1) then {
         _idx = OrbatSettings_Array pushBack [OrbatSelection,[]];
     };
@@ -19,11 +19,11 @@ with uiNamespace do {
     if (OrbatSelection isEqualType east) then {
         _relevantGroups = (cacheAllPlayerGroups select {side _x == OrbatSelection});
         private _sideStr = str (OrbatSelection call EFUNC(common,sideToNum));
-        _relevantVehicles = vehicles select {((_x get3DENAttribute "tmf_orbat_team") param [0,""]) isEqualTo _sideStr};
+        _relevantVehicles = vehicles select {(([_x, "TMF_orbat_team"] call fn_getDraft) param [0,""]) isEqualTo _sideStr};
     };
     if (OrbatSelection isEqualType "") then {
         _relevantGroups = (cacheAllPlayerGroups select {faction (leader _x) == OrbatSelection});
-        _relevantVehicles = vehicles select {((_x get3DENAttribute "tmf_orbat_team") param [0,""]) isEqualTo (toLower OrbatSelection)};
+        _relevantVehicles = vehicles select {(([_x, "TMF_orbat_team"] call fn_getDraft) param [0,""]) isEqualTo (toLower OrbatSelection)};
     };
 
     private _rootEntry = (OrbatSettings_Array select _idx) select 1;
@@ -55,12 +55,12 @@ with uiNamespace do {
     _playableUnits = _playableUnits arrayIntersect _playableUnits;
     {
         if (_x in cacheAllPlayerGroups) then {
-            private _var = (_x get3DENAttribute "TMF_OrbatParent") # 0;
+            private _var = ([_x, "TMF_OrbatParent"] call fn_getDraft) # 0;
             if (_var != -1) then {
                 if (_var in _orbatTreeUsedIDs) then {
                     _toPlace pushBack [_var, _x];
                 } else {
-                    _x set3DENAttribute ["TMF_OrbatParent", -1];
+                    [_x, "TMF_OrbatParent", -1] call fn_setDraft;
                     _toPlace pushBack [_reserveId, _x];
                 };
             } else {
@@ -68,7 +68,7 @@ with uiNamespace do {
             };
 
             {
-                private _markerEntry = (_x get3DENAttribute "TMF_SpecialistMarker") # 0;
+                private _markerEntry = ([_x, "TMF_SpecialistMarker"] call fn_getDraft) # 0;
                 if (_markerEntry isEqualType "") then { _markerEntry = call compile _markerEntry; };
                 if (count _markerEntry > 0) then {
                     _markerEntry params ["_mTexture"];
@@ -85,12 +85,12 @@ with uiNamespace do {
     } forEach _relevantGroups;
 
     {
-        private _var = (_x get3DENAttribute "TMF_OrbatParent") # 0;
+        private _var = ([_x, "TMF_OrbatParent"] call fn_getDraft) # 0;
         if (_var != -1) then {
             if (_var in _orbatTreeUsedIDs) then {
                 _toPlace pushBack [_var, _x];
             } else {
-                _x set3DENAttribute ["TMF_OrbatParent", -1];
+                [_x, "TMF_OrbatParent", -1] call fn_setDraft;
                 _toPlace pushBack [_reserveId, _x];
             };
         } else {
@@ -155,7 +155,7 @@ with uiNamespace do {
             _x params ["_id", "_entity"];
             if (_id == _uniqueID) then {
                 if (_entity isEqualType grpNull || {_entity in vehicles}) then {
-                    private _markerEntry = (_entity get3DENAttribute "TMF_groupMarker") # 0;
+                    private _markerEntry = ([_entity, "TMF_groupMarker"] call fn_getDraft) # 0;
                     if (_markerEntry isEqualType "") then { _markerEntry = call compile _markerEntry; };
 
                     private _sortId = 0;
@@ -170,13 +170,13 @@ with uiNamespace do {
 
                     if (_returnedId != _sortId) then {
                         _markerEntry set [3,_returnedId];
-                        _entity set3DENAttribute ["TMF_groupMarker",str _markerEntry]
+                        [_entity, "TMF_groupMarker", str _markerEntry] call fn_setDraft
                     };
 
                     _toPlace set [_forEachIndex,-1];
                 } else {
                     if (_entity isEqualType objNull) then {
-                        private _markerEntry = (_entity get3DENAttribute "TMF_SpecialistMarker") # 0;
+                        private _markerEntry = ([_entity, "TMF_SpecialistMarker"] call fn_getDraft) # 0;
                         if (_markerEntry isEqualType "") then { _markerEntry = call compile _markerEntry; };
                         private _sortId = 0;
                         if (count _markerEntry > 0) then {
@@ -185,7 +185,7 @@ with uiNamespace do {
                                 private _returnedId = [_sortId, _entity] call _fnc_addinQueue;
                                 if (_returnedId != _sortId) then {
                                     _markerEntry set [2,_returnedId];
-                                    _entity set3DENAttribute ["TMF_SpecialistMarker",str _markerEntry]
+                                    [_entity, "TMF_SpecialistMarker", str _markerEntry] call fn_setDraft
                                 };
                             };
                         };/* else {
@@ -211,19 +211,19 @@ with uiNamespace do {
             //Groups
             private _isVeh = _entry in vehicles;
             if (_entry isEqualType grpNull || _isVeh) then {
-                private _groupMarkerData =  (_entry get3DENAttribute "TMF_groupMarker") select 0;
+                private _groupMarkerData =  ([_entry, "TMF_groupMarker"] call fn_getDraft) select 0;
                 if (_groupMarkerData isEqualType "") then { _groupMarkerData = call compile _groupMarkerData; };
 
                 private _string = "";
                 if (_isVeh) then {
                     // Get callsign.
                     private _callsign = (_entry get3DENAttribute "TMF_orbat_vehicleCallsign") param [0,""];
-                    _string = format ["VEHICLE - %1",getText (configfile >> "CfgVehicles" >> (typeOf _entry) >> "displayName")];
+                    _string = format ["VEHICLE - %1",getText (configOf _entry >> "displayName")];
                     if (count _callsign > 0) then {
                         _string = _string + format [" (Callsign: %1)",_callsign];
                     }
                 } else { // Not Veh must be group
-                    _string = format["GROUP - %1", groupID _entry];
+                    _string = format["GROUP - %1", groupId _entry];
                 };
                 if (count _groupMarkerData > 0) then {
                     if ((_groupMarkerData select 1) != "") then {
@@ -239,13 +239,13 @@ with uiNamespace do {
                 };
             } else {
                 if (_entry isEqualType objNull) then {
-                    private _unitMarkerData =  (_entry get3DENAttribute "TMF_SpecialistMarker") select 0;
+                    private _unitMarkerData =  ([_entry, "TMF_SpecialistMarker"] call fn_getDraft) select 0;
                     if (_unitMarkerData isEqualType "") then { _unitMarkerData = call compile _unitMarkerData; };
                     if (count _unitMarkerData > 0) then {
                         _unitMarkerData params ["_unitIcon","_mName"];
                         private _roleDesc = ((_entry get3DENAttribute "description") select 0);
                         if (_roleDesc isEqualTo "") then {
-                            _roleDesc =    getText (configfile >> "CfgVehicles" >> (typeOf _entry) >> "displayName");
+                            _roleDesc =    getText (configOf _entry >> "displayName");
                         };
                         private _string = format["UNIT - %1", _roleDesc];
                         if (_mName != "") then {

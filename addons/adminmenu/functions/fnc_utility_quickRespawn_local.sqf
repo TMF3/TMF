@@ -4,7 +4,7 @@ private _oldUnit = player;
 private _oldUnitdata = _oldUnit getVariable [QEGVAR(spectator,unitData), false];
 
 if (_oldUnitdata isEqualType []) then {
-    _oldUnitdata params ["_group", "_faction", "_role", "_side", "_pos", "_objectParent"];
+    _oldUnitdata params ["_group", "_faction", "_role", "_side", "_pos", "_objectParent", ["_groupData", []], ["_orbatFaction", ""]];
 
     private _unitType = switch (_side) do {
         case blufor: {"B_Soldier_F"};
@@ -12,8 +12,14 @@ if (_oldUnitdata isEqualType []) then {
         case independent: {"I_soldier_F"};
         default {"C_man_1"};
     };
-    private _newUnit = _group createUnit [_unitType, _pos, [], 0, "NONE"];
+    // The old group can be gone or on another machine, so use a local one until the player is in the unit
+    private _localGroup = createGroup [[_side, civilian] select (_side isEqualTo sideUnknown), true];
+    private _newUnit = _localGroup createUnit [_unitType, _pos, [], 0, "NONE"];
     _newUnit setVariable [QGVARMAIN(isRespawnUnit), true];
+
+    if (_orbatFaction != "") then {
+        _newUnit setVariable [QEGVAR(orbat,faction), _orbatFaction, true];
+    };
 
     if (!isNull _objectParent && {alive _objectParent}) then {
         _newUnit moveInAny _objectParent;
@@ -23,7 +29,19 @@ if (_oldUnitdata isEqualType []) then {
         [_newUnit, _faction, _role] call EFUNC(assignGear,assignGear);
     };
 
+    selectPlayer _newUnit;
     deleteVehicle _oldUnit;
+    if (!isNull _group) then {
+        [_newUnit] joinSilent _group;
+    } else {
+        // Give the new group the name and ORBAT marker of the old one
+        _groupData params [["_groupName", ""], ["_groupMarker", []], ["_orbatParent", -1]];
+        if (_groupName != "") then {
+            _localGroup setGroupIdGlobal [_groupName];
+        };
+        _localGroup setVariable ["TMF_groupMarker", _groupMarker, true];
+        _localGroup setVariable ["TMF_OrbatParent", _orbatParent, true];
+    };
 
     // Re-enable other text/marker channels
     private _radioChannelIndexSpectator = missionNamespace getVariable [QEGVAR(spectator,radioChannel), -1];
@@ -36,8 +54,10 @@ if (_oldUnitdata isEqualType []) then {
 
 
     [{ // Close spectator
-        while {dialog} do {closeDialog 0;};
-        [_this select 1] call CBA_fnc_removePerFrameHandler;
+        if (!dialog) exitWith {
+            [_this select 1] call CBA_fnc_removePerFrameHandler;
+        };
+        closeDialog 0;
     }, 0, 0] call CBA_fnc_addPerFrameHandler;
 
     // ACRE setup
@@ -65,7 +85,7 @@ if (_oldUnitdata isEqualType []) then {
     [player, true] call EFUNC(orbat,setup);
 
     // Add all the respawned groups to the map markers as well.
-    [] call FUNC(respawnGroupMarkerUpdate);
+    [] call EFUNC(respawn,respawnGroupMarkerUpdate);
 } else {
     systemChat "[TMF Admin Menu] Quick Respawn failed: old unit data unavailable";
 };

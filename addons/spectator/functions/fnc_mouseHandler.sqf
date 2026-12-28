@@ -10,7 +10,7 @@ switch (_type) do {
             private _target = _control getVariable [QGVAR(attached), objNull];
             if(_target isEqualType grpNull) then {
                 private _units = units _target select {alive _x};
-                if(count _units > 0) then {_target = _units select 0}
+                if(_units isNotEqualTo []) then {_target = _units select 0}
                 else {
                     _target = objNull
                 };
@@ -39,7 +39,7 @@ switch (_type) do {
             if(_value > 0) then {GVAR(followcam_fov) = (GVAR(followcam_fov) - 0.05 * _value) max 0.1;};
             if(_value < 0) then {GVAR(followcam_fov) = (GVAR(followcam_fov) + 0.05 * (abs _value)) min 2.0;};
         };
-        if(GVAR(mode) == FOLLOWCAM && {_x} count GVAR(modifiers_keys) <= 0) then {
+        if(GVAR(mode) == FOLLOWCAM && GVAR(modifiers_keys) findIf {_x} == -1) then {
             GVAR(followcam_zoom) = ((GVAR(followcam_zoom) - ((_value)*GVAR(followcam_zoom)/5)) max 0.1) min 650;
         };
         if(GVAR(mode) == FREECAM && {_x} count GVAR(modifiers_keys) <= 1) then

@@ -1,0 +1,12 @@
+name: Setup HEMTT
+description: Installs the HEMTT version used by all TMF workflows
+
+runs:
+  using: composite
+  steps:
+    - uses: arma-actions/hemtt@a0570ddd80d2b7be9c0f052494c0f700b42668dd # v1
+      env:
+        GITHUB_TOKEN: ${{ github.token }} # Authenticated API requests to avoid rate limits
+      with:
+        # Pinned so that new lints can't fail unrelated pull requests, update this by hand
+        version: v1.25.0

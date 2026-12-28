@@ -1,5 +1,8 @@
 #include "\x\tmf\addons\safeStart\script_component.hpp"
 
+// Serialized by CBA_fnc_createPerFrameHandlerObject (see fnc_init.sqf), making these private breaks safestart
+#pragma hemtt ignore_variables ["_textCtrl", "_playerAction", "_firedEH"]
+
 // Set timer variable
 _this setVariable ["timer", _this getVariable ["params", -1]];
 
@@ -30,10 +33,7 @@ _textCtrl = (uiNamespace getVariable [QGVAR(display),displayNull]) displayCtrl 1
 // Disable left click
 private _fn_leftClick = {
     LOG("Attempted for fire during safestart");
-    5412 cutRsc [QGVAR(refusefire),"PLAIN"];
-    if (GVAR(triggerSound)) then {
-        playSound3D ['a3\sounds_f\weapons\Other\dry9.wss', _this select 0];
-    };
+    [] call FUNC(showRefuseFire);
 };
 if !(isNil "ace_interaction_fnc_showMouseHint") then {
 
@@ -63,23 +63,19 @@ if !(isNil "ace_interaction_fnc_showMouseHint") then {
     ] call CBA_fnc_addPlayerAction;
 };
 
-_firedEH = player addEventHandler ["fired",{
+_firedEH = player addEventHandler ["Fired",{
     deleteVehicle (_this select 6);
     if((_this select 1) == "Throw") then {
         LOG("Attempted to throw grenade during safestart");
         player addMagazine (_this select 5);
 
-        5412 cutRsc [QGVAR(refusefire),"PLAIN"];
-
-        if (GVAR(triggerSound)) then {
-            playSound3D ['a3\sounds_f\weapons\Other\dry9.wss', _this select 0];
-        };
+        [] call FUNC(showRefuseFire);
     };
 }];
 
 if (GVAR(handleAI)) then {
     {
-        private _eh = _x addEventHandler ["fired",{deleteVehicle (_this select 6)}];
+        private _eh = _x addEventHandler ["Fired",{deleteVehicle (_this select 6)}];
         _x setVariable [QGVAR(aiEH), _eh, true]; // Broadcasted in case AI ownership is transferred.
         _x disableAI "TARGET";
         _x disableAI "AUTOTARGET";

@@ -1,5 +1,7 @@
 # Teamwork Mission Framework (TMF)
 
+[![CI](https://github.com/TMF3/TMF/actions/workflows/ci.yml/badge.svg?branch=dev)](https://github.com/TMF3/TMF/actions/workflows/ci.yml)
+
 <img src="http://teamonetactical.com/logo_tmf_ca.png">
 
 TMF is an open source, flexible and modular mission framework designed from the ground up for Arma 3's 3DEN editor.
@@ -19,6 +21,24 @@ The framework is addon based, keeping filesize down and ensuring that even old m
 
 ## Common Issues
 - On dedicated servers the briefing files may not load - To fix the issue in server.cfg to add the `sqf` extension to the `allowedHTMLLoadExtensions` whitelist. For example `allowedHTMLLoadExtensions[] = {"htm","html","xml","txt","sqf"};`
+
+## Development
+TMF is built with [HEMTT](https://hemtt.dev). Before opening a pull request, run the same check as CI:
+
+```
+hemtt check --error-on-all
+```
+
+The [test mission](tmf_test.Stratis/README.md) checks modules and waves on a local dedicated server, and has steps for testing the rest by hand.
+
+Every pull request gets a signed build, which can be downloaded from the artifacts of its CI run.
+
+To make a release:
+1. Update `MAJOR`, `MINOR` or `PATCH` in `addons/main/script_mod.hpp` and merge it, `BUILD` is set to the build date automatically
+2. Push a tag with the same version, for example `v2.0.0`
+3. Review and publish the draft release that CI creates, this also updates the [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=2049316130) item
+
+Releases are signed with a new key each time. Servers have to install the `.bikey` from the `keys` folder when they update.
 
 ## Discord
 [![Discord](https://img.shields.io/discord/162548584342880256.svg)](https://discord.gg/0uICmkBFR3w3dKbJ)

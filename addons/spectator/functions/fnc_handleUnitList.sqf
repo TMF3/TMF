@@ -19,28 +19,36 @@ private _items = [];
 for "_index" from 0 to (_treeView tvCount []) do {
     private _netId = _treeView tvData [_index];
 
-    _grpIndex = _lookupGroups findIf {(_x # 0) == _netId };
+    private _grpIndex = _lookupGroups findIf {(_x # 0) == _netId };
     if(_grpIndex >= 0) then {
         private _grp = ((_lookupGroups # _grpIndex) # 1);
         _foundGroups pushBack _grp;
         if(((units _grp) findIf {alive _x}) >= 0) then {
+            [_grp, _index] call FUNC(updateGroupNode);
             private _deleteRows = [];
+            private _listedUnits = [];
             for "_childIndex" from 0 to (_treeView tvCount [_index]) do {
                 private _unitId = _treeView tvData [_index, _childIndex];
                 private _unit = _unitId call BIS_fnc_objectFromNetId;
                 if(!alive _unit || (group _unit) != _grp) then {
                     _deleteRows pushBack _childIndex;
                 } else {
-                    private _icon = getText (configFile >> "CfgVehicles" >> typeof (vehicle _unit) >> "icon");
-                    if (isText (configfile >> "CfgVehicleIcons" >> _icon )) then {
-                        _icon = getText (configfile >> "CfgVehicleIcons" >> _icon );
+                    _listedUnits pushBack _unit;
+                    private _icon = getText (configOf (vehicle _unit) >> "icon");
+                    if (isText (configFile >> "CfgVehicleIcons" >> _icon )) then {
+                        _icon = getText (configFile >> "CfgVehicleIcons" >> _icon );
                     };
                     _treeView tvSetPicture [[_index, _childIndex], _icon];
                 }
             };
+            reverse _deleteRows; // From the bottom, so the other rows keep their index
             {
                 _treeView tvDelete [_index, _x];
             } forEach _deleteRows;
+            // Units that joined the group, for example after a respawn
+            {
+                [_x, _index] call FUNC(createUnitNode);
+            } forEach ((units _grp select {alive _x}) - _listedUnits);
         } else {
             _toDelete pushBack _index;
         };
@@ -49,6 +57,7 @@ for "_index" from 0 to (_treeView tvCount []) do {
     };
 };
 
+reverse _toDelete;
 {
     _treeView tvDelete [_x];
 } forEach _toDelete;

@@ -58,10 +58,10 @@ private _vehicles = [];
         private _sideStr = str (_side call EFUNC(common,sideToNum));
         _vehicles = vehicles select {((_x getVariable ["tmf_orbat_team",""]) param [0,""]) isEqualTo _sideStr};
     };
-    if ((faction (leader (group _unit)) isEqualTo _condition)) exitWith {
+    if ((([group _unit] call FUNC(getFaction)) isEqualTo _condition)) exitWith {
         private _faction = _condition;
         _ourIdx = _forEachIndex;
-        _groups = allGroups select {faction (leader _x) == _faction};
+        _groups = allGroups select {([_x] call FUNC(getFaction)) == _faction};
         _vehicles = vehicles select {((_x getVariable ["tmf_orbat_team",""]) param [0,""]) isEqualTo (toLower _faction)};
     };
 } forEach (GVAR(orbatRawData));
@@ -80,9 +80,9 @@ if (_ourIdx == -1) then {
     private _condition = (side _unit) call EFUNC(common,sideToNum);
     _groups = allGroups select {side _x == side _unit};
     if (_type isEqualType "") then {
-        private _faction = faction (leader (group _unit));
+        private _faction = [group _unit] call FUNC(getFaction);
         _condition = _faction;
-        _groups = allGroups select {faction (leader _x) == _faction};
+        _groups = allGroups select {([_x] call FUNC(getFaction)) == _faction};
     };
     
     // Sub groups won't exist so ensure they are invalid.
@@ -119,7 +119,7 @@ _validParents = _validParents - [-1];
 private _playableUnits = (playableUnits+switchableUnits);
 
 {
-    if ({_x in _playableUnits} count (units _x) > 0) then {
+    if ((units _x) findIf {_x in _playableUnits} != -1) then {
         private _var = _x getVariable ["TMF_OrbatParent",-1];
         if (_var in _validParents) then {
             _toPlace pushBack [_var, _x];

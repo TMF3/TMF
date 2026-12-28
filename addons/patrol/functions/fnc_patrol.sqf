@@ -9,10 +9,10 @@ switch (_type) do {
         for "_angle" from 0 to 360 step (360/_numOfPoints) do {
             private _point = _pos vectorAdd [_radius * (cos _angle) ,_radius * (sin _angle),0];
             private _empty = _point findEmptyPosition [0,50];
-            if(count _empty > 0) then {_point = _empty};
+            if(_empty isNotEqualTo []) then {_point = _empty};
             if(_onRoad) then {
                 private _road = [_point] call CFUNC(getNearestRoad);
-                if(!isNull _road) then {_point = getpos _road};
+                if(!isNull _road) then {_point = getPos _road};
             };
             private _type = "Move";
             if(_index == _numOfPoints+1) then {_type = "Cycle"};
@@ -29,7 +29,7 @@ switch (_type) do {
             private _pos = _this;
             if(_onRoad) then {
                 private _road = [_this] call CFUNC(getNearestRoad);
-                if(!isNull _road) then {_pos = getpos _road};
+                if(!isNull _road) then {_pos = getPos _road};
             };
             _pos
         };
