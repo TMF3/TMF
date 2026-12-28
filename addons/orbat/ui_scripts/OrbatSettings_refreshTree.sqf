@@ -3,8 +3,23 @@
 TRACE_1("OrbatSettings refreshTree",_params);
 with uiNamespace do {
     private _ctrlTree = OrbatSettings_ctrlGroup controlsGroupCtrl 102;
+
+    // Rebuilding the tree loses the selection and the scroll position, so remember them unless another side or faction is shown
+    private _selected = [];
+    private _current = [];
+    private _scroll = [];
+    if (!isNil "OrbatSettings_treeBin" && {!isNil "OrbatSelection"} && {OrbatSettings_treeBin isEqualTo OrbatSelection}) then {
+        _selected = (tvSelection _ctrlTree) apply {OrbatTree_Data select (_ctrlTree tvValue _x)};
+        private _curSel = tvCurSel _ctrlTree;
+        if (_curSel isNotEqualTo []) then {
+            _current = OrbatTree_Data select (_ctrlTree tvValue _curSel);
+        };
+        _scroll = ctrlScrollValues _ctrlTree;
+    };
+
     tvClear _ctrlTree;
     if (isNil "OrbatSelection") exitWith {};
+    OrbatSettings_treeBin = OrbatSelection;
     private _idx = -1;
     {
         if ((_x select 0) isEqualTo OrbatSelection) exitWith { _idx = _forEachIndex;};
@@ -33,6 +48,7 @@ with uiNamespace do {
         _rootEntry pushBack [];
     };
     OrbatTree_Data = [];
+    OrbatTree_Paths = []; // Tree path of each entry of OrbatTree_Data
 
     //Find existing IDs in the tree.
     private _orbatTreeUsedIDs = [];
@@ -115,6 +131,7 @@ with uiNamespace do {
         _ctrlTree tvExpand _myLocation;
         _ctrlTree tvSetPicture [_myLocation, _tex1];
         _ctrlTree tvSetValue [_myLocation, OrbatTree_Data pushBack _uniqueID];
+        OrbatTree_Paths pushBack _myLocation;
 
         //ENTITY,SORT_ID
         orbat_queue = [];
@@ -233,6 +250,7 @@ with uiNamespace do {
                 private _location = _myLocation + [_ctrlTree tvAdd [_myLocation, _string]];
 
                 _ctrlTree tvSetValue [_location, OrbatTree_Data pushBack _entry];
+                OrbatTree_Paths pushBack _location;
                 if (count _groupMarkerData > 0) then {
                     _groupMarkerData params ["_icon"];//,"_mName","_size"];
                     _ctrlTree tvSetPicture [_location, _icon];
@@ -256,6 +274,7 @@ with uiNamespace do {
 
                         _ctrlTree tvSetPicture [_location, _unitIcon];
                         _ctrlTree tvSetValue [_location, OrbatTree_Data pushBack _entry];
+                        OrbatTree_Paths pushBack _location;
                     };
                 };
             };
@@ -265,4 +284,20 @@ with uiNamespace do {
     orbat_queue = nil;
     //orbat_toPlace = _toPlace;
     _ctrlTree tvExpand [0];
+
+    if (_current isNotEqualTo []) then {
+        private _index = OrbatTree_Data find _current;
+        if (_index != -1) then {
+            _ctrlTree tvSetCurSel (OrbatTree_Paths select _index);
+        };
+    };
+    {
+        private _index = OrbatTree_Data find _x;
+        if (_index != -1) then {
+            _ctrlTree tvSetSelected [OrbatTree_Paths select _index, true];
+        };
+    } forEach _selected;
+    if (_scroll isNotEqualTo []) then {
+        _ctrlTree ctrlSetScrollValues _scroll;
+    };
 };

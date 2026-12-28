@@ -3,10 +3,8 @@
 TRACE_1("OrbatSettings orbatBinSwitch",_params);
 // Converts the hierarchy between one bin per side and one bin per faction. A bin is [side or faction, [data, children]],
 // groups and vehicles only store the ID of their entry (TMF_OrbatParent, -1 for the root entry of their bin).
-_params params ["_ctrlGroup", "_toSides"];
+_params params ["_toSides"];
 with uiNamespace do {
-    OrbatSettings_ctrlGroup = _ctrlGroup; // Lost its focus to the confirmation message
-
     private _fnc_getIds = {
         params ["_data", "_children"];
         private _ids = [_data select 0];

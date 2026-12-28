@@ -79,7 +79,7 @@ class ORBATSettings : Toolbox
             w = QUOTE((((ATTRIBUTE_TITLE_W+ATTRIBUTE_CONTENT_W) - SIZE_M ) * GRID_W)/4);
             y = QUOTE(4 * SIZE_M * GRID_H);
             action = "['treeMoveClick',_this] call (uinamespace getvariable 'ORBATSettings_script');";
-            tooltip = "Move the selected element";
+            tooltip = "Move the selected elements. Hold Ctrl or Shift to select several";
         };
         class TreeAdd : TreeMove
         {
@@ -208,7 +208,7 @@ class ORBATSettings : Toolbox
             w = QUOTE((ATTRIBUTE_TITLE_W+ATTRIBUTE_CONTENT_W-SIZE_M) * GRID_W);
             y = QUOTE(4.5 * SIZE_M * GRID_H);
             h = QUOTE(19 * SIZE_M * GRID_H);
-            multiselectEnabled = 1;
+            multiselectEnabled = 0; // Only one new parent
             disableKeyboardSearch = 1;
             colorDisabled[] = {1,1,1,0.25};
             //action = "['treeClick',_this] call (uinamespace getvariable 'ORBATSettings_script');";

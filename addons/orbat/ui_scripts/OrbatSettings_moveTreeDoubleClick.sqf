@@ -2,64 +2,55 @@
 #include "\x\tmf\addons\orbat\script_component.hpp"
 TRACE_1("OrbatSettings moveTreeDoubleClick",_params);
 with uiNamespace do {
+    private _ctrlMoveTree = OrbatSettings_ctrlGroup controlsGroupCtrl 108;
+    if (tvCurSel _ctrlMoveTree isEqualTo []) exitWith {}; // No new parent, the entries would be lost
+    private _parentId = _ctrlMoveTree tvValue (tvCurSel _ctrlMoveTree);
 
-    if (tvCurSel (OrbatSettings_ctrlGroup controlsGroupCtrl 108) isEqualTo []) exitWith {}; // No new parent, the entry would be lost
+    private _idx = OrbatSettings_Array findIf {(_x select 0) isEqualTo OrbatSelection};
+    if (_idx == -1) then {
+        _idx = OrbatSettings_Array pushBack [OrbatSelection,[]];
+    };
+    private _rootEntry = (OrbatSettings_Array select _idx) select 1;
 
-    //Find entry to move and remove it
-    private _ctrlTree = OrbatSettings_ctrlGroup controlsGroupCtrl 102;
-    private _value = (_ctrlTree tvValue (tvCurSel _ctrlTree));
-    _value = (OrbatTree_Data select _value);
-
-    if (_value isEqualType 0) then {
-        private _idx = -1;
+    // Returns the entry with the ID, or [] if there is none
+    private _fnc_findEntry = {
+        params ["_entry", "_id"];
+        if (((_entry select 0) select 0) == _id) exitWith {_entry};
+        private _found = [];
         {
-            if ((_x select 0) isEqualTo OrbatSelection) exitWith { _idx = _forEachIndex;};
-        } forEach OrbatSettings_Array;
-        if (_idx == -1) then {
-            _idx = OrbatSettings_Array pushBack [OrbatSelection,[]];
-        };
+            _found = [_x, _id] call _fnc_findEntry;
+            if (_found isNotEqualTo []) exitWith {};
+        } forEach (_entry select 1);
+        _found
+    };
+    // Removes the entry with the ID from its parent and returns it, or [] if there is none
+    private _fnc_takeEntry = {
+        params ["_entry", "_id"];
+        private _children = _entry select 1;
+        private _index = _children findIf {((_x select 0) select 0) == _id};
+        if (_index != -1) exitWith {_children deleteAt _index};
+        private _found = [];
+        {
+            _found = [_x, _id] call _fnc_takeEntry;
+            if (_found isNotEqualTo []) exitWith {};
+        } forEach _children;
+        _found
+    };
 
-        private _rootEntry = (OrbatSettings_Array select _idx) select 1;
-
-        OrbatSettingsDesiredEntry = [];
-        fn_findEntryHelper = {
-            params["_entry", "_value"];
-            private _children = _entry select 1;
-            {
-                _x params ["_data","_entryChildren"];
-                if ((_data select 0) == _value) exitWith {
-                    OrbatSettingsDesiredEntry = _x;
-                    _children deleteAt _forEachIndex;
-                };
-                [_x, _value] call fn_findEntryHelper;
-            } forEach _children;
-        };
-        [_rootEntry, _value] call fn_findEntryHelper;
-
-        //Push Entry...
-        if (count OrbatSettingsDesiredEntry > 0) then {
-            _ctrlTree = OrbatSettings_ctrlGroup controlsGroupCtrl 108;
-            _value = (_ctrlTree tvValue (tvCurSel _ctrlTree));
-            fn_orbatSearchHelper = {
-                params["_entry", "_value"];
-                _entry params ["_data","_children"];
-                if ((_data select 0) == _value) exitWith {
-                    _children pushBack OrbatSettingsDesiredEntry;
-                    true
-                };
-                {
-                    if ([_x, _value] call fn_orbatSearchHelper) exitWith {true};
-                } forEach _children;
-                false
+    private _newParent = [_rootEntry, _parentId] call _fnc_findEntry;
+    {
+        private _item = _x;
+        if (_item isEqualType 0) then {
+            // The move tree doesn't show the moved entries and their children, so the new parent is never one of them
+            private _moved = [_rootEntry, _item] call _fnc_takeEntry;
+            if (_moved isNotEqualTo [] && {_newParent isNotEqualTo []}) then {
+                (_newParent select 1) pushBack _moved;
             };
-            [_rootEntry, _value] call fn_orbatSearchHelper;
+        } else {
+            [_item, "TMF_OrbatParent", _parentId] call fn_setDraft;
         };
-        OrbatSettingsDesiredEntry = nil;
-    };
-    if (_value isEqualType grpNull || {_value in vehicles}) then {
-        _ctrlTree = OrbatSettings_ctrlGroup controlsGroupCtrl 108;
-        [_value, "TMF_OrbatParent", (_ctrlTree tvValue (tvCurSel _ctrlTree))] call fn_setDraft;
-    };
+    } forEach (uiNamespace getVariable ["OrbatSettings_moveItems", []]);
+    OrbatSettings_moveItems = nil;
 
     {(OrbatSettings_ctrlGroup controlsGroupCtrl _x) ctrlShow true;} forEach (MAIN_IDCS);
     {(OrbatSettings_ctrlGroup controlsGroupCtrl _x) ctrlShow false;} forEach (EDIT_IDCS);

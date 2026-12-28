@@ -10,9 +10,10 @@ _playableUnits pushBackUnique player;
 cacheAllPlayerGroups = allGroups select {(units _x) findIf {_x in _playableUnits} != -1};
 
 OrbatSettings_drafts = createHashMap; // See fn_setDraft
+OrbatSettings_treeBin = nil; // See refreshTree
+OrbatSettings_moveItems = nil;
 
 _ctrlGroup ctrlAddEventHandler ["SetFocus",{with uiNamespace do {OrbatSettings_ctrlGroup = _this select 0;};}];
-_ctrlGroup ctrlAddEventHandler ["KillFocus",{with uiNamespace do {OrbatSettings_ctrlGroup = nil;};}];
 {(_ctrlGroup controlsGroupCtrl _x) ctrlShow true;} forEach (MAIN_IDCS);
 {(_ctrlGroup controlsGroupCtrl _x) ctrlShow false;} forEach (EDIT_IDCS);
 {(_ctrlGroup controlsGroupCtrl _x) ctrlShow false;} forEach (MOVE_IDCS);
