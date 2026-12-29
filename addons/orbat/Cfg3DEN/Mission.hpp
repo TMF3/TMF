@@ -3,13 +3,31 @@ class Mission
     class TMF_ORBAT_Settings
     {
         displayName = "TMF ORBAT attributes"; // Text visible in the window title as "Edit <displayName>"
-        //display = "Display3DENEditAttributesPreview"; // Optional - display for attributes window. Must have the same structure and IDCs as the default Display3DENEditAttributes
         class AttributeCategories
         {
+            // The hierarchy comes first, the map marker settings are set once and stay folded away below it
             class TMF_ORBATSettings
             {
-                displayName = "TMF: ORBAT"; // Category name visible in Edit Attributes window
+                displayName = "TMF: ORBAT hierarchy"; // Category name visible in Edit Attributes window
                 collapsed = 0; // When 1, the category is collapsed by default
+                class Attributes
+                {
+                    class TMF_ORBATSettings
+                    {
+                        property = "TMF_ORBATSettings";
+                        control = "ORBATSettings";
+                        //expression = "missionNamespace setVariable ['TMF_ORBAT_Array',_value];";
+                        tooltip = "";
+                        defaultValue = "[]";
+                        condition = "1";
+                        wikiType = "[[String]]";
+                    };
+                };
+            };
+            class TMF_ORBATMapMarkers
+            {
+                displayName = "TMF: ORBAT map markers";
+                collapsed = 1;
                 class Attributes
                 {
                     class TMF_ORBATTracker
@@ -53,25 +71,6 @@ class Mission
                         expression = "missionNamespace setVariable ['TMF_ORBAT_MarkersFT_Directional',_value,true];";
                         tooltip = "Set whether fireteam map markers are directional or not.";
                         defaultValue = QUOTE(false);
-                        condition = "1";
-                        wikiType = "[[String]]";
-                    };
-                    class TMF_ORBATSettings
-                    {
-                        property = "TMF_ORBATSettings";
-                        control = "ORBATSettings";
-                        //expression = "missionNamespace setVariable ['TMF_ORBAT_Array',_value];";
-                        tooltip = "";
-                        defaultValue = "[]";
-                        condition = "1";
-                        wikiType = "[[String]]";
-                    };
-                    class TMF_ORBATRenameFakeAttribute
-                    {
-                        property = "TMF_ORBATRenameFakeAttribute";
-                        control = "TMF_ORBAT_Renamer";
-                        tooltip = "";
-                        defaultValue = "true";
                         condition = "1";
                         wikiType = "[[String]]";
                     };

@@ -145,6 +145,16 @@ class ORBATSettings : Toolbox
             tooltip = "Move the selected entries to the bottom.";
         };
 
+        // Opens the Find & Replace window, at the bottom of the arrow column
+        class TreeRename : TreeTop
+        {
+            idc = 128;
+            text = "\a3\3DEN\Data\Displays\Display3DEN\search_start_ca.paa";
+            y = QUOTE((24 * SIZE_M - ORBAT_ARROW_W) * GRID_H);
+            onButtonClick = "(ctrlParent (_this select 0)) createDisplay 'tmf_orbat_renamer';";
+            tooltip = "Find & Replace in group callsigns and unit role descriptions, e.g. 'NATO' with 'US Army'.";
+        };
+
         //Move GUI
         class MoveTitle : LangTitle
         {
