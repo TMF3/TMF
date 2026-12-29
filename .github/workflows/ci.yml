@@ -49,6 +49,16 @@ jobs:
       - name: Validate config style
         if: ${{ !cancelled() }}
         run: python3 tools/config_style_checker.py
+      - name: Check DEBUG_MODE_FULL is off
+        if: ${{ !cancelled() }}
+        run: |
+          matches="$(grep -rnE '^[[:space:]]*#[[:space:]]*define[[:space:]]+DEBUG_MODE_FULL' addons || true)"
+          if [ -n "$matches" ]; then
+            while IFS=: read -r file line _; do
+              echo "::error file=$file,line=$line::DEBUG_MODE_FULL is enabled, comment it out before merging"
+            done <<< "$matches"
+            exit 1
+          fi
 
   build:
     name: Build
