@@ -393,7 +393,7 @@ with uiNamespace do {
         };
 
         // Network and channel of every unit, worked out once
-        private _unitNetworks = createHashMap;
+        private _unitNetworks = createHashMap; // Keyed by Eden entity ID, objects can't be hash map keys
         private _unitHas = createHashMap;
         {
             private _group = _x;
@@ -403,8 +403,8 @@ with uiNamespace do {
             private _sideHas = [side _group] call _fnc_hasCond;
             {
                 private _unitNetwork = [_x] call RadioChannels_fnc_unitNetwork;
-                _unitNetworks set [_x, _unitNetwork];
-                _unitHas set [_x, _channel >= 0 && {(_unitNetwork select 0) == _network} && {
+                _unitNetworks set [get3DENEntityID _x, _unitNetwork];
+                _unitHas set [get3DENEntityID _x, _channel >= 0 && {(_unitNetwork select 0) == _network} && {
                     _factionHas || _sideHas || {_channel in _groupList} || {_channel in ([_x, "TMF_Channellist"] call RadioChannels_fnc_getAttr)} || {_channel in _leaderList && {leader _group == _x}}
                 }];
             } forEach (units _group);
@@ -418,8 +418,8 @@ with uiNamespace do {
 
         {
             _x params ["_entity", "_path", "_units"];
-            private _onNetwork = _units select {((_unitNetworks get _x) select 0) == _network};
-            private _hasCount = {_unitHas get _x} count _onNetwork;
+            private _onNetwork = _units select {((_unitNetworks get get3DENEntityID _x) select 0) == _network};
+            private _hasCount = {_unitHas get get3DENEntityID _x} count _onNetwork;
             private _text = "";
             private _tooltip = [];
             private _own = false; // Has the channel itself, not through its units
@@ -457,7 +457,7 @@ with uiNamespace do {
                 default {
                     _text = [_entity] call RadioChannels_fnc_unitName;
                     _ownNetwork = [_entity] call RadioChannels_fnc_ownNetwork;
-                    (_unitNetworks get _entity) params ["_unitNetwork", "_source"];
+                    (_unitNetworks get get3DENEntityID _entity) params ["_unitNetwork", "_source"];
                     _effectiveNetwork = _unitNetwork;
                     _tooltip pushBack format ["Unit: %1", _text];
                     _tooltip pushBack format ["Network: %1%2", [_unitNetwork] call _networkText, ["", format [", from its %1", _source]] select (_source in ["group", "faction", "side"])];
