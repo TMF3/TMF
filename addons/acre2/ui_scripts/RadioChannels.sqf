@@ -1,1018 +1,938 @@
-//with uiNameSpace do { RadioChannels_script = compile preprocessFileLineNumbers "RadioChannels.sqf"; };
-
-params ["_mode",["_params",[]]];
-
+#include "\x\tmf\addons\acre2\script_component.hpp"
 #include "\a3\ui_f\hpp\defineDIKCodes.inc"
+/*
+ * Radio networks window in the TMF ACRE2 Settings, see attr_radioChannels.hpp.
+ *
+ * Data, saved as the mission attribute TMF_AcreSettings:
+ *   networks: [[conditions, channels, name], ...]. The name is optional, older missions don't have it.
+ *   conditions: sides and factions on the network (sides are numbers in the saved string).
+ *   channel: [short name, briefing name, radio class, conditions, shared].
+ * Groups and units have TMF_Network (network index) and TMF_Channellist (channel indices on their network),
+ * groups also TMF_ChannellistLeader. A unit's own network wins over its group's, a group's over its faction's
+ * and a faction's over its side's, as in TMF_acre2_fnc_unitToPreset.
+ *
+ * Changes to groups and units are kept in RadioChannels_drafts and only written to the mission by attributeSave,
+ * so Cancel has nothing to undo. The tree is built once and then only updated, so it keeps what is expanded,
+ * the selection and the scroll position.
+ */
+#pragma hemtt ignore_variables ["_params"] // Defined by the calling code
+params ["_mode", ["_params", []]];
 
-// with uiNamespace do {     set3DENMissionAttributes [["teamworkMissionAcreAttributes","TMF_AcreSettings",str RadioChannelArray]];    };
-// with uiNamespace do {     set3DENMissionAttributes [["teamworkMissionAcreAttributes","TMF_AcreSettings","[]"]];    };
+#define IDC_NETWORK_COMBO 1502
+#define IDC_NETWORK_NEW 1510
+#define IDC_NETWORK_RENAME 1511
+#define IDC_NETWORK_DELETE 1512
+#define IDC_CHANNEL_ADD 1520
+#define IDC_CHANNEL_EDIT 1521
+#define IDC_CHANNEL_DELETE 1522
+#define IDC_CHANNEL_LIST 101
+#define IDC_CHANNEL_UP 1530
+#define IDC_CHANNEL_DOWN 1531
+#define IDC_TREE_GIVE 1540
+#define IDC_TREE_LEADER 1541
+#define IDC_TREE_REMOVE 1542
+#define IDC_TREE_NETWORK 1543
+#define IDC_TREE 189437
 
-#define EDIT_CHANNEL_IDCS [313201,313202,313203,313204,313205,313206,313207,313208,313209,313210,313211,313212]
-#define BEHIND_EDIT_CHANNELS_IDCS [189437,101]
+// Channel editor window, see displayRadioEditor.hpp
+#define IDC_EDITOR_SHORT 100
+#define IDC_EDITOR_LONG 101
+#define IDC_EDITOR_RADIO 102
+#define IDC_EDITOR_SHARED 103
+#define IDC_EDITOR_TITLE 104
+#define IDC_EDITOR_OK 105
 
-#define ACRE_RADIO_CLASSNAME_ARRAY ["ACRE_PRC343","ACRE_PRC148","ACRE_PRC152","ACRE_PRC117F","ACRE_PRC77","ACRE_SEM52SL","ACRE_BF888S"]
+#define RADIO_CLASSNAMES ["ACRE_PRC343","ACRE_PRC148","ACRE_PRC152","ACRE_PRC117F","ACRE_PRC77","ACRE_SEM52SL","ACRE_BF888S"]
+// Radios that share channel numbers, as in GVAR(radioCoreSettings)
+#define RADIO_KINDS [["ACRE_PRC343"],["ACRE_PRC148","ACRE_PRC152","ACRE_PRC117F"],["ACRE_SEM52SL"],["ACRE_PRC77"],["ACRE_BF888S"]]
 
-fn_removeUnitFromChannel = {
-    params ["_channel", "_unit"];
-    
-    (_unit get3DENAttribute "TMF_Channellist") params ["_value"];
-    if (_value isEqualType []) then {
-        //Is default do nothing
-        //_unit set3DENAttribute ["TMF_Channellist",str []];
-    } else {
-        _value = call compile _value;
-        _value = _value - [_channel];
-        _unit set3DENAttribute ["TMF_Channellist",str _value];
-    };
-};
+#define STATUS_OFF -1
+#define STATUS_NONE 0
+#define STATUS_SOME 1
+#define STATUS_LEADER 2
+#define STATUS_ALL 3
+#define STATUS_ICONS ["x\tmf\addons\acre2\ui\RadioIcon_None_Small.paa", "x\tmf\addons\acre2\ui\RadioIcon_Partial_Small.paa", "x\tmf\addons\acre2\ui\RadioIcon_Leader_Small.paa", "x\tmf\addons\acre2\ui\RadioIcon_Radio_Small.paa"]
 
-fn_removeGroupFromChannel = {
-    params ["_channel", "_group"];
+#define COLOR_NORMAL [1,1,1,1]
+#define COLOR_OTHER_NETWORK [1,1,1,0.4]
+#define COLOR_NO_NETWORK [1,0.7,0.2,1]
 
-    (_group get3DENAttribute "TMF_ChannellistLeader") params ["_value"];
-    if (_value isEqualType []) then {
-        //Is Default do nothing
-        //_group set3DENAttribute ["TMF_ChannellistLeader",str []];
-    } else {
-        _value = call compile _value;
-        _value = _value - [_curSel];
-        _group set3DENAttribute ["TMF_ChannellistLeader",str _value];
-    };
+// Tree combo values
+#define NETWORK_PLACEHOLDER -2
+#define NETWORK_NEW -3
 
-    
-    (_group get3DENAttribute "TMF_Channellist") params ["_value"];
-    if (_value isEqualType []) then {
-        //is default do nothing
-        //_group set3DENAttribute ["TMF_Channellist",str []];
-    } else {
-        _value = call compile _value;
-        _value = _value - [_curSel];
-        _group set3DENAttribute ["TMF_Channellist",str _value];
-    };
-    // do units
-    {
-        [_channel, _x] call fn_removeUnitFromChannel;
-    } forEach (units _group);
-};
+#define COMMON_FNC(NAME) (missionNamespace getVariable QUOTE(DOUBLES(tmf_common_fnc,NAME)))
 
+private _return = false;
 
-// Handle setting network number input
-fn_networkTreeHandleKey = {
-    params ["_ctrlTree","_networkNumber"];
+with uiNamespace do {
 
-    private _location = tvCurSel _ctrlTree;
-    private _thing = RadioNetwork_data select (_ctrlTree tvValue _location);
+    // ====================================================================================
+    // Drafts
 
-    if (_thing isEqualType west) then {
-        private _sideNum = _thing call TMF_common_fnc_sideToNum;
-        {
-            private _channel = _x;
-            _channel params ["_condition"];
-            {
-                if (_x isEqualTo _thing) then {
-                    _condition set [_forEachIndex,-1];
-                };
-                if (_x isEqualType "") then {
-                    if (_sideNum == getNumber (configFile >> "CfgFactionClasses" >> _x >> "side")) then {
-                        _condition set [_forEachIndex,-1];
-                    };
-                };
-            } forEach _condition;
-            _channel set [0,_condition - [-1]];
-        } forEach RadioChannelArray;
-        //nullify all attributes
-        {
-            set3DENAttributes [[units _x, "TMF_Network", -1], [[_x],"TMF_Network", -1]];
-            set3DENAttributes [[units _x, "TMF_Channellist", "[]"], [[_x],"TMF_Channellist", "[]"], [[_x],"TMF_ChannellistLeader", "[]"]];
-        } forEach (cacheAllPlayerGroups select {side _x == _thing});
-
-        if (_networkNumber <= (count RadioChannelArray)) then {
-            ((RadioChannelArray select (_networkNumber -1)) select 0) pushBack _thing;
-        } else {
-            for "_i" from (count RadioChannelArray) to (_networkNumber - 2) do {
-                RadioChannelArray pushBack [[],[]];
-            };
-            RadioChannelArray pushBack [[_thing],[]];
+    // Same return value as get3DENAttribute select 0, with channel lists as arrays
+    RadioChannels_fnc_getAttr = {
+        params ["_entity", "_attribute"];
+        private _draft = RadioChannels_drafts get [get3DENEntityID _entity, _attribute];
+        private _value = if (isNil "_draft") then {(_entity get3DENAttribute _attribute) param [0]} else {_draft select 1};
+        if (_attribute == "TMF_Network") exitWith {
+            if (isNil "_value") exitWith {-1};
+            if (_value isEqualType "") then { _value = parseNumber _value; };
+            _value
         };
-    };
-    if (_thing isEqualType "") then {
-        
-        private _sideNum = getNumber (configFile >> "CfgFactionClasses" >> _thing >> "side");
-        private _side = _sideNum call TMF_common_fnc_numToSide;
-
-        {
-            private _channel = _x;
-            _channel params ["_condition"];
-            _channel set [0,_condition - [_thing,_side]];
-        } forEach RadioChannelArray;
-        //nullify all attributes
-        {
-            set3DENAttributes [[units _x, "TMF_Network", -1], [[_x],"TMF_Network", -1]];
-            set3DENAttributes [[units _x, "TMF_Channellist", "[]"], [[_x],"TMF_Channellist", "[]"], [[_x],"TMF_ChannellistLeader", "[]"]];
-        } forEach (cacheAllPlayerGroups select {(faction (leader _x)) == _thing});
-        
-        if (_networkNumber <= (count RadioChannelArray)) then {
-            ((RadioChannelArray select (_networkNumber -1)) select 0) pushBack _thing;
-        } else {
-            for "_i" from (count RadioChannelArray) to (_networkNumber - 2) do {
-                RadioChannelArray pushBack [[],[]];
-            };
-            RadioChannelArray pushBack [[_thing],[]];
+        if (isNil "_value") exitWith {[]};
+        if (_value isEqualType "") then {
+            _value = if (_value == "") then {[]} else {parseSimpleArray _value};
         };
-    };
-    if (_thing isEqualType grpNull) then {
-        private _faction = toLower (faction (leader _thing));
-        private _sideNum = getNumber (configFile >> "CfgFactionClasses" >> _faction >> "side");
-        private _side = _sideNum call TMF_common_fnc_numToSide;
-        {
-            private _channel = _x;
-            _channel params ["_condition"];
-            _channel set [0,_condition - [_faction, _side]];
-        } forEach RadioChannelArray;
-        
-        set3DENAttributes [[units _thing, "TMF_Network", -1],
-            [[_thing],"TMF_Network",(_networkNumber-1)]];
-        set3DENAttributes [[units _thing, "TMF_Channellist", "[]"], [[_thing],"TMF_Channellist", "[]"], [[_thing],"TMF_Channellist", "[]"], [[_thing],"TMF_ChannellistLeader", "[]"]];
-
-    };
-    if (_thing isEqualType objNull) then {
-        private _faction = toLower (faction (leader (group _thing)));
-        private _sideNum = getNumber (configFile >> "CfgFactionClasses" >> _faction >> "side");
-        private _side = _sideNum call TMF_common_fnc_numToSide;
-        {
-            private _channel = _x;
-            _channel params ["_condition"];
-            _channel set [0,_condition - [_faction, _side]];
-        } forEach RadioChannelArray;
-        
-        set3DENAttributes [[[_thing],"TMF_Network", (_networkNumber-1)],
-            [[group _thing],"TMF_Network",-1]];
-        set3DENAttributes [[[_thing], "TMF_Channellist", "[]"], [[group _thing],"TMF_Channellist", "[]"], [[group _thing],"TMF_ChannellistLeader", "[]"]];
-        
-    };
-    
-    //FUTURE Consider erasing CHANNEL_LISTS on preset change?
-    
-    //Force re-render?
-    ["refreshNetworkTree"] call RadioChannels_script;
-    ["refreshChannelList"] call RadioChannels_script;
-    ["save"] call RadioChannels_script;
-};
-
-
-switch _mode do {
-    case "onLoad": {
-        private _playableUnits = playableUnits;
-        _playableUnits pushBackUnique player;
-        cacheAllPlayerGroups = allGroups select {(units _x) findIf {_x in _playableUnits} != -1};
-        
-        RadioChannelArray = ("TMF_MissionAcre2Attributes" get3DENMissionAttribute "TMF_AcreSettings");
-        if (RadioChannelArray isEqualType "") then { RadioChannelArray = call compile RadioChannelArray;};
-        if (isNil "RadioChannelArray") then {
-            /*RadioChannelArray = [
-                                    [["blu_f"],[
-                                            ["Alpha","Alpha Squad Net","ACRE_PRC343",["blu_f"]],
-                                            ["Bravo","Bravo Squad Net","ACRE_PRC343",[]],
-                                            ["Charlie","Charlie Squad Net","ACRE_PRC343",[]],
-                                            ["1PLT-COM","Platoon Command Net","ACRE_PRC148",[]] 
-                                        ]],
-                                    [[east],[]],
-                                    [[resistance],[]],
-                                    [["blu_g_f"],[]]
-                                ];*/
-            RadioChannelArray = [];
-            //RadioChannelArray = call compile ("teamworkMissionAcreAttributes" get3DENMissionAttribute "TMF_AcreSettings");
-        };
-
-        //Deserialize: Convert nums to side from
-        {
-            private _network = _x;
-            _network params ["_conditions", "_channels"];
-            {
-                if (_x isEqualType 0) then {
-                    _conditions set [_forEachIndex,(_x call TMF_common_fnc_numToSide)];
-                };
-            } forEach (_conditions);
-            {
-                private _condition = _x select 3; // condition
-                {
-                    if (_x isEqualType 0) then {
-                        _condition set [_forEachIndex,(_x call TMF_common_fnc_numToSide)];
-                    };
-                } forEach (_condition);
-            } forEach (_channels);
-        } forEach RadioChannelArray;
-        RadioCurrentNetwork = 0;
-
-        //--- Init UI
-        private _ctrlGroup = _params select 0;
-        RadioChannels_ctrlGroup = _ctrlGroup;
-
-        _ctrlGroup ctrlAddEventHandler ["SetFocus",{with uiNamespace do {RadioChannels_ctrlGroup = _this select 0;};}];
-        _ctrlGroup ctrlAddEventHandler ["KillFocus",{with uiNamespace do {RadioChannels_ctrlGroup = nil;};}];
-        
-
-        
-        ["refreshNetworkTree"] call RadioChannels_script;
-        ["refreshChannelList"] call RadioChannels_script;
-        
-        //Tree EH for keyboard number presses
-        private _ctrlTree = _ctrlGroup controlsGroupCtrl 189438;
-        _ctrlTree ctrlAddEventHandler ["KeyDown",{with uiNamespace do {['keydown',[RadioChannels_ctrlGroup,_this select 1,_this select 2,_this select 3],objNull] call RadioChannels_script;};}];
-
-        
-        {
-            (_ctrlGroup controlsGroupCtrl _x) ctrlShow false;
-        } forEach (EDIT_CHANNEL_IDCS);
-        {
-            (_ctrlGroup controlsGroupCtrl _x) ctrlShow true;
-        } forEach (BEHIND_EDIT_CHANNELS_IDCS);
-        
-        
+        +_value
     };
 
-    case "keydown": { // Handle key press on tree.
-        _params params ["_ctrlGroup", "_key", "_shift", "_ctrl"];
-        if !(isNil "_ctrlGroup") then {
+    RadioChannels_fnc_setAttr = {
+        params ["_entity", "_attribute", "_value"];
+        if (_value isEqualType []) then { _value = str _value; };
+        RadioChannels_drafts set [[get3DENEntityID _entity, _attribute], [_entity, _value]];
+    };
 
-            private _ctrlTree = _ctrlGroup controlsGroupCtrl 189438;
-            
-            switch _key do {
-                case DIK_1:  {
-                    _ctrlTree = _ctrlGroup controlsGroupCtrl 189438;
-                    [_ctrlTree, 1] call fn_networkTreeHandleKey;
-                };
-                case DIK_2:  {
-                    _ctrlTree = _ctrlGroup controlsGroupCtrl 189438;
-                    [_ctrlTree, 2] call fn_networkTreeHandleKey;
-                };
-                case DIK_3:  {
-                    _ctrlTree = _ctrlGroup controlsGroupCtrl 189438;
-                    [_ctrlTree, 3] call fn_networkTreeHandleKey;
-                };
-                case DIK_4:  {
-                    _ctrlTree = _ctrlGroup controlsGroupCtrl 189438;
-                    [_ctrlTree, 4] call fn_networkTreeHandleKey;
-                };
-                case DIK_5:  {
-                    _ctrlTree = _ctrlGroup controlsGroupCtrl 189438;
-                    [_ctrlTree, 5] call fn_networkTreeHandleKey;
-                };
-                case DIK_6:  {
-                    _ctrlTree = _ctrlGroup controlsGroupCtrl 189438;
-                    [_ctrlTree, 6] call fn_networkTreeHandleKey;
-                };
-                case DIK_7:  {
-                    _ctrlTree = _ctrlGroup controlsGroupCtrl 189438;
-                    [_ctrlTree, 7] call fn_networkTreeHandleKey;
-                };
-                case DIK_8:  {
-                    _ctrlTree = _ctrlGroup controlsGroupCtrl 189438;
-                    [_ctrlTree, 8] call fn_networkTreeHandleKey;
-                };
-                case DIK_9:  {
-                    _ctrlTree = _ctrlGroup controlsGroupCtrl 189438;
-                    [_ctrlTree, 9] call fn_networkTreeHandleKey;
-                };
-                default {false};
-            };
-        } else {
-            false
-        };
+    // ====================================================================================
+    // Who is on which network
+
+    // Index of the network that lists the side or faction, or -1
+    RadioChannels_fnc_condNetwork = {
+        params ["_cond"];
+        RadioChannelArray findIf {
+            ((_x select 0) findIf {_x isEqualType _cond && {_x == _cond}}) != -1
+        }
     };
-    case "attributeLoad": {
-        //Attribute loading is done in onLoad instead.
+
+    RadioChannels_fnc_ownNetwork = {
+        params ["_entity"];
+        private _network = [_entity, "TMF_Network"] call RadioChannels_fnc_getAttr;
+        [-1, _network] select (_network >= 0 && {_network < count RadioChannelArray})
     };
-    case "attributeSave": {
-    
-        private _array = + (uiNamespace getVariable "RadioChannelArray");
+
+    // [network, where it comes from: "own", "faction", "side" or ""]
+    RadioChannels_fnc_groupNetwork = {
+        params ["_group"];
+        private _network = [_group] call RadioChannels_fnc_ownNetwork;
+        if (_network != -1) exitWith {[_network, "own"]};
+        _network = [toLower faction leader _group] call RadioChannels_fnc_condNetwork;
+        if (_network != -1) exitWith {[_network, "faction"]};
+        _network = [side _group] call RadioChannels_fnc_condNetwork;
+        if (_network != -1) exitWith {[_network, "side"]};
+        [-1, ""]
+    };
+
+    RadioChannels_fnc_unitNetwork = {
+        params ["_unit"];
+        private _network = [_unit] call RadioChannels_fnc_ownNetwork;
+        if (_network != -1) exitWith {[_network, "own"]};
+        ([group _unit] call RadioChannels_fnc_groupNetwork) params ["_groupNetwork", "_source"];
+        [_groupNetwork, ["group", _source] select (_source != "own")]
+    };
+
+    // Networks of every unit and group, to see what changed
+    RadioChannels_fnc_snapshot = {
+        private _snapshot = createHashMap;
         {
-            private _network = _x;
-            _network params ["_conditions", "_channels"];
+            _snapshot set [get3DENEntityID _x, ([_x] call RadioChannels_fnc_groupNetwork) select 0];
             {
-                if (_x isEqualType east) then {
-                    _conditions set [_forEachIndex, (_x call TMF_common_fnc_sideToNum)];
-                };
-            } forEach (_conditions);
-            {
-                private _condition = _x select 3; // condition
-                {
-                    if (_x isEqualType east) then {
-                        _condition set [_forEachIndex, (_x call TMF_common_fnc_sideToNum)];
-                    };
-                } forEach (_condition);
-            } forEach (_channels);
-        } forEach _array;
-        
-        private _string = str _array;
-        _string
-    };
-    case "refreshChannelList": {
-        if (isNil "RadioChannels_ctrlGroup") exitWith {};
-        
-        private _ctrlChannelList = RadioChannels_ctrlGroup controlsGroupCtrl 101;
-        private _hasChannels = false;
-        lnbClear _ctrlChannelList;
-        
-        if (RadioCurrentNetwork < count RadioChannelArray) then {
-            (RadioChannelArray select RadioCurrentNetwork) params ["","_channels"];
-            _ctrlChannelList lnbSetColumnsPos [0,0.005,0.33];
-            
-            {
-                _hasChannels = true;
-                _x params ["_shortName", "_longName", "_radioClassname", "_condition", "_shared"];
-
-                private _lnbIdx = _ctrlChannelList lnbAddRow ["", _shortName, _longName];
-                private _icon = getText (configFile >> "CfgWeapons" >> _radioClassname >> "picture");
-                _ctrlChannelList lnbSetPicture [[_lnbIdx,1],_icon];
-            } forEach _channels;
-        };
-            
-        //Update cursor var.
-        if (_hasChannels) then { 
-            _ctrlChannelList lnbSetCurSelRow 0; RadioCurrentNetworkChannel = 0;
-        } else {
-            _ctrlChannelList lnbSetColumnsPos [0,1,1];
-            if (RadioCurrentNetwork < count RadioChannelArray) then {
-                _ctrlChannelList lnbAddRow ["No Channels on this network","",""];
-            } else {
-                _ctrlChannelList lnbAddRow ["Adds units to this network first!","",""];
-            };
-            RadioCurrentNetworkChannel = -1;
-        };
-        
-        ["refreshChannelTree"] call RadioChannels_script;
-    };
-    
-    
-    case "refreshChannelTree": {
-        if (isNil "RadioChannels_ctrlGroup") exitWith {};
-        
-        private _ctrlTree = RadioChannels_ctrlGroup controlsGroupCtrl 189437;
-        tvClear _ctrlTree;
-        
-        
-        
-        if (RadioCurrentNetworkChannel == -1) exitWith {};
-        RadioCurrentNetworkChannel = lnbCurSelRow (RadioChannels_ctrlGroup controlsGroupCtrl 101);
-        
-        (RadioChannelArray select RadioCurrentNetwork) params ["_conditions","_channels"];
-        
-        private _channel = (_channels select RadioCurrentNetworkChannel);
-        _channel params ["","","","_channelConditions"];
-        
-        
-        RadioNetworkChannel_data = [];
-        
-        
-        fn_channelTreeProcessUnit = {
-            params ["_ctrlTree", "_treeRoot", "_giveRadio", "_unit"];        
-            private _roleDesc = ((_x get3DENAttribute "description") select 0);
-            
-            private _color = (side _unit) call TMF_common_fnc_sideToColor;
-            
-            if (_roleDesc == "") then {
-                _roleDesc =    getText (configOf _unit >> "displayName");
-            };
-            private _unitIdx = _ctrlTree tvAdd [ _treeRoot, _roleDesc];
-            private _location = _treeRoot + [_unitIdx];
-            _ctrlTree tvSetValue [_location, RadioNetworkChannel_data pushBack _unit];            
-            private _icon = getText (configFile >> "CfgVehicleIcons" >> getText (configOf _unit >> "icon"));
-            if (_icon == "") then {
-                _icon = "\a3\3DEN\Data\Cfg3DEN\Object\iconPlayer_ca.paa"; //default player icon
-            };
-            _ctrlTree tvSetPicture [_location,_icon];
-            _ctrlTree tvSetPictureColor [_location, _color];
-                
-                        
-            if (!_giveRadio) then {
-                private _unitChanList = (_unit get3DENAttribute "TMF_Channellist") select 0;
-                if (_unitChanList isEqualType "") then {
-                    _unitChanList = call compile _unitChanList;
-                };
-                //private _unitChanList = (call compile ((_unit get3DENAttribute "TMF_Channellist") select 0));
-                if (RadioCurrentNetworkChannel in _unitChanList) then {
-                    _giveRadio = true;
-                }; 
-            };
-            private _returnCode = 3;
-            if (_giveRadio) then {
-                _ctrlTree tvSetPictureRight [_location, "x\tmf\addons\acre2\ui\RadioIcon_Radio_Small.paa"];
-                _returnCode = 0;
-            } else {
-                _ctrlTree tvSetPictureRight [_location, "x\tmf\addons\acre2\ui\RadioIcon_None_Small.paa"];
-            };
-            
-            //0: All, Partial: 1, Leader: 2, None: 3
-            _returnCode
-        };
-        
-        fn_channelTreeProcessGroup = {
-            params ["_ctrlTree", "_treeRoot", "_giveRadio", "_group"];
-            
-            private _side = side _group;
-            private _color = _side call TMF_common_fnc_sideToColor;
-            private _grpIdx = _ctrlTree tvAdd [ _treeRoot, groupId _group];
-            private _location = _treeRoot + [_grpIdx];
-            private _grpIcon = "\a3\Ui_f\data\Map\Markers\NATO\n_unknown.paa";
-            
-            //Found in (configfile >> "Cfg3DEN" >> "Group" >> "Draw" >> "textureCivilian")
-            call {
-                if (_side == west) exitWith { _grpIcon = "\a3\Ui_f\data\Map\Markers\NATO\b_unknown.paa";};
-                if (_side == east) exitWith { _grpIcon = "\a3\Ui_f\data\Map\Markers\NATO\o_unknown.paa"; };
-                if (_side == guerilla) exitWith { _grpIcon = "\a3\Ui_f\data\Map\Markers\NATO\n_unknown.paa";};
-                if (_side == civilian) exitWith { _grpIcon = "\a3\Ui_f\data\Map\Markers\NATO\n_unknown.paa";};
-            };
-            
-            _ctrlTree tvSetPicture [_location, _grpIcon];
-            _ctrlTree tvSetPictureColor [_location, _color];
-            _ctrlTree tvSetValue [_location, RadioNetworkChannel_data pushBack _group];
-            
-            private _giveLeader = false;
-            if (!_giveRadio) then {
-                private _grpChanList = (_group get3DENAttribute "TMF_Channellist") select 0;
-                if (_grpChanList isEqualType "") then {
-                    _grpChanList = call compile _grpChanList;
-                };
-                if (RadioCurrentNetworkChannel in _grpChanList) then {
-                    _giveRadio = true;
-                } else {
-                    _grpChanList = (_group get3DENAttribute "TMF_ChannellistLeader") select 0;
-                    if (_grpChanList isEqualType "") then {
-                        _grpChanList = call compile _grpChanList;
-                    };
-                    if (RadioCurrentNetworkChannel in _grpChanList) then {
-                        _giveLeader = true;
-                    }; 
-                };
-            };
-            
-            
-            private _gaveSomeoneARadio = false;
-            {
-                if ([_ctrlTree, _location, _giveRadio, _x] call fn_channelTreeProcessUnit != 3) then { 
-                    _gaveSomeoneARadio = true;
-                };
-            } forEach (units _group);
-
-            private _returnCode = 3;
-            if (_giveRadio) then {
-                _ctrlTree tvSetPictureRight [_location, "x\tmf\addons\acre2\ui\RadioIcon_Radio_Small.paa"];
-                _returnCode = 0;
-            } else {
-                if (_giveLeader) then {
-                    _ctrlTree tvSetPictureRight [_location, "x\tmf\addons\acre2\ui\RadioIcon_Leader_Small.paa"];
-                    _returnCode = 2;
-                } else {
-                    if (_gaveSomeoneARadio) then {
-                        _ctrlTree tvSetPictureRight [_location, "x\tmf\addons\acre2\ui\RadioIcon_Partial_Small.paa"];
-                        _ctrlTree tvExpand _location;
-                        _returnCode = 1;
-                    } else {
-                        _ctrlTree tvSetPictureRight [_location, "x\tmf\addons\acre2\ui\RadioIcon_None_Small.paa"];
-                        _ctrlTree tvExpand _location;
-                    };
-                };
-            };
-            
-            _returnCode    
-        };
-        
-        fn_channelTreeProcessFaction = {
-            params ["_ctrlTree", "_treeRoot", "_giveRadio", "_faction"];
-            
-            (RadioChannelArray select RadioCurrentNetwork) params ["_conditions","_channels"];
-            private _channel = (_channels select RadioCurrentNetworkChannel);
-            _channel params ["","","","_channelConditions"];
-            
-            if (!_giveRadio and {_faction in _channelConditions}) then {
-                _giveRadio = true;
-            };
-            
-            private _factionIdx = _ctrlTree tvAdd [ _treeRoot,getText (configFile >> "CfgFactionClasses" >> _faction >> "displayName")];
-            private _location = _treeRoot + [_factionIdx];
-    
-            _ctrlTree tvSetValue [_location, RadioNetworkChannel_data pushBack _faction];
-            
-            private _factionImg = getText (configFile >> "CfgFactionClasses" >> _faction >> "icon");
-            _ctrlTree tvSetPicture [_location, _factionImg];
-            
-            private _gaveSomeoneARadio = false;            
-            {
-                if ([_ctrlTree, _location, _giveRadio, _x] call fn_channelTreeProcessGroup != 3) then {
-                    _gaveSomeoneARadio = true;
-                };
-            } forEach (cacheAllPlayerGroups select {(faction (leader _x)) == _faction});
-            
-            private _returnCode = 3;
-            
-            if (_giveRadio) then {
-                _ctrlTree tvSetPictureRight [_location, "x\tmf\addons\acre2\ui\RadioIcon_Radio_Small.paa"];
-                _returnCode = 0;
-            } else {
-                if (_gaveSomeoneARadio) then {
-                    _ctrlTree tvSetPictureRight [_location, "x\tmf\addons\acre2\ui\RadioIcon_Partial_Small.paa"];
-                    _ctrlTree tvExpand _location;
-                    _returnCode = 1;
-                } else {
-                    _ctrlTree tvExpand _location;
-                    _ctrlTree tvSetPictureRight [_location, "x\tmf\addons\acre2\ui\RadioIcon_None_Small.paa"];
-                };
-            };
-            _returnCode
-        };
-        
-        private _sides = [];
-        {
-            private _condition = _x;
-            if (_x isEqualType east) then {    
-                private _side = _x;
-                
-                
-                if (_sides pushBackUnique _side != -1) then {
-                    private _giveRadio = false;
-                    private _location = [(_ctrlTree tvAdd [[], _side call TMF_common_fnc_sideToString])];
-                    
-                    _ctrlTree tvSetPicture [_location, _side call TMF_common_fnc_sideToTexture];
-                    _ctrlTree tvSetValue [_location, RadioNetworkChannel_data pushBack _side];
-                    if (_side in _channelConditions) then {
-                        _giveRadio = true;
-                    };
-                    
-                    //Collect factions for side.
-                    private _factions = [];
-                    {
-                        _factions pushBackUnique (toLower (faction (leader _x)));
-                    } forEach (cacheAllPlayerGroups select {(side _x) == _side});
-                    private _gaveSomeoneARadio = false;
-                    {
-                        if ([_ctrlTree, _location, _giveRadio, _x] call fn_channelTreeProcessFaction != 3) then { _gaveSomeoneARadio = true; };
-                    } forEach _factions;
-                    
-                    if (_giveRadio) then {
-                        _ctrlTree tvSetPictureRight [_location, "x\tmf\addons\acre2\ui\RadioIcon_Radio_Small.paa"];
-                    } else {
-                        if (_gaveSomeoneARadio) then {
-                            _ctrlTree tvSetPictureRight [_location, "x\tmf\addons\acre2\ui\RadioIcon_Partial_Small.paa"];
-                            _ctrlTree tvExpand _location;
-                        } else {
-                            _ctrlTree tvSetPictureRight [_location, "x\tmf\addons\acre2\ui\RadioIcon_None_Small.paa"];
-                            _ctrlTree tvExpand _location;
-                        };
-                    };
-                };
-            };
-            if (_x isEqualType "") then {
-                [_ctrlTree, [], false, _x] call fn_channelTreeProcessFaction;
-            };
-        } forEach _conditions;
-
-        
-        {
-            private _group = _x;
-            if (_sides find (side _group) == -1) then {
-                if (_sides find (toLower faction (leader _group)) == -1) then {
-                    if (((_group get3DENAttribute "TMF_Network") select 0) == RadioCurrentNetwork) then {
-                        [_ctrlTree, [], false, _x] call fn_channelTreeProcessGroup;
-                    } else {
-                        {
-                            if (((_x get3DENAttribute "TMF_Network") select 0) == RadioCurrentNetwork) then {
-                                [_ctrlTree, [], false, _x] call fn_channelTreeProcessUnit;
-                            };
-                        } forEach (units _group);
-                    };
-                };
-            };
-        } forEach cacheAllPlayerGroups;
-        
-    };
-    
-    
-    case "refreshNetworkTree": {
-        
-        if (isNil "RadioChannels_ctrlGroup") exitWith {};
-        
-        private _ctrlTree = RadioChannels_ctrlGroup controlsGroupCtrl 189438;
-        tvClear _ctrlTree;
-        
-        RadioNetwork_data = [];
-        
-        private _sides = [];
-        private _factions = [];
-        {
-            private _group = _x;
-            private _side = (side _x);
-            private _color = _side call TMF_common_fnc_sideToColor;
-            
-            private _sideIdx = _sides find _side;
-            private _networkNumber = -1;
-            scopeName "condSideSearch";
-            {
-                _x params ["_condition"];
-                private _sideNum = _forEachIndex;
-                {
-                    if (_side isEqualTo _x) then {
-                        _networkNumber = _sideNum;
-                        breakTo "condSideSearch";
-                    };
-                } forEach _condition;
-            } forEach RadioChannelArray;
-
-            //Find Side
-            if (_sideIdx == -1) then {
-                private _sideText = _side call TMF_common_fnc_sideToString; 
-                private _sideIcon = _side call TMF_common_fnc_sideToTexture; 
-                
-                _ctrlTree tvAdd [[], _sideText];
-                _sideIdx = _sides pushBack _side;
-                
-                _ctrlTree tvSetPicture [[_sideIdx], _sideIcon];
-                _ctrlTree tvSetValue [[_sideIdx], RadioNetwork_data pushBack _side];
-                
-                if (_networkNumber != -1) then {
-                    _ctrlTree tvSetPictureRight [[_sideIdx], (_networkNumber+1) call TMF_common_fnc_numToTexture];
-                } else {
-                    _ctrlTree tvExpand [_sideIdx];
-                };
-                            
-                //Add Faction
-                _factions pushBack [];
-            };
-            //Find Faction
-            private _faction = toLower (faction (leader _x));
-            private _sideFactions = _factions select _sideIdx;
-            private _factionIdx = _sideFactions find _faction;
-            
-            
-            if (_networkNumber == -1) then {
-                {
-                    _x params ["_condition"];
-                    private _sideNum = _forEachIndex;
-                    {
-                        if (_faction isEqualTo _x) then {
-                            _networkNumber = _sideNum;
-                            breakTo "condSideSearch"; // quits to main scope not a problem.
-                        };
-                    } forEach _condition;
-                } forEach RadioChannelArray;
-            };
-            
-            
-            if (_factionIdx == -1) then {
-                _factionIdx = _ctrlTree tvAdd [ [_sideIdx],getText (configFile >> "CfgFactionClasses" >> _faction >> "displayName")];
-                _sideFactions pushBack _faction;
-                _ctrlTree tvSetValue [[_sideIdx, _factionIdx], RadioNetwork_data pushBack _faction];
-                
-                private _factionImg = getText (configFile >> "CfgFactionClasses" >> _faction >> "icon");
-                _ctrlTree tvSetPicture [[_sideIdx,_factionIdx],_factionImg];
-                
-                if (_networkNumber != -1) then {
-                    _ctrlTree tvSetPictureRight [[_sideIdx, _factionIdx], (_networkNumber+1) call TMF_common_fnc_numToTexture];
-                } else {
-                    _ctrlTree tvExpand [_sideIdx, _factionIdx];
-                };
-            };
-            
-            
-            private _grpIdx = _ctrlTree tvAdd [ [_sideIdx, _factionIdx],groupId _x];
-            private _grpIcon = "\a3\Ui_f\data\Map\Markers\NATO\n_unknown.paa";
-            
-            //Found in (configfile >> "Cfg3DEN" >> "Group" >> "Draw" >> "textureCivilian")
-            call {
-                if (_side == west) exitWith { _grpIcon = "\a3\Ui_f\data\Map\Markers\NATO\b_unknown.paa";};
-                if (_side == east) exitWith { _grpIcon = "\a3\Ui_f\data\Map\Markers\NATO\o_unknown.paa"; };
-                if (_side == guerilla) exitWith { _grpIcon = "\a3\Ui_f\data\Map\Markers\NATO\n_unknown.paa";};
-                if (_side == civilian) exitWith { _grpIcon = "\a3\Ui_f\data\Map\Markers\NATO\n_unknown.paa";};
-            };
-            
-            _ctrlTree tvSetPicture [[_sideIdx, _factionIdx, _grpIdx], _grpIcon];
-            _ctrlTree tvSetPictureColor [[_sideIdx, _factionIdx, _grpIdx], _color];
-            _ctrlTree tvSetValue [[_sideIdx, _factionIdx, _grpIdx], RadioNetwork_data pushBack _group];
-            
-            if (_networkNumber != -1) then {
-                _ctrlTree tvSetPictureRight [[_sideIdx, _factionIdx, _grpIdx], (_networkNumber+1) call TMF_common_fnc_numToTexture];
-            } else {
-                _networkNumber = (_group get3DENAttribute "TMF_Network") select 0;
-                if (_networkNumber != -1) then {
-                    _ctrlTree tvSetPictureRight [[_sideIdx, _factionIdx, _grpIdx], (_networkNumber+1) call TMF_common_fnc_numToTexture];
-                };
-            };
-            
-            private _preUnitNetworkNumber = _networkNumber;
-            {
-                _networkNumber = _preUnitNetworkNumber;
-                
-                private _roleDesc = ((_x get3DENAttribute "description") select 0);
-                if (_roleDesc == "") then {
-                    _roleDesc =    getText (configOf _x >> "displayName");
-                };
-                private _unitIdx = _ctrlTree tvAdd [ [_sideIdx, _factionIdx, _grpIdx], _roleDesc];
-                private _icon = getText (configFile >> "CfgVehicleIcons" >> getText (configOf _x >> "icon"));
-                if (_icon == "") then {
-                    _icon = "\a3\3DEN\Data\Cfg3DEN\Object\iconPlayer_ca.paa"; //default player icon
-                };
-                _ctrlTree tvSetPicture [[_sideIdx, _factionIdx, _grpIdx, _unitIdx],_icon];
-                _ctrlTree tvSetPictureColor [[_sideIdx, _factionIdx, _grpIdx, _unitIdx], _color];
-                _ctrlTree tvSetValue [[_sideIdx, _factionIdx, _grpIdx, _unitIdx], RadioNetwork_data pushBack _x];
-                
-                if (_networkNumber != -1) then {
-                    _ctrlTree tvSetPictureRight [[_sideIdx, _factionIdx, _grpIdx, _unitIdx], (_networkNumber+1) call TMF_common_fnc_numToTexture];
-                } else {
-                    _networkNumber = (_x get3DENAttribute "TMF_Network") select 0;
-                    if (_networkNumber != -1) then {
-                        _ctrlTree tvSetPictureRight [[_sideIdx, _factionIdx, _grpIdx, _unitIdx], (_networkNumber+1) call TMF_common_fnc_numToTexture];
-                    };
-                };
+                _snapshot set [get3DENEntityID _x, ([_x] call RadioChannels_fnc_unitNetwork) select 0];
             } forEach (units _x);
         } forEach cacheAllPlayerGroups;
-        
+        _snapshot
     };
-    case "networkToggleButton": {
-        with uiNamespace do {
-            private _ctrl = (RadioChannels_ctrlGroup controlsGroupCtrl 1502);
 
-            RadioCurrentNetwork = RadioCurrentNetwork + 1;
-            if (RadioCurrentNetwork >= count RadioChannelArray) then {
-                RadioCurrentNetwork = 0;
-            };
-
-            _ctrl ctrlSetText format["< Configure Network %1 >", (RadioCurrentNetwork+1)];
-        
-            ["refreshChannelList"] call RadioChannels_script;
+    // Channel numbers point into the network's channel list, so clear them where the network changed.
+    // _mapping turns an old network index into the new one, for when a network is deleted: new index = _mapping select old index.
+    RadioChannels_fnc_clearMoved = {
+        params ["_before", ["_mapping", []]];
+        private _fnc_map = {
+            if (_mapping isEqualTo [] || {_this < 0}) exitWith {_this};
+            _mapping select _this
         };
-    };
-    case "channelDelClick": {
-        with uiNamespace do {
-            if (RadioCurrentNetwork >= count RadioChannelArray) exitWith {};
-            private _curSel = lnbCurSelRow (RadioChannels_ctrlGroup controlsGroupCtrl 101);
-            if (_curSel == -1) exitWith {};
-                                
-            private _radioChannels = (RadioChannelArray select RadioCurrentNetwork) select 1;
-            _radioChannels deleteAt _curSel;
-            // Update all channel lists for units/groups on same preset.
-            private _units = allUnits select {([_x] call TMF_acre2_fnc_unitToPreset) == RadioCurrentNetwork};
-            private _groups = []; {_groups pushBackUnique (group _x);} forEach _units;
-            {
-                private _entity = _x;
-                private _list = (_entity get3DENAttribute "TMF_Channellist") params [["_value",[]]];
-                if (_value isEqualType "") then {
-                    _value = call compile _value;
-                };
-                _value = _value - [_curSel]; // Remove current channel.
-                // Decrement channel numbers above.
-                _value = _value apply {
-                    if (_x > _curSel) then {
-                        _x - 1;
-                    } else {
-                        _x;
-                    }
-                };
-                _entity set3DENAttribute ["TMF_Channellist",str _value];
-            } forEach (_units + _groups);
-            // Cycle through groups to remove leader.
-            {
-                private _entity = _x;
-                private _list = (_entity get3DENAttribute "TMF_ChannellistLeader") params [["_value",[]]];
-                if (_value isEqualType "") then {
-                    _value = call compile _value;
-                };
-                _value = _value - [_curSel]; // Remove current channel.
-                // Decrement channel numbers above.
-                _value = _value apply {
-                    if (_x > _curSel) then {
-                        _x - 1;
-                    } else {
-                        _x;
-                    }
-                };
-                _entity set3DENAttribute ["TMF_ChannellistLeader",str _value];
-            } forEach _groups;
-
-            ["refreshChannelList"] call RadioChannels_script;
-            ["save"] call RadioChannels_script;                
-        };
-    };
-    case "channelAddClick": {
-        with uiNamespace do {
-            if (RadioCurrentNetwork >= count RadioChannelArray) exitWith {};
-            
-            {
-                (RadioChannels_ctrlGroup controlsGroupCtrl _x) ctrlShow true;
-            } forEach (EDIT_CHANNEL_IDCS);
-            {
-                (RadioChannels_ctrlGroup controlsGroupCtrl _x) ctrlShow false;
-            } forEach (BEHIND_EDIT_CHANNELS_IDCS);
-            
-            RadioChannelsEditMode = 0;
-            (RadioChannels_ctrlGroup controlsGroupCtrl 313206) ctrlSetText "";
-            (RadioChannels_ctrlGroup controlsGroupCtrl 313207) ctrlSetText "";
-            (RadioChannels_ctrlGroup controlsGroupCtrl 313205) lbSetCurSel 0;
-            ctrlSetFocus (RadioChannels_ctrlGroup controlsGroupCtrl 313206);
-        };
-    };
-    case "channelEditClick": {
-        with uiNamespace do {
-            if (RadioCurrentNetwork >= count RadioChannelArray) exitWith {};
-            
-            private _curSel = lnbCurSelRow (RadioChannels_ctrlGroup controlsGroupCtrl 101);
-            if (_curSel == -1) exitWith {};
-                                
-            private _radioChannels = (RadioChannelArray select RadioCurrentNetwork) select 1;
-            (_radioChannels select _curSel) params ["_shortName", "_longName", "_radio", "", "_shared"];
-            
-            {
-                (RadioChannels_ctrlGroup controlsGroupCtrl _x) ctrlShow true;
-            } forEach (EDIT_CHANNEL_IDCS);
-            {
-                (RadioChannels_ctrlGroup controlsGroupCtrl _x) ctrlShow false;
-            } forEach (BEHIND_EDIT_CHANNELS_IDCS);
-            
-            RadioChannelsEditMode = 1;
-            (RadioChannels_ctrlGroup controlsGroupCtrl 313206) ctrlSetText _shortName;
-            (RadioChannels_ctrlGroup controlsGroupCtrl 313207) ctrlSetText _longName;
-            (RadioChannels_ctrlGroup controlsGroupCtrl 313205) lbSetCurSel (ACRE_RADIO_CLASSNAME_ARRAY find _radio);
-            (RadioChannels_ctrlGroup controlsGroupCtrl 313212) cbSetChecked _shared;
-            ctrlSetFocus (RadioChannels_ctrlGroup controlsGroupCtrl 313206);
-        };
-    };
-    case "channelEditClickOkay": {
-        with uiNamespace do {
-            //EDIT MODE
-            if (RadioChannelsEditMode == 1) then {
-                private _curSel = lnbCurSelRow (RadioChannels_ctrlGroup controlsGroupCtrl 101);
-                if (_curSel == -1) exitWith {};
-                                    
-                private _radioChannels = (RadioChannelArray select RadioCurrentNetwork) select 1;
-
-                (_radioChannels select _curSel) set [0,ctrlText (RadioChannels_ctrlGroup controlsGroupCtrl 313206)]; // ShortName
-                (_radioChannels select _curSel) set [1,ctrlText (RadioChannels_ctrlGroup controlsGroupCtrl 313207)]; // LongName
-                (_radioChannels select _curSel) set [2,(ACRE_RADIO_CLASSNAME_ARRAY select (lbCurSel (RadioChannels_ctrlGroup controlsGroupCtrl 313205)))]; // Radio
-                (_radioChannels select _curSel) set [4,cbChecked (RadioChannels_ctrlGroup controlsGroupCtrl 313212)]; // Shared
-            } else {
-                private _newChanData = [ctrlText (RadioChannels_ctrlGroup controlsGroupCtrl 313206), //Shortname
-                        ctrlText (RadioChannels_ctrlGroup controlsGroupCtrl 313207), // LongGame
-                        (ACRE_RADIO_CLASSNAME_ARRAY select (lbCurSel (RadioChannels_ctrlGroup controlsGroupCtrl 313205))), //Radio
-                        [], //empty cond
-                        cbChecked (RadioChannels_ctrlGroup controlsGroupCtrl 313212) // checked
-                ];
-                private _radioChannels = (RadioChannelArray select RadioCurrentNetwork) select 1;
-                _radioChannels pushBack _newChanData;
-            };
-            
-            ["refreshChannelList"] call RadioChannels_script;
-            {
-                (RadioChannels_ctrlGroup controlsGroupCtrl _x) ctrlShow false;
-            } forEach (EDIT_CHANNEL_IDCS);
-            {
-                (RadioChannels_ctrlGroup controlsGroupCtrl _x) ctrlShow true;
-            } forEach (BEHIND_EDIT_CHANNELS_IDCS);
-            ["save"] call RadioChannels_script;
-        };
-    };
-    case "channelDelClickCancel": {
-        with uiNamespace do {
-            {
-                (RadioChannels_ctrlGroup controlsGroupCtrl _x) ctrlShow false;
-            } forEach (EDIT_CHANNEL_IDCS);
-            {
-                (RadioChannels_ctrlGroup controlsGroupCtrl _x) ctrlShow true;
-            } forEach (BEHIND_EDIT_CHANNELS_IDCS);
-        };
-    };
-    case "channelTreeGive": {
-        with uiNamespace do {
-            private _ctrlTree = (RadioChannels_ctrlGroup controlsGroupCtrl 189437);
-            private _treeSel = tvCurSel _ctrlTree;
-            private _entity = RadioNetworkChannel_data select (_ctrlTree tvValue _treeSel);
-            
-            // currentChannel
-            private _curSel = lnbCurSelRow (RadioChannels_ctrlGroup controlsGroupCtrl 101);
-            private _radioChannel = (((RadioChannelArray select RadioCurrentNetwork) select 1) select _curSel);
-            private _condition = _radioChannel select 3;
-            
-            if (_entity isEqualTypeAny [east, ""]) then {
-                _condition pushBackUnique _entity;
-            } else {
-                if (_entity isEqualTypeAny [grpNull, objNull]) then {
-                    (_entity get3DENAttribute "TMF_Channellist") params ["_value"];
-                    if (_value isEqualType []) then {
-                        _entity set3DENAttribute ["TMF_Channellist",str [_curSel]];
-                    } else {
-                        _value = call compile _value;
-                        _value pushBackUnique _curSel;
-                        _entity set3DENAttribute ["TMF_Channellist",str _value];
-                    };
-
-                };
-            };
-            
-            
-            ["refreshChannelTree"] call RadioChannels_script;
-            ["save"] call RadioChannels_script;
-        };
-    };
-    case "channelTreeLeader": {
-        with uiNamespace do {
-            private _ctrlTree = (RadioChannels_ctrlGroup controlsGroupCtrl 189437);
-            private _treeSel = tvCurSel _ctrlTree;
-            private _entity = RadioNetworkChannel_data select (_ctrlTree tvValue _treeSel);
-            
-            // currentChannel
-            private _curSel = lnbCurSelRow (RadioChannels_ctrlGroup controlsGroupCtrl 101);
-            private _radioChannel = (((RadioChannelArray select RadioCurrentNetwork) select 1) select _curSel);
-            private _condition = _radioChannel select 3;
-            
-            if (_entity isEqualType grpNull) then {
-                (_entity get3DENAttribute "TMF_ChannellistLeader") params ["_value"];
-                if (_value isEqualType []) then {
-                    _entity set3DENAttribute ["TMF_ChannellistLeader",str [_curSel]];
-                } else {
-                    _value = call compile _value;
-                    _value pushBackUnique _curSel;
-                    _entity set3DENAttribute ["TMF_ChannellistLeader",str _value];
-                };
-            };
-            
-            ["refreshChannelTree"] call RadioChannels_script;
-            ["save"] call RadioChannels_script;
-        };
-    };
-    case "channelTreeRemove": {
-        with uiNamespace do {
-            private _ctrlTree = (RadioChannels_ctrlGroup controlsGroupCtrl 189437);
-            private _treeSel = tvCurSel _ctrlTree;
-            private _entity = RadioNetworkChannel_data select (_ctrlTree tvValue _treeSel);
-            
-            // currentChannel
-            private _curSel = lnbCurSelRow (RadioChannels_ctrlGroup controlsGroupCtrl 101);
-            private _radioChannel = (((RadioChannelArray select RadioCurrentNetwork) select 1) select _curSel);
-            private _condition = _radioChannel select 3;
-            
-            if (_entity isEqualTypeAny [east, ""]) then {
-                _radioChannel set [3,_condition - [_entity]];
-                if (_entity isEqualType east) then {
-                    //Find and remove matching faction groups
-                    private _sideNum = _entity call TMF_common_fnc_sideToNum;
-                    {
-                        if (_x isEqualType "") then {
-                            if (_sideNum == getNumber (configFile >> "CfgFactionClasses" >> _x >> "side")) then {
-                                _radioChannel set [3,_condition - [_x]];
-                            };
-                        };
-                    } forEach (_condition);
-                
-                    //remove groups
-                    {
-                        [_curSel, _x] call fn_removeGroupFromChannel;
-                    } forEach (allGroups select {side _x == _entity});
-                };
-                //Also remove faction.
-                if (_entity isEqualType "") then {
-                    {
-                        [_curSel, _x] call fn_removeGroupFromChannel;
-                    } forEach (allGroups select {faction (leader _x) == _entity});
-                };
-            } else {
-                if (_entity isEqualType grpNull) then {
-                    [_curSel,_entity] call fn_removeGroupFromChannel;
-                };
-                if (_entity isEqualType objNull) then {
-                    [_curSel,_entity] call fn_removeUnitFromChannel;
-                };
-            };
-            
-            ["refreshChannelTree"] call RadioChannels_script;
-            ["save"] call RadioChannels_script;
-        };
-    };
-    
-    case "save": {
-        //RadioChannelArray
-
-        private _array = + (uiNamespace getVariable "RadioChannelArray");
         {
-            private _network = _x;
-            _network params ["_conditions", "_channels"];
+            private _group = _x;
+            if (((_before get get3DENEntityID _group) call _fnc_map) != (([_group] call RadioChannels_fnc_groupNetwork) select 0)) then {
+                [_group, "TMF_Channellist", []] call RadioChannels_fnc_setAttr;
+                [_group, "TMF_ChannellistLeader", []] call RadioChannels_fnc_setAttr;
+            };
             {
-                if (_x isEqualType east) then {
-                    _conditions set [_forEachIndex, (_x call TMF_common_fnc_sideToNum)];
+                if (((_before get get3DENEntityID _x) call _fnc_map) != (([_x] call RadioChannels_fnc_unitNetwork) select 0)) then {
+                    [_x, "TMF_Channellist", []] call RadioChannels_fnc_setAttr;
                 };
-            } forEach (_conditions);
+            } forEach (units _group);
+        } forEach cacheAllPlayerGroups;
+    };
+
+    // Changes channel numbers on a network after a channel is deleted or moved: new number = _mapping select old number, -1 to drop it
+    RadioChannels_fnc_remapChannels = {
+        params ["_network", "_mapping"];
+        private _fnc_remap = {
+            params ["_entity", "_attribute"];
+            private _list = [_entity, _attribute] call RadioChannels_fnc_getAttr;
+            if (_list isEqualTo []) exitWith {};
+            private _new = (_list apply {_mapping param [_x, -1]}) - [-1];
+            if (_new isNotEqualTo _list) then { [_entity, _attribute, _new] call RadioChannels_fnc_setAttr; };
+        };
+        {
+            private _group = _x;
+            if ((([_group] call RadioChannels_fnc_groupNetwork) select 0) == _network) then {
+                [_group, "TMF_Channellist"] call _fnc_remap;
+                [_group, "TMF_ChannellistLeader"] call _fnc_remap;
+            };
             {
-                private _condition = _x select 3; // condition
+                if ((([_x] call RadioChannels_fnc_unitNetwork) select 0) == _network) then {
+                    [_x, "TMF_Channellist"] call _fnc_remap;
+                };
+            } forEach (units _group);
+        } forEach cacheAllPlayerGroups;
+    };
+
+    // ====================================================================================
+    // Names
+
+    RadioChannels_fnc_networkName = {
+        params ["_index"];
+        (RadioChannelArray select _index) params ["_conds", "", ["_name", ""]];
+        if (_name != "") exitWith {format ["%1: %2", _index + 1, _name]};
+        private _parts = _conds apply {
+            if (_x isEqualType "") then {
+                getText (configFile >> "CfgFactionClasses" >> _x >> "displayName")
+            } else {
+                _x call COMMON_FNC(sideToString)
+            };
+        };
+        if (_parts isEqualTo []) exitWith {format ["Network %1", _index + 1]};
+        format ["%1: %2", _index + 1, _parts joinString ", "]
+    };
+
+    RadioChannels_fnc_unitName = {
+        params ["_unit"];
+        // Role descriptions often end with @group, which the parent already shows
+        private _name = (((_unit get3DENAttribute "description") param [0, ""]) splitString "@") param [0, ""];
+        if (_name == "") then { _name = getText (configOf _unit >> "displayName"); };
+        _name
+    };
+
+    // ====================================================================================
+    // Network dropdowns
+
+    RadioChannels_fnc_fillNetworkCombos = {
+        RadioChannels_filling = true;
+        private _ctrlCombo = RadioChannels_ctrlGroup controlsGroupCtrl IDC_NETWORK_COMBO;
+        lbClear _ctrlCombo;
+        {
+            private _count = count (_x select 1);
+            _ctrlCombo lbAdd format ["%1  (%2 %3)", [_forEachIndex] call RadioChannels_fnc_networkName, _count, ["channels", "channel"] select (_count == 1)];
+        } forEach RadioChannelArray;
+        if (RadioChannelArray isEqualTo []) then {
+            _ctrlCombo lbAdd "No networks yet. Add one with the + button.";
+            _ctrlCombo lbSetCurSel 0;
+        } else {
+            _ctrlCombo lbSetCurSel RadioCurrentNetwork;
+        };
+
+        private _ctrlTreeCombo = RadioChannels_ctrlGroup controlsGroupCtrl IDC_TREE_NETWORK;
+        lbClear _ctrlTreeCombo;
+        _ctrlTreeCombo lbSetValue [_ctrlTreeCombo lbAdd "Set network...", NETWORK_PLACEHOLDER];
+        private _index = _ctrlTreeCombo lbAdd "No own network";
+        _ctrlTreeCombo lbSetValue [_index, -1];
+        _ctrlTreeCombo lbSetTooltip [_index, "Use the network of the group, faction or side. On a side or faction, takes it off its network."];
+        {
+            _ctrlTreeCombo lbSetValue [_ctrlTreeCombo lbAdd ([_forEachIndex] call RadioChannels_fnc_networkName), _forEachIndex];
+        } forEach RadioChannelArray;
+        _ctrlTreeCombo lbSetValue [_ctrlTreeCombo lbAdd "New network", NETWORK_NEW];
+        _ctrlTreeCombo lbSetCurSel 0;
+        RadioChannels_filling = false;
+    };
+
+    // ====================================================================================
+    // Channel list
+
+    RadioChannels_fnc_channels = {
+        if (RadioCurrentNetwork < 0 || {RadioCurrentNetwork >= count RadioChannelArray}) exitWith {[]};
+        (RadioChannelArray select RadioCurrentNetwork) select 1
+    };
+
+    RadioChannels_fnc_refreshChannels = {
+        RadioChannels_filling = true;
+        private _ctrlList = RadioChannels_ctrlGroup controlsGroupCtrl IDC_CHANNEL_LIST;
+        lnbClear _ctrlList;
+        private _channels = call RadioChannels_fnc_channels;
+        if (_channels isEqualTo []) then {
+            RadioChannels_currentChannel = -1;
+            _ctrlList lnbSetColumnsPos [0, 0.9];
+            _ctrlList lnbAddRow [["Add a network first.", "This network has no channels yet. Add one."] select (RadioChannelArray isNotEqualTo []), ""];
+        } else {
+            _ctrlList lnbSetColumnsPos [0, 0.07, 0.22, 0.45];
+            // Channel number on the radio: channels are numbered per kind of radio, in list order
+            private _kinds = RADIO_KINDS;
+            private _counts = _kinds apply {0};
+            private _numbers = _channels apply {
+                private _radio = _x select 2;
+                private _kind = _kinds findIf {_radio in _x};
+                if (_kind == -1) then { -1 } else {
+                    private _number = _counts select _kind;
+                    _counts set [_kind, _number + 1];
+                    _number
+                };
+            };
+            {
+                _x params ["_shortName", "_longName", "_radio", "", ["_shared", false]];
+                private _number = _numbers select _forEachIndex;
+                private _kind = RADIO_KINDS findIf {_radio in _x};
+                private _numberText = call {
+                    if (_number == -1) exitWith {""};
+                    // The PRC-343 has blocks of 16 channels
+                    if (_kind == 0 && {(_counts select 0) > 16}) exitWith {format ["B%1 C%2", floor (_number / 16) + 1, (_number mod 16) + 1]};
+                    format ["Ch %1", _number + 1]
+                };
+                private _radioName = getText (configFile >> "CfgWeapons" >> _radio >> "displayName");
+                private _row = _ctrlList lnbAddRow ["", _numberText, _shortName, [_longName, format ["%1 (shared)", _longName]] select _shared];
+                _ctrlList lnbSetPicture [[_row, 0], getText (configFile >> "CfgWeapons" >> _radio >> "picture")];
+                _ctrlList lnbSetTooltip [[_row, 0], format ["%1, %2 on the radio%3", _radioName, _numberText, ["", ". Shared: same frequency on every network"] select _shared]];
+            } forEach _channels;
+            RadioChannels_currentChannel = (RadioChannels_currentChannel max 0) min (count _channels - 1);
+            _ctrlList lnbSetCurSelRow RadioChannels_currentChannel;
+        };
+        RadioChannels_filling = false;
+        call RadioChannels_fnc_updateButtons;
+    };
+
+    RadioChannels_fnc_updateButtons = {
+        private _hasNetwork = RadioCurrentNetwork >= 0 && {RadioCurrentNetwork < count RadioChannelArray};
+        private _hasChannel = RadioChannels_currentChannel >= 0;
+        private _count = count (call RadioChannels_fnc_channels);
+        {
+            _x params ["_idc", "_enable"];
+            (RadioChannels_ctrlGroup controlsGroupCtrl _idc) ctrlEnable _enable;
+        } forEach [
+            [IDC_NETWORK_RENAME, _hasNetwork],
+            [IDC_NETWORK_DELETE, _hasNetwork],
+            [IDC_CHANNEL_ADD, _hasNetwork],
+            [IDC_CHANNEL_EDIT, _hasChannel],
+            [IDC_CHANNEL_DELETE, _hasChannel],
+            [IDC_CHANNEL_UP, _hasChannel && {RadioChannels_currentChannel > 0}],
+            [IDC_CHANNEL_DOWN, _hasChannel && {RadioChannels_currentChannel < _count - 1}],
+            [IDC_TREE_GIVE, _hasChannel],
+            [IDC_TREE_LEADER, _hasChannel],
+            [IDC_TREE_REMOVE, _hasChannel]
+        ];
+    };
+
+    // ====================================================================================
+    // Tree
+
+    // RadioChannels_nodes: [entity, path, units below it, child node indices]. The tree value of an item is its index here.
+    RadioChannels_fnc_buildTree = {
+        private _ctrlTree = RadioChannels_ctrlGroup controlsGroupCtrl IDC_TREE;
+        tvClear _ctrlTree;
+        RadioChannels_nodes = [];
+        private _fnc_add = {
+            params ["_parent", "_entity", "_text", "_picture", "_units", ["_color", []]];
+            private _parentPath = if (_parent == -1) then {[]} else {(RadioChannels_nodes select _parent) select 1};
+            private _path = _parentPath + [_ctrlTree tvAdd [_parentPath, _text]];
+            private _index = RadioChannels_nodes pushBack [_entity, _path, _units, []];
+            if (_parent != -1) then { ((RadioChannels_nodes select _parent) select 3) pushBack _index; };
+            _ctrlTree tvSetValue [_path, _index];
+            _ctrlTree tvSetPicture [_path, _picture];
+            if (_color isNotEqualTo []) then { _ctrlTree tvSetPictureColor [_path, _color]; };
+            _index
+        };
+
+        private _sides = [];
+        { _sides pushBackUnique (side _x); } forEach cacheAllPlayerGroups;
+        {
+            private _side = _x;
+            private _sideGroups = cacheAllPlayerGroups select {side _x == _side};
+            private _sideUnits = [];
+            { _sideUnits append (units _x); } forEach _sideGroups;
+            private _color = _side call COMMON_FNC(sideToColor);
+            private _sideNode = [-1, _side, _side call COMMON_FNC(sideToString), _side call COMMON_FNC(sideToTexture), _sideUnits] call _fnc_add;
+            _ctrlTree tvExpand ((RadioChannels_nodes select _sideNode) select 1);
+
+            private _factions = [];
+            { _factions pushBackUnique (toLower faction leader _x); } forEach _sideGroups;
+            {
+                private _faction = _x;
+                private _factionGroups = _sideGroups select {toLower faction leader _x == _faction};
+                private _factionUnits = [];
+                { _factionUnits append (units _x); } forEach _factionGroups;
+                private _factionNode = [_sideNode, _faction, getText (configFile >> "CfgFactionClasses" >> _faction >> "displayName"), getText (configFile >> "CfgFactionClasses" >> _faction >> "icon"), _factionUnits] call _fnc_add;
+                _ctrlTree tvExpand ((RadioChannels_nodes select _factionNode) select 1);
+
+                private _groupIcon = switch (_side) do {
+                    case west: {"\a3\Ui_f\data\Map\Markers\NATO\b_unknown.paa"};
+                    case east: {"\a3\Ui_f\data\Map\Markers\NATO\o_unknown.paa"};
+                    default {"\a3\Ui_f\data\Map\Markers\NATO\n_unknown.paa"};
+                };
                 {
-                    if (_x isEqualType east) then {
-                        _condition set [_forEachIndex, (_x call TMF_common_fnc_sideToNum)];
+                    private _group = _x;
+                    private _groupNode = [_factionNode, _group, groupId _group, _groupIcon, units _group, _color] call _fnc_add;
+                    {
+                        private _icon = getText (configFile >> "CfgVehicleIcons" >> getText (configOf _x >> "icon"));
+                        if (_icon == "") then { _icon = "\a3\3DEN\Data\Cfg3DEN\Object\iconPlayer_ca.paa"; };
+                        [_groupNode, _x, [_x] call RadioChannels_fnc_unitName, _icon, [_x], _color] call _fnc_add;
+                    } forEach (units _group);
+                } forEach _factionGroups;
+            } forEach _factions;
+        } forEach _sides;
+    };
+
+    // Puts the text, colour, tooltip and radio icon of every item in place, without rebuilding the tree
+    RadioChannels_fnc_updateTree = {
+        private _ctrlTree = RadioChannels_ctrlGroup controlsGroupCtrl IDC_TREE;
+        private _network = RadioCurrentNetwork;
+        private _channel = RadioChannels_currentChannel;
+        private _channels = call RadioChannels_fnc_channels;
+        private _channelConds = if (_channel >= 0) then {(_channels select _channel) param [3, []]} else {[]};
+        private _channelName = if (_channel >= 0) then {(_channels select _channel) select 0} else {""};
+        private _fnc_hasCond = {
+            params ["_cond"];
+            (_channelConds findIf {_x isEqualType _cond && {_x == _cond}}) != -1
+        };
+
+        // Network and channel of every unit, worked out once
+        private _unitNetworks = createHashMap;
+        private _unitHas = createHashMap;
+        {
+            private _group = _x;
+            private _groupList = [_group, "TMF_Channellist"] call RadioChannels_fnc_getAttr;
+            private _leaderList = [_group, "TMF_ChannellistLeader"] call RadioChannels_fnc_getAttr;
+            private _factionHas = [toLower faction leader _group] call _fnc_hasCond;
+            private _sideHas = [side _group] call _fnc_hasCond;
+            {
+                private _unitNetwork = [_x] call RadioChannels_fnc_unitNetwork;
+                _unitNetworks set [_x, _unitNetwork];
+                _unitHas set [_x, _channel >= 0 && {(_unitNetwork select 0) == _network} && {
+                    _factionHas || _sideHas || {_channel in _groupList} || {_channel in ([_x, "TMF_Channellist"] call RadioChannels_fnc_getAttr)} || {_channel in _leaderList && {leader _group == _x}}
+                }];
+            } forEach (units _group);
+        } forEach cacheAllPlayerGroups;
+
+        private _networkText = {
+            params ["_index"];
+            if (_index == -1) exitWith {"no network"};
+            [_index] call RadioChannels_fnc_networkName
+        };
+
+        {
+            _x params ["_entity", "_path", "_units"];
+            private _onNetwork = _units select {((_unitNetworks get _x) select 0) == _network};
+            private _hasCount = {_unitHas get _x} count _onNetwork;
+            private _text = "";
+            private _tooltip = [];
+            private _own = false; // Has the channel itself, not through its units
+            private _leader = false;
+            private _effectiveNetwork = -1;
+            private _ownNetwork = -1;
+
+            switch (true) do {
+                case (_entity isEqualType west): {
+                    _text = _entity call COMMON_FNC(sideToString);
+                    _ownNetwork = [_entity] call RadioChannels_fnc_condNetwork;
+                    _effectiveNetwork = _ownNetwork;
+                    _own = [_entity] call _fnc_hasCond;
+                    _tooltip pushBack format ["Side: %1", _text];
+                    _tooltip pushBack format ["Network: %1", [_ownNetwork] call _networkText];
+                };
+                case (_entity isEqualType ""): {
+                    _text = getText (configFile >> "CfgFactionClasses" >> _entity >> "displayName");
+                    _ownNetwork = [_entity] call RadioChannels_fnc_condNetwork;
+                    _effectiveNetwork = _ownNetwork;
+                    _own = [_entity] call _fnc_hasCond;
+                    _tooltip pushBack format ["Faction: %1", _text];
+                    _tooltip pushBack format ["Network: %1", [_ownNetwork] call _networkText];
+                };
+                case (_entity isEqualType grpNull): {
+                    _text = groupId _entity;
+                    _ownNetwork = [_entity] call RadioChannels_fnc_ownNetwork;
+                    ([_entity] call RadioChannels_fnc_groupNetwork) params ["_groupNetwork", "_source"];
+                    _effectiveNetwork = _groupNetwork;
+                    _own = _channel in ([_entity, "TMF_Channellist"] call RadioChannels_fnc_getAttr);
+                    _leader = _channel in ([_entity, "TMF_ChannellistLeader"] call RadioChannels_fnc_getAttr);
+                    _tooltip pushBack format ["Group: %1", _text];
+                    _tooltip pushBack format ["Network: %1%2", [_groupNetwork] call _networkText, ["", format [", from its %1", _source]] select (_source in ["faction", "side"])];
+                };
+                default {
+                    _text = [_entity] call RadioChannels_fnc_unitName;
+                    _ownNetwork = [_entity] call RadioChannels_fnc_ownNetwork;
+                    (_unitNetworks get _entity) params ["_unitNetwork", "_source"];
+                    _effectiveNetwork = _unitNetwork;
+                    _tooltip pushBack format ["Unit: %1", _text];
+                    _tooltip pushBack format ["Network: %1%2", [_unitNetwork] call _networkText, ["", format [", from its %1", _source]] select (_source in ["group", "faction", "side"])];
+                };
+            };
+            if (_ownNetwork != -1) then {
+                _text = format ["%1  [%2]", _text, _ownNetwork + 1];
+            };
+
+            private _status = call {
+                if (_onNetwork isEqualTo [] || {_channel == -1}) exitWith {STATUS_OFF};
+                if (_own || {_hasCount == count _onNetwork}) exitWith {STATUS_ALL};
+                if (_leader) exitWith {STATUS_LEADER};
+                if (_hasCount > 0) exitWith {STATUS_SOME};
+                STATUS_NONE
+            };
+            if (_channel != -1) then {
+                _tooltip pushBack (switch (_status) do {
+                    case STATUS_OFF: {format ["Not on the network you are editing, so it can't get %1", _channelName]};
+                    case STATUS_ALL: {format ["Has %1", _channelName]};
+                    case STATUS_LEADER: {format ["The leader has %1", _channelName]};
+                    case STATUS_SOME: {format ["Some have %1", _channelName]};
+                    default {format ["Doesn't have %1", _channelName]};
+                });
+            };
+
+            _ctrlTree tvSetText [_path, _text];
+            _ctrlTree tvSetTooltip [_path, _tooltip joinString "\n"];
+            _ctrlTree tvSetColor [_path, call {
+                if (!(_entity isEqualTypeAny [west, ""]) && {_effectiveNetwork == -1}) exitWith {COLOR_NO_NETWORK};
+                if (_onNetwork isEqualTo []) exitWith {COLOR_OTHER_NETWORK};
+                COLOR_NORMAL
+            }];
+            _ctrlTree tvSetPictureRight [_path, [STATUS_ICONS select _status, ""] select (_status == STATUS_OFF)];
+        } forEach RadioChannels_nodes;
+    };
+
+    // Selected items, without those whose ancestor is selected too
+    RadioChannels_fnc_selectedNodes = {
+        private _ctrlTree = RadioChannels_ctrlGroup controlsGroupCtrl IDC_TREE;
+        private _paths = tvSelection _ctrlTree;
+        if (_paths isEqualTo []) then { _paths = [tvCurSel _ctrlTree] - [[]]; };
+        _paths = _paths select {
+            private _path = _x;
+            (_paths findIf {count _x < count _path && {(_path select [0, count _x]) isEqualTo _x}}) == -1
+        };
+        _paths apply {_ctrlTree tvValue _x}
+    };
+
+    // All node indices below a node
+    RadioChannels_fnc_descendants = {
+        params ["_node"];
+        private _result = [];
+        {
+            _result pushBack _x;
+            _result append ([_x] call RadioChannels_fnc_descendants);
+        } forEach ((RadioChannels_nodes select _node) select 3);
+        _result
+    };
+
+    // Index of the node's parent, or -1
+    RadioChannels_fnc_parent = {
+        params ["_node"];
+        RadioChannels_nodes findIf {_node in (_x select 3)}
+    };
+
+    // ====================================================================================
+    // Changes
+
+    // Gives or takes the channel on one node only, nothing above or below it
+    RadioChannels_fnc_setOwn = {
+        params ["_node", "_channel", "_give", ["_leader", false]];
+        private _entity = (RadioChannels_nodes select _node) select 0;
+        if (_entity isEqualTypeAny [west, ""]) exitWith {
+            private _channelData = (call RadioChannels_fnc_channels) select _channel;
+            private _conds = (_channelData param [3, []]) select {!(_x isEqualType _entity && {_x == _entity})};
+            if (_give) then { _conds pushBack _entity; };
+            _channelData set [3, _conds];
+        };
+        private _attributes = if (_entity isEqualType grpNull) then {
+            if (_leader) then {["TMF_ChannellistLeader"]} else {
+                if (_give) then {["TMF_Channellist"]} else {["TMF_Channellist", "TMF_ChannellistLeader"]}
+            }
+        } else {
+            ["TMF_Channellist"]
+        };
+        {
+            private _list = [_entity, _x] call RadioChannels_fnc_getAttr;
+            private _new = _list - [_channel];
+            if (_give) then { _new pushBack _channel; _new sort true; };
+            if (_new isNotEqualTo _list) then { [_entity, _x, _new] call RadioChannels_fnc_setAttr; };
+        } forEach _attributes;
+    };
+
+    // Whether the node itself has the channel, not through its parent
+    RadioChannels_fnc_hasOwn = {
+        params ["_node", "_channel", ["_forUnit", objNull]];
+        private _entity = (RadioChannels_nodes select _node) select 0;
+        if (_entity isEqualTypeAny [west, ""]) exitWith {
+            ((((call RadioChannels_fnc_channels) select _channel) param [3, []]) findIf {_x isEqualType _entity && {_x == _entity}}) != -1
+        };
+        if (_channel in ([_entity, "TMF_Channellist"] call RadioChannels_fnc_getAttr)) exitWith {true};
+        _entity isEqualType grpNull && {!isNull _forUnit} && {leader _entity == _forUnit} && {_channel in ([_entity, "TMF_ChannellistLeader"] call RadioChannels_fnc_getAttr)}
+    };
+
+    RadioChannels_fnc_give = {
+        params ["_leader"];
+        private _channel = RadioChannels_currentChannel;
+        if (_channel < 0) exitWith {};
+        {
+            private _node = _x;
+            if (_leader) then {
+                // Leaders of the selected groups, or of every group below a selected side or faction
+                private _groups = ([_node] + ([_node] call RadioChannels_fnc_descendants)) select {((RadioChannels_nodes select _x) select 0) isEqualType grpNull};
+                { [_x, _channel, true, true] call RadioChannels_fnc_setOwn; } forEach _groups;
+            } else {
+                [_node, _channel, true] call RadioChannels_fnc_setOwn;
+            };
+        } forEach (call RadioChannels_fnc_selectedNodes);
+    };
+
+    // Takes the channel away from the node and everything below it. If a parent gives it, the parent's other children keep it.
+    RadioChannels_fnc_remove = {
+        private _channel = RadioChannels_currentChannel;
+        if (_channel < 0) exitWith {};
+        {
+            private _node = _x;
+            private _entity = (RadioChannels_nodes select _node) select 0;
+            private _forUnit = [objNull, _entity] select (_entity isEqualType objNull);
+
+            // Ancestors, top first
+            private _ancestors = [];
+            private _parent = [_node] call RadioChannels_fnc_parent;
+            while {_parent != -1} do {
+                _ancestors insert [0, [_parent]];
+                _parent = [_parent] call RadioChannels_fnc_parent;
+            };
+            private _chain = _ancestors + [_node];
+            // Once a parent gives it, every level below on the way to the node has to give it to the other children instead
+            private _granted = false;
+            {
+                private _ancestor = _x;
+                if (_granted || {[_ancestor, _channel, _forUnit] call RadioChannels_fnc_hasOwn}) then {
+                    // False when only the group leader has it, which the leader alone loses
+                    _granted = _granted || {[_ancestor, _channel] call RadioChannels_fnc_hasOwn};
+                    [_ancestor, _channel, false] call RadioChannels_fnc_setOwn;
+                    if (_granted) then {
+                        private _next = _chain select (_forEachIndex + 1);
+                        {
+                            if (_x != _next) then { [_x, _channel, true] call RadioChannels_fnc_setOwn; };
+                        } forEach ((RadioChannels_nodes select _ancestor) select 3);
                     };
-                } forEach (_condition);
-            } forEach (_channels);
-        } forEach _array;
-        
-        private _string = str _array;
-        
-        set3DENMissionAttributes [["teamworkMissionAcreAttributes", "TMF_AcreSettings", _string]];
+                };
+            } forEach _ancestors;
+
+            { [_x, _channel, false] call RadioChannels_fnc_setOwn; } forEach ([_node] + ([_node] call RadioChannels_fnc_descendants));
+        } forEach (call RadioChannels_fnc_selectedNodes);
+    };
+
+    // Puts the selected nodes on a network, or -1 for none. A side or faction also clears the networks set below it.
+    RadioChannels_fnc_setNetwork = {
+        params ["_network"];
+        private _nodes = call RadioChannels_fnc_selectedNodes;
+        if (_nodes isEqualTo []) exitWith {};
+        private _before = call RadioChannels_fnc_snapshot;
+        {
+            private _node = _x;
+            private _entity = (RadioChannels_nodes select _node) select 0;
+            private _below = [_node] call RadioChannels_fnc_descendants;
+            if (_entity isEqualTypeAny [west, ""]) then {
+                {
+                    _x set [0, (_x select 0) select {!(_x isEqualType _entity && {_x == _entity})}];
+                } forEach RadioChannelArray;
+                if (_network != -1) then { ((RadioChannelArray select _network) select 0) pushBack _entity; };
+            } else {
+                [_entity, "TMF_Network", _network] call RadioChannels_fnc_setAttr;
+            };
+            {
+                private _child = (RadioChannels_nodes select _x) select 0;
+                if (_child isEqualType "") then {
+                    { _x set [0, (_x select 0) select {!(_x isEqualType _child && {_x == _child})}]; } forEach RadioChannelArray;
+                } else {
+                    if ([_child] call RadioChannels_fnc_ownNetwork != -1) then { [_child, "TMF_Network", -1] call RadioChannels_fnc_setAttr; };
+                };
+            } forEach _below;
+        } forEach _nodes;
+        [_before] call RadioChannels_fnc_clearMoved;
+    };
+
+    RadioChannels_fnc_newNetwork = {
+        RadioCurrentNetwork = RadioChannelArray pushBack [[], [], ""];
+        RadioChannels_currentChannel = -1;
+        RadioCurrentNetwork
+    };
+
+    RadioChannels_fnc_refreshAll = {
+        call RadioChannels_fnc_fillNetworkCombos;
+        call RadioChannels_fnc_refreshChannels;
+        call RadioChannels_fnc_updateTree;
+    };
+
+    RadioChannels_fnc_openChannelEditor = {
+        params ["_channel"];
+        RadioChannels_editChannel = _channel;
+        private _display = (ctrlParent RadioChannels_ctrlGroup) createDisplay QGVAR(channelEditor);
+        private _ctrlRadio = _display displayCtrl IDC_EDITOR_RADIO;
+        {
+            private _index = _ctrlRadio lbAdd getText (configFile >> "CfgWeapons" >> _x >> "displayName");
+            _ctrlRadio lbSetPicture [_index, getText (configFile >> "CfgWeapons" >> _x >> "picture")];
+        } forEach RADIO_CLASSNAMES;
+        if (_channel == -1) then {
+            (_display displayCtrl IDC_EDITOR_TITLE) ctrlSetText "Add channel";
+            _ctrlRadio lbSetCurSel 0;
+            (_display displayCtrl IDC_EDITOR_OK) ctrlEnable false;
+        } else {
+            ((call RadioChannels_fnc_channels) select _channel) params ["_shortName", "_longName", "_radio", "", ["_shared", false]];
+            (_display displayCtrl IDC_EDITOR_TITLE) ctrlSetText "Edit channel";
+            (_display displayCtrl IDC_EDITOR_SHORT) ctrlSetText _shortName;
+            (_display displayCtrl IDC_EDITOR_LONG) ctrlSetText _longName;
+            _ctrlRadio lbSetCurSel ((RADIO_CLASSNAMES find _radio) max 0);
+            (_display displayCtrl IDC_EDITOR_SHARED) cbSetChecked _shared;
+            (_display displayCtrl IDC_EDITOR_OK) ctrlEnable (trim _shortName != "");
+        };
+    };
+
+    RadioChannels_fnc_openNetworkName = {
+        private _display = (ctrlParent RadioChannels_ctrlGroup) createDisplay QGVAR(networkName);
+        (_display displayCtrl IDC_EDITOR_SHORT) ctrlSetText ((RadioChannelArray select RadioCurrentNetwork) param [2, ""]);
+    };
+
+    // ====================================================================================
+
+    switch (_mode) do {
+        case "onLoad": {
+            private _ctrlGroup = _params select 0;
+            RadioChannels_ctrlGroup = _ctrlGroup;
+
+            private _playableUnits = playableUnits;
+            _playableUnits pushBackUnique player;
+            cacheAllPlayerGroups = allGroups select {(units _x) findIf {_x in _playableUnits} != -1};
+
+            RadioChannels_drafts = createHashMap;
+            RadioChannels_filling = false;
+
+            RadioChannelArray = "TMF_MissionAcre2Attributes" get3DENMissionAttribute "TMF_AcreSettings";
+            if (RadioChannelArray isEqualType "") then { RadioChannelArray = call compile RadioChannelArray; };
+            if (isNil "RadioChannelArray" || {!(RadioChannelArray isEqualType [])}) then { RadioChannelArray = []; };
+
+            // Sides are saved as numbers
+            private _fnc_toSide = {
+                _this apply {[_x, _x call COMMON_FNC(numToSide)] select (_x isEqualType 0)}
+            };
+            {
+                _x params [["_conds", []], ["_channels", []]];
+                _x set [0, _conds call _fnc_toSide];
+                _x set [1, _channels];
+                { _x set [3, (_x param [3, []]) call _fnc_toSide]; } forEach _channels;
+            } forEach RadioChannelArray;
+
+            RadioCurrentNetwork = [-1, 0] select (RadioChannelArray isNotEqualTo []);
+            RadioChannels_currentChannel = 0;
+
+            _ctrlGroup ctrlAddEventHandler ["SetFocus", {with uiNamespace do {RadioChannels_ctrlGroup = _this select 0;};}];
+            (_ctrlGroup controlsGroupCtrl IDC_TREE) ctrlAddEventHandler ["KeyDown", {['keyDown', _this] call (uiNamespace getVariable 'RadioChannels_script')}];
+
+            call RadioChannels_fnc_buildTree;
+            call RadioChannels_fnc_refreshAll;
+        };
+
+        case "attributeLoad": {
+            // Done in onLoad
+        };
+
+        case "attributeSave": {
+            if (isNil "RadioChannelArray") exitWith {
+                _return = "TMF_MissionAcre2Attributes" get3DENMissionAttribute "TMF_AcreSettings";
+            };
+            {
+                _x params ["", "_attribute"];
+                _y params ["_entity", "_value"];
+                if ((_entity get3DENAttribute _attribute) isNotEqualTo [_value]) then {
+                    _entity set3DENAttribute [_attribute, _value];
+                };
+            } forEach (uiNamespace getVariable ["RadioChannels_drafts", createHashMap]);
+            RadioChannels_drafts = createHashMap;
+
+            // Sides are saved as numbers. A network without a name is saved as before, as [conditions, channels].
+            private _fnc_toNum = {
+                _this apply {[_x, _x call COMMON_FNC(sideToNum)] select (_x isEqualType west)}
+            };
+            private _array = +RadioChannelArray;
+            {
+                _x set [0, (_x select 0) call _fnc_toNum];
+                { _x set [3, (_x param [3, []]) call _fnc_toNum]; } forEach (_x select 1);
+                if (count _x > 2 && {(_x select 2) isEqualTo ""}) then { _x resize 2; };
+            } forEach _array;
+            _return = str _array;
+        };
+
+        case "networkComboChanged": {
+            if (RadioChannels_filling) exitWith {};
+            _params params ["", "_index"];
+            if (_index < 0 || {_index >= count RadioChannelArray}) exitWith {};
+            RadioCurrentNetwork = _index;
+            RadioChannels_currentChannel = 0;
+            call RadioChannels_fnc_refreshChannels;
+            call RadioChannels_fnc_updateTree;
+        };
+
+        case "networkNewClick": {
+            call RadioChannels_fnc_newNetwork;
+            call RadioChannels_fnc_refreshAll;
+            call RadioChannels_fnc_openNetworkName;
+        };
+
+        case "networkRenameClick": {
+            if (RadioCurrentNetwork < 0) exitWith {};
+            call RadioChannels_fnc_openNetworkName;
+        };
+
+        case "networkNameOk": {
+            _params params ["_display"];
+            if (RadioCurrentNetwork >= 0) then {
+                (RadioChannelArray select RadioCurrentNetwork) set [2, trim ctrlText (_display displayCtrl IDC_EDITOR_SHORT)];
+            };
+            _display closeDisplay 1;
+            call RadioChannels_fnc_refreshAll;
+        };
+
+        case "networkDeleteClick": {
+            private _deleted = RadioCurrentNetwork;
+            if (_deleted < 0) exitWith {};
+            private _before = call RadioChannels_fnc_snapshot;
+            RadioChannelArray deleteAt _deleted;
+            private _entities = +cacheAllPlayerGroups;
+            { _entities append (units _x); } forEach cacheAllPlayerGroups;
+            // Groups and units keep their network by index, so move the later ones down
+            {
+                private _network = [_x, "TMF_Network"] call RadioChannels_fnc_getAttr;
+                if (_network == _deleted) then { [_x, "TMF_Network", -1] call RadioChannels_fnc_setAttr; };
+                if (_network > _deleted) then { [_x, "TMF_Network", _network - 1] call RadioChannels_fnc_setAttr; };
+            } forEach _entities;
+            private _mapping = [];
+            for "_i" from 0 to _deleted do { _mapping pushBack ([_i, -99] select (_i == _deleted)); }; // -99: its channels are gone
+            for "_i" from _deleted to (count RadioChannelArray - 1) do { _mapping pushBack _i; };
+            [_before, _mapping] call RadioChannels_fnc_clearMoved;
+            RadioCurrentNetwork = (_deleted min (count RadioChannelArray - 1));
+            RadioChannels_currentChannel = 0;
+            call RadioChannels_fnc_refreshAll;
+        };
+
+        case "channelSelChanged": {
+            if (RadioChannels_filling) exitWith {};
+            _params params ["", "_row"];
+            if ((call RadioChannels_fnc_channels) isEqualTo []) exitWith {};
+            RadioChannels_currentChannel = _row;
+            call RadioChannels_fnc_updateButtons;
+            call RadioChannels_fnc_updateTree;
+        };
+
+        case "channelAddClick": {
+            if (RadioCurrentNetwork < 0) exitWith {};
+            [-1] call RadioChannels_fnc_openChannelEditor;
+        };
+
+        case "channelEditClick": {
+            if (RadioChannels_currentChannel < 0) exitWith {};
+            [RadioChannels_currentChannel] call RadioChannels_fnc_openChannelEditor;
+        };
+
+        case "channelEditorOk": {
+            _params params ["_display"];
+            private _shortName = trim ctrlText (_display displayCtrl IDC_EDITOR_SHORT);
+            if (_shortName == "") exitWith {};
+            private _radio = RADIO_CLASSNAMES select ((lbCurSel (_display displayCtrl IDC_EDITOR_RADIO)) max 0);
+            private _longName = trim ctrlText (_display displayCtrl IDC_EDITOR_LONG);
+            private _shared = cbChecked (_display displayCtrl IDC_EDITOR_SHARED);
+            private _channels = call RadioChannels_fnc_channels;
+            if (RadioChannels_editChannel == -1) then {
+                RadioChannels_currentChannel = _channels pushBack [_shortName, _longName, _radio, [], _shared];
+            } else {
+                private _channel = _channels select RadioChannels_editChannel;
+                _channel set [0, _shortName];
+                _channel set [1, _longName];
+                _channel set [2, _radio];
+                _channel set [4, _shared];
+            };
+            _display closeDisplay 1;
+            call RadioChannels_fnc_refreshAll;
+        };
+
+        case "channelDelClick": {
+            private _deleted = RadioChannels_currentChannel;
+            if (_deleted < 0) exitWith {};
+            private _channels = call RadioChannels_fnc_channels;
+            private _mapping = [];
+            for "_i" from 0 to (count _channels - 1) do { _mapping pushBack ([[_i, _i - 1] select (_i > _deleted), -1] select (_i == _deleted)); };
+            _channels deleteAt _deleted;
+            [RadioCurrentNetwork, _mapping] call RadioChannels_fnc_remapChannels;
+            call RadioChannels_fnc_refreshAll;
+        };
+
+        case "channelUp";
+        case "channelDown": {
+            private _from = RadioChannels_currentChannel;
+            private _to = _from + ([1, -1] select (_mode == "channelUp"));
+            private _channels = call RadioChannels_fnc_channels;
+            if (_from < 0 || {_to < 0} || {_to >= count _channels}) exitWith {};
+            private _channel = _channels select _from;
+            _channels set [_from, _channels select _to];
+            _channels set [_to, _channel];
+            private _mapping = [];
+            for "_i" from 0 to (count _channels - 1) do { _mapping pushBack _i; };
+            _mapping set [_from, _to];
+            _mapping set [_to, _from];
+            [RadioCurrentNetwork, _mapping] call RadioChannels_fnc_remapChannels;
+            RadioChannels_currentChannel = _to;
+            call RadioChannels_fnc_refreshChannels;
+            call RadioChannels_fnc_updateTree;
+        };
+
+        case "channelTreeGive": {
+            [false] call RadioChannels_fnc_give;
+            call RadioChannels_fnc_updateTree;
+        };
+
+        case "channelTreeLeader": {
+            [true] call RadioChannels_fnc_give;
+            call RadioChannels_fnc_updateTree;
+        };
+
+        case "channelTreeRemove": {
+            call RadioChannels_fnc_remove;
+            call RadioChannels_fnc_updateTree;
+        };
+
+        case "treeNetworkChanged": {
+            if (RadioChannels_filling) exitWith {};
+            _params params ["_ctrlCombo", "_index"];
+            private _network = _ctrlCombo lbValue _index;
+            RadioChannels_filling = true;
+            _ctrlCombo lbSetCurSel 0;
+            RadioChannels_filling = false;
+            if (_network == NETWORK_PLACEHOLDER) exitWith {};
+            if ((call RadioChannels_fnc_selectedNodes) isEqualTo []) exitWith {};
+            if (_network == NETWORK_NEW) then {
+                _network = call RadioChannels_fnc_newNetwork;
+            };
+            [_network] call RadioChannels_fnc_setNetwork;
+            call RadioChannels_fnc_refreshAll;
+        };
+
+        case "keyDown": {
+            _params params ["", "_key", "_shift", "_ctrl", "_alt"];
+            if (_shift || _ctrl || _alt) exitWith {};
+            private _number = [DIK_1, DIK_2, DIK_3, DIK_4, DIK_5, DIK_6, DIK_7, DIK_8, DIK_9] find _key;
+            if (_number != -1) exitWith {
+                if (_number < count RadioChannelArray) then {
+                    [_number] call RadioChannels_fnc_setNetwork;
+                    call RadioChannels_fnc_refreshAll;
+                };
+                _return = true;
+            };
+            if (_key == DIK_0) exitWith {
+                [-1] call RadioChannels_fnc_setNetwork;
+                call RadioChannels_fnc_refreshAll;
+                _return = true;
+            };
+            if (_key == DIK_DELETE) exitWith {
+                call RadioChannels_fnc_remove;
+                call RadioChannels_fnc_updateTree;
+                _return = true;
+            };
+        };
     };
 };
 
-//LEAVE EMPTY TO RETURN VALUE.
-
+_return
