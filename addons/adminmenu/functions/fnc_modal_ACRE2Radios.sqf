@@ -79,7 +79,7 @@ if (!isNil QEGVAR(acre2,networksWithRadioChannels)) then {
     _ctrlListNetwork ctrlCommit 0;
 
     {
-        _x params ["_conditions"];
+        _x params ["_conditions", "", ["_name", ""]];
 
         private _netId = _forEachIndex + 1;
         private _conditionsStr = (_conditions apply { // convert different conditions to strings
@@ -93,6 +93,9 @@ if (!isNil QEGVAR(acre2,networksWithRadioChannels)) then {
                 };
             };
         }) joinString ", ";
+        if (_name != "") then {
+            _conditionsStr = [_name, format ["%1 (%2)", _name, _conditionsStr]] select (_conditionsStr != "");
+        };
 
         private _idx = _ctrlListNetwork lbAdd format ["%1: %2", _netId, _conditionsStr];
         _ctrlListNetwork lbSetValue [_idx, _forEachIndex]; // Presets are numbered from 0

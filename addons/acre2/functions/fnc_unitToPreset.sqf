@@ -10,34 +10,39 @@
  * Preset Index (-1 if not found) <NUMBER>
  *
  * Description:
- * Returns the preset number for the specified unit.
+ * Returns the radio network (preset) number of the unit. The most specific setting wins:
+ * the unit's own network, then its group's, then a network that lists its faction, then one that lists its side.
+ * The radio window in Eden uses the same order.
  */
-params[["_unit",objNull]];
-
+params [["_unit", objNull]];
 
 private _unitGroup = group _unit;
-private _ourPresetIndex = -1;
-private _unitCond = _unit getVariable ["TMF_Network",-1];
-private _groupCond = _unitGroup getVariable ["TMF_Network",-1];
-if (is3DEN) then {
-    _unitCond = (_unit get3DENAttribute "TMF_Network") param [0,-1];
-    _groupCond = (_unitGroup get3DENAttribute "TMF_Network") param [0,-1];
+
+private _networks = getMissionConfigValue ["TMF_AcreSettings", []];
+if (_networks isEqualType "") then { _networks = call compile _networks; };
+private _count = count _networks;
+
+private _fnc_getNetwork = {
+    params ["_entity"];
+    private _value = if (is3DEN) then {
+        (_entity get3DENAttribute "TMF_Network") param [0, -1]
+    } else {
+        _entity getVariable ["TMF_Network", -1]
+    };
+    if (_value isEqualType "") then { _value = parseNumber _value; };
+    [-1, _value] select (_value >= 0 && {_value < _count})
 };
 
-private _networksWithRadioChannels = getMissionConfigValue ['TMF_AcreSettings', []];
-if (_networksWithRadioChannels isEqualType "") then { _networksWithRadioChannels = call compile _networksWithRadioChannels};
+private _network = [_unit] call _fnc_getNetwork;
+if (_network == -1) then {
+    _network = [_unitGroup] call _fnc_getNetwork;
+};
+if (_network == -1) then {
+    private _faction = faction leader _unitGroup;
+    _network = _networks findIf {((_x select 0) findIf {_x isEqualType "" && {_x == _faction}}) != -1};
+};
+if (_network == -1) then {
+    _network = _networks findIf {[_unit, (_x select 0) select {!(_x isEqualType "")}] call EFUNC(common,evaluateCondArray)};
+};
 
-{
-    private _radioPresetSetting = _x;
-    private _radioPresetIdx = _forEachIndex;
-    _radioPresetSetting params ["_conditions"];
-    private _passes = [_unit, _conditions] call EFUNC(common,evaluateCondArray);
-    
-    if (_groupCond == _radioPresetIdx) then { _passes = true; };
-    if (_unitCond == _radioPresetIdx) then { _passes = true; };
-    if (_passes) exitWith {
-        _ourPresetIndex = _radioPresetIdx;
-    };
-} forEach _networksWithRadioChannels;
-
-_ourPresetIndex;
+_network
