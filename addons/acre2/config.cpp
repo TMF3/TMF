@@ -19,6 +19,7 @@ class CfgPatches
 #include "CfgEventHandlers.hpp"
 #include "autotest.hpp"
 #include "display3DEN.hpp"
+#include "displayRadioEditor.hpp"
 
 class acre_sys_spectator_RscRadios;
 class acre_sys_spectator_RscSpeaking;

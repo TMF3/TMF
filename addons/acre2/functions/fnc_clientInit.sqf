@@ -91,42 +91,31 @@ if (!alive player) exitWith {};
     if (_groupVarLeaderChannelList isEqualType "") then { _groupVarLeaderChannelList = call compile _groupVarLeaderChannelList; };
 
     private _isGroupLeader = (leader _unitGroup == _unit);
-    {
-        private _radioPresetSetting = _x;
-        private _radioPresetIdx = _forEachIndex;
-        _radioPresetSetting params ["_conditions"];
-        private _passes = [_unit, _conditions] call EFUNC(common,evaluateCondArray);
+    _ourPresetIndex = [_unit] call FUNC(unitToPreset);
+    if (_ourPresetIndex != -1) then {
+        private _radioPresetSetting = GVAR(networksWithRadioChannels) select _ourPresetIndex;
 
-        private _groupCond = _unitGroup getVariable ["TMF_Network",-1];
-        if (_groupCond == _radioPresetIdx) then { _passes = true; };
-        private _unitCond = _unit getVariable ["TMF_Network",-1];
-        if (_unitCond == _radioPresetIdx) then { _passes = true; };
+        _presetName = format["tmf_preset%1",_ourPresetIndex];
+        {
+            _x params ["_radioList"];
+            { [_x, _presetName] call acre_api_fnc_setPreset; } forEach (_radioList);
+        } forEach GVAR(radioCoreSettings);
 
-        if (_passes) exitWith {
-            //uses these presets.
-            _ourPresetIndex = _radioPresetIdx;
+        {
+            _x params ["", "", "_radio", ["_chanConditions",[]]];
 
-            _presetName = format["tmf_preset%1",_ourPresetIndex];
-            {
-                _x params ["_radioList"];
-                { [_x, _presetName] call acre_api_fnc_setPreset; } forEach (_radioList);
-            } forEach GVAR(radioCoreSettings);
-
-            {
-                _x params ["", "", "_radio", ["_chanConditions",[]]];
-
-                private _unitOnThisChannel = false;
-                call {
-                    if ([_unit, _chanConditions] call EFUNC(common,evaluateCondArray)) exitWith { _unitOnThisChannel = true; };
-                    if (_forEachIndex in _groupVarChannelList) exitWith { _unitOnThisChannel = true; };
-                    if (_forEachIndex in _unitVarChannelList) exitWith { _unitOnThisChannel = true; };
-                    if (_isGroupLeader && {_forEachIndex in _groupVarLeaderChannelList}) exitWith { _unitOnThisChannel = true; };
-                };
-                (_channelsProcessed select ([_radio] call tmf_acre2_radioBasenameToSettingsIdx)) pushBack (_x + [_unitOnThisChannel]);
-            } forEach ((_radioPresetSetting select 1)); // loop through channels for the preset
-        };
-    } forEach GVAR(networksWithRadioChannels);
-    if (_ourPresetIndex == -1) then { systemChat "[Warning] TMF-ACRE no preset assigned for myself"; };
+            private _unitOnThisChannel = false;
+            call {
+                if ([_unit, _chanConditions] call EFUNC(common,evaluateCondArray)) exitWith { _unitOnThisChannel = true; };
+                if (_forEachIndex in _groupVarChannelList) exitWith { _unitOnThisChannel = true; };
+                if (_forEachIndex in _unitVarChannelList) exitWith { _unitOnThisChannel = true; };
+                if (_isGroupLeader && {_forEachIndex in _groupVarLeaderChannelList}) exitWith { _unitOnThisChannel = true; };
+            };
+            (_channelsProcessed select ([_radio] call tmf_acre2_radioBasenameToSettingsIdx)) pushBack (_x + [_unitOnThisChannel]);
+        } forEach ((_radioPresetSetting select 1)); // loop through channels for the preset
+    } else {
+        systemChat "[Warning] TMF-ACRE no preset assigned for myself";
+    };
 
 
     // ====================================================================================
