@@ -491,7 +491,7 @@ with uiNamespace do {
                 if (_onNetwork isEqualTo []) exitWith {COLOR_OTHER_NETWORK};
                 COLOR_NORMAL
             }];
-            _ctrlTree tvSetPictureRight [_path, [STATUS_ICONS select _status, ""] select (_status == STATUS_OFF)];
+            _ctrlTree tvSetPictureRight [_path, if (_status == STATUS_OFF) then {""} else {STATUS_ICONS select _status}];
         } forEach RadioChannels_nodes;
     };
 
@@ -708,7 +708,7 @@ with uiNamespace do {
 
             // Sides are saved as numbers
             private _fnc_toSide = {
-                _this apply {[_x, _x call COMMON_FNC(numToSide)] select (_x isEqualType 0)}
+                _this apply {if (_x isEqualType 0) then {_x call COMMON_FNC(numToSide)} else {_x}}
             };
             {
                 _x params [["_conds", []], ["_channels", []]];
@@ -746,7 +746,7 @@ with uiNamespace do {
 
             // Sides are saved as numbers. A network without a name is saved as before, as [conditions, channels].
             private _fnc_toNum = {
-                _this apply {[_x, _x call COMMON_FNC(sideToNum)] select (_x isEqualType west)}
+                _this apply {if (_x isEqualType west) then {_x call COMMON_FNC(sideToNum)} else {_x}}
             };
             private _array = +RadioChannelArray;
             {
