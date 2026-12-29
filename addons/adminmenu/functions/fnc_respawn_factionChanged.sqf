@@ -5,7 +5,7 @@ params ["_display"];
 
 private _control = (_display displayCtrl IDC_TMF_ADMINMENU_RESP_FACTION);  /* Faction Control */
 private _faction = _control lbData (lbCurSel _control);
-GVAR(lastFactionSelection) set [1,lbCurSel _control];
+GVAR(lastFactionSelection) set [1,_faction];
 private _classes = [];
 
 //MissionConfigFile overrides.

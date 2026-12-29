@@ -1,4 +1,4 @@
-params["_groupNum","_position","_faction","_typeOfUnit","_rank","_number","_leader","_halo","_side",["_groupName",""]];
+params["_groupNum","_position","_faction","_typeOfUnit","_rank","_number","_leader","_halo","_side",["_groupName",""],["_radios",[]]];
 
 #include "\x\tmf\addons\respawn\script_component.hpp"
 
@@ -46,6 +46,8 @@ _class createUnit [_position, _dummyGroup, _init, 0.5, _rankName];
 waitUntil{!isNull tmf_localRespawnedUnit};
 
 private _respawnedUnit = missionNamespace getVariable [_unitName,objNull];
+
+tmf_localRespawnedUnit setVariable [QEGVAR(acre2,respawnRadios), _radios];
 
 // Close spectator/open dialogs.
 while {dialog} do {closeDialog 0;};

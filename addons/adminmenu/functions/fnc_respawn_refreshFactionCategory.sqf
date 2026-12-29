@@ -12,18 +12,13 @@ private _activeFactionCategory = GVAR(currentFactionCategory);
 private _factions = [];
 
 /* Fill Faction categories */
-private _playerFactions = [] call CBA_fnc_hashCreate;
+private _playerFactions = createHashMap;
 {
-    private _faction = _x getVariable ["tmf_assignGear_faction",""];
+    _x params ["", "_faction"];
     if (_faction != "") then {
-        if ([_playerFactions,_faction] call CBA_fnc_hashHasKey) then {
-            private _value = [_playerFactions,_faction] call CBA_fnc_hashGet;
-            [_playerFactions,_faction,_value + 1] call CBA_fnc_hashSet;
-        } else {
-            [_playerFactions,_faction,1] call CBA_fnc_hashSet;
-        };
+        _playerFactions set [_faction, (_playerFactions getOrDefault [_faction, 0]) + 1];
     };
-} forEach allPlayers;
+} forEach ([] call FUNC(respawn_getPlayers));
 
 if (_activeFactionCategory == "mission") then {
     // use missionConfigFile
@@ -47,6 +42,8 @@ if (_activeFactionCategory == "mission") then {
 //Alphabetical sort.
 _factions sort true;
 
+private _newIdx = 0;
+private _mostPlayers = 0;
 {
     _x params ["_displayName","_configName"];
     private _players = 0;
@@ -54,9 +51,7 @@ _factions sort true;
     if (_activeFactionCategory != "mission" && {isClass (missionConfigFile >> "CfgLoadouts" >> _configName)}) then {
         _players = 0;
     } else {
-        if ([_playerFactions,_configName] call CBA_fnc_hashHasKey) then {
-            _players = [_playerFactions,_configName] call CBA_fnc_hashGet;
-        };
+        _players = _playerFactions getOrDefault [_configName, 0];
     };
     private _text = _displayName;
     if (_players > 0) then {
@@ -64,9 +59,17 @@ _factions sort true;
     };
     private _index = _control lbAdd _text;
     _control lbSetData [_index, _configName];
+    if (_players > 0) then {
+        _control lbSetColor [_index, TMF_ADMINMENU_RESP_COLOR_PLAYERS];
+        _control lbSetSelectColor [_index, TMF_ADMINMENU_RESP_COLOR_PLAYERS];
+    };
+    if (_players > _mostPlayers) then {
+        _mostPlayers = _players;
+        _newIdx = _index;
+    };
 } forEach _factions;
 // missionConfigFile first, only add unique factions now
 
 if (lbSize _control > 0) then {
-    _control lbSetCurSel 0; // set to first element.
+    _control lbSetCurSel _newIdx; // Faction with the most players, or the first one
 };

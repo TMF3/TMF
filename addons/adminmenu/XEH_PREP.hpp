@@ -43,6 +43,7 @@ PREP(respawn);
 PREP(respawn_addAction);
 PREP(respawn_factionCategoryChanged);
 PREP(respawn_factionChanged);
+PREP(respawn_getPlayers);
 PREP(respawn_refreshFactionCategory);
 PREP(respawn_refreshGroupBox);
 PREP(respawn_refreshSpectatorList);

@@ -43,7 +43,8 @@ private _unitData = _dataUnit getVariable [QGVAR(unitData), [
     getPos _dataUnit,
     objectParent _dataUnit,
     [groupId _group, _group getVariable ["TMF_groupMarker", []], _group getVariable ["TMF_OrbatParent", -1]],
-    [_dataUnit] call EFUNC(orbat,getFaction)
+    [_dataUnit] call EFUNC(orbat,getFaction),
+    _dataUnit getVariable [QEGVAR(acre2,channels), []]
 ]];
 
 // Wait until mission is loaded properly. Prevents JIP issues.
