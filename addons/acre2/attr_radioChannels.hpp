@@ -8,8 +8,9 @@
 #define RC_LIST_Y 2.5
 #define RC_LIST_H 7.5
 #define RC_TREE_BUTTONS_Y 10.5
-#define RC_TREE_Y 11.75
-#define RC_TREE_H 15
+#define RC_SEARCH_Y 11.75
+#define RC_TREE_Y 13
+#define RC_TREE_H 13.75
 
 class RadioChannels : Toolbox
 {
@@ -169,6 +170,25 @@ class RadioChannels : Toolbox
             h = QUOTE(SIZE_M * GRID_H);
             onLBSelChanged = "['treeNetworkChanged',_this] call (uiNamespace getVariable 'RadioChannels_script');";
             tooltip = "Put everything selected below on a network. A unit's own network wins over its group's, a group's over its faction's and a faction's over its side's. Keys 1 to 9 do the same.";
+        };
+        class TreeSearch : ctrlEdit
+        {
+            idc = 1552;
+            x = QUOTE(SIZE_M * GRID_W);
+            y = QUOTE(RC_SEARCH_Y * SIZE_M * GRID_H);
+            w = QUOTE((RC_W - RC_ICON_W - RC_GAP) * GRID_W);
+            h = QUOTE(SIZE_M * GRID_H);
+            onEditChanged = "['searchChanged',_this] call (uiNamespace getVariable 'RadioChannels_script');";
+            tooltip = "Search by side, faction, group or role. A match shows everything under it.";
+        };
+        class TreeSearchClear : NetworkNew
+        {
+            idc = 1553;
+            text = "\a3\3DEN\Data\Displays\Display3DEN\search_end_ca.paa";
+            x = QUOTE((SIZE_M + RC_W - RC_ICON_W) * GRID_W);
+            y = QUOTE(RC_SEARCH_Y * SIZE_M * GRID_H);
+            onButtonClick = "['searchClear',_this] call (uiNamespace getVariable 'RadioChannels_script');";
+            tooltip = "Clear the search";
         };
         class Value : ctrlTree
         {

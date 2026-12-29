@@ -33,6 +33,7 @@ params ["_mode", ["_params", []]];
 #define IDC_TREE_REMOVE 1542
 #define IDC_TREE_NETWORK 1543
 #define IDC_TREE 189437
+#define IDC_TREE_SEARCH 1552
 
 // Channel editor window, see displayRadioEditor.hpp
 #define IDC_EDITOR_SHORT 100
@@ -323,20 +324,17 @@ with uiNamespace do {
     // ====================================================================================
     // Tree
 
-    // RadioChannels_nodes: [entity, path, units below it, child node indices]. The tree value of an item is its index here.
+    // RadioChannels_nodes: [entity, path, units below it, child node indices, name, picture, picture colour, parent].
+    // Every player unit has a node, also while the search hides it, so changes to a parent still reach hidden children.
+    // Hidden nodes have the path []. The tree value of an item is its node index, which stays the same between searches.
     RadioChannels_fnc_buildTree = {
+        params [["_filter", ""]];
         private _ctrlTree = RadioChannels_ctrlGroup controlsGroupCtrl IDC_TREE;
-        tvClear _ctrlTree;
         RadioChannels_nodes = [];
         private _fnc_add = {
             params ["_parent", "_entity", "_text", "_picture", "_units", ["_color", []]];
-            private _parentPath = if (_parent == -1) then {[]} else {(RadioChannels_nodes select _parent) select 1};
-            private _path = _parentPath + [_ctrlTree tvAdd [_parentPath, _text]];
-            private _index = RadioChannels_nodes pushBack [_entity, _path, _units, []];
+            private _index = RadioChannels_nodes pushBack [_entity, [], _units, [], _text, _picture, _color, _parent];
             if (_parent != -1) then { ((RadioChannels_nodes select _parent) select 3) pushBack _index; };
-            _ctrlTree tvSetValue [_path, _index];
-            _ctrlTree tvSetPicture [_path, _picture];
-            if (_color isNotEqualTo []) then { _ctrlTree tvSetPictureColor [_path, _color]; };
             _index
         };
 
@@ -349,7 +347,6 @@ with uiNamespace do {
             { _sideUnits append (units _x); } forEach _sideGroups;
             private _color = _side call COMMON_FNC(sideToColor);
             private _sideNode = [-1, _side, _side call COMMON_FNC(sideToString), _side call COMMON_FNC(sideToTexture), _sideUnits] call _fnc_add;
-            _ctrlTree tvExpand ((RadioChannels_nodes select _sideNode) select 1);
 
             private _factions = [];
             { _factions pushBackUnique (toLower faction leader _x); } forEach _sideGroups;
@@ -359,7 +356,6 @@ with uiNamespace do {
                 private _factionUnits = [];
                 { _factionUnits append (units _x); } forEach _factionGroups;
                 private _factionNode = [_sideNode, _faction, getText (configFile >> "CfgFactionClasses" >> _faction >> "displayName"), getText (configFile >> "CfgFactionClasses" >> _faction >> "icon"), _factionUnits] call _fnc_add;
-                _ctrlTree tvExpand ((RadioChannels_nodes select _factionNode) select 1);
 
                 private _groupIcon = switch (_side) do {
                     case west: {"\a3\Ui_f\data\Map\Markers\NATO\b_unknown.paa"};
@@ -377,6 +373,57 @@ with uiNamespace do {
                 } forEach _factionGroups;
             } forEach _factions;
         } forEach _sides;
+
+        // A node shows when its own name or a parent's matches the search, and parents show when a child does
+        _filter = toLower trim _filter;
+        private _visible = RadioChannels_nodes apply {_filter == "" || {(toLower (_x select 4)) find _filter != -1}};
+        {
+            if (_visible select _forEachIndex) then {
+                { _visible set [_x, true]; } forEach ([_forEachIndex] call RadioChannels_fnc_descendants);
+            };
+        } forEach RadioChannels_nodes;
+        {
+            if (_visible select _forEachIndex) then {
+                private _parent = _x select 7;
+                while {_parent != -1 && {!(_visible select _parent)}} do {
+                    _visible set [_parent, true];
+                    _parent = (RadioChannels_nodes select _parent) select 7;
+                };
+            };
+        } forEach RadioChannels_nodes;
+
+        // Keep the selection and the scroll position
+        private _selected = (tvSelection _ctrlTree) apply {_ctrlTree tvValue _x};
+        private _current = [-1, _ctrlTree tvValue tvCurSel _ctrlTree] select (tvCurSel _ctrlTree isNotEqualTo []);
+        private _scroll = ctrlScrollValues _ctrlTree;
+        private _firstBuild = isNil "RadioChannels_treeBuilt";
+        RadioChannels_treeBuilt = true;
+
+        tvClear _ctrlTree;
+        {
+            _x params ["", "", "", "", "_text", "_picture", "_color", "_parent"];
+            if (_visible select _forEachIndex) then {
+                private _parentPath = if (_parent == -1) then {[]} else {(RadioChannels_nodes select _parent) select 1};
+                private _path = _parentPath + [_ctrlTree tvAdd [_parentPath, _text]];
+                _x set [1, _path];
+                _ctrlTree tvSetValue [_path, _forEachIndex];
+                _ctrlTree tvSetPicture [_path, _picture];
+                if (_color isNotEqualTo []) then { _ctrlTree tvSetPictureColor [_path, _color]; };
+                // Sides and factions start expanded, and everything while searching
+                if (_filter != "" || {(_x select 0) isEqualTypeAny [west, ""]}) then { _ctrlTree tvExpand _path; };
+            };
+        } forEach RadioChannels_nodes;
+
+        if (!_firstBuild) then {
+            if (_current != -1 && {((RadioChannels_nodes select _current) select 1) isNotEqualTo []}) then {
+                _ctrlTree tvSetCurSel ((RadioChannels_nodes select _current) select 1);
+            };
+            {
+                private _path = (RadioChannels_nodes select _x) select 1;
+                if (_path isNotEqualTo []) then { _ctrlTree tvSetSelected [_path, true]; };
+            } forEach _selected;
+            if (_filter == "") then { _ctrlTree ctrlSetScrollValues _scroll; };
+        };
     };
 
     // Puts the text, colour, tooltip and radio icon of every item in place, without rebuilding the tree
@@ -418,6 +465,7 @@ with uiNamespace do {
 
         {
             _x params ["_entity", "_path", "_units"];
+            if (_path isEqualTo []) then { continue };
             private _onNetwork = _units select {((_unitNetworks get get3DENEntityID _x) select 0) == _network};
             private _hasCount = {_unitHas get get3DENEntityID _x} count _onNetwork;
             private _text = "";
@@ -521,7 +569,7 @@ with uiNamespace do {
     // Index of the node's parent, or -1
     RadioChannels_fnc_parent = {
         params ["_node"];
-        RadioChannels_nodes findIf {_node in (_x select 3)}
+        (RadioChannels_nodes select _node) select 7
     };
 
     // ====================================================================================
@@ -723,7 +771,9 @@ with uiNamespace do {
             _ctrlGroup ctrlAddEventHandler ["SetFocus", {with uiNamespace do {RadioChannels_ctrlGroup = _this select 0;};}];
             (_ctrlGroup controlsGroupCtrl IDC_TREE) ctrlAddEventHandler ["KeyDown", {['keyDown', _this] call (uiNamespace getVariable 'RadioChannels_script')}];
 
-            call RadioChannels_fnc_buildTree;
+            RadioChannels_treeBuilt = nil;
+            RadioChannels_search = "";
+            [""] call RadioChannels_fnc_buildTree;
             call RadioChannels_fnc_refreshAll;
         };
 
@@ -908,6 +958,21 @@ with uiNamespace do {
             };
             [_network] call RadioChannels_fnc_setNetwork;
             call RadioChannels_fnc_refreshAll;
+        };
+
+        case "searchChanged": {
+            _params params ["", "_text"];
+            if (_text isEqualTo RadioChannels_search) exitWith {};
+            RadioChannels_search = _text;
+            [_text] call RadioChannels_fnc_buildTree;
+            call RadioChannels_fnc_updateTree;
+        };
+
+        case "searchClear": {
+            (RadioChannels_ctrlGroup controlsGroupCtrl IDC_TREE_SEARCH) ctrlSetText "";
+            RadioChannels_search = "";
+            [""] call RadioChannels_fnc_buildTree;
+            call RadioChannels_fnc_updateTree;
         };
 
         case "keyDown": {
