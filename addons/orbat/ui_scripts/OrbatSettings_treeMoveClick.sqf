@@ -26,6 +26,7 @@ with uiNamespace do {
     // A new search for each move
     OrbatSettings_moveSearch = "";
     (OrbatSettings_ctrlGroup controlsGroupCtrl 131) ctrlSetText "";
+    [132, ""] call fn_updateSearchIcon;
     ["buildMoveTree"] call OrbatSettings_script;
 
 };

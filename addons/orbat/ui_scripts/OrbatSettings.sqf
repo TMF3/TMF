@@ -82,6 +82,15 @@ fn_fillBinCombo = {
     OrbatSettings_fillingCombo = false;
 };
 
+// The button next to a search box shows a magnifier while the box is empty, and clears it once there is text
+fn_updateSearchIcon = {
+    params ["_idcButton", "_text"];
+    private _empty = trim _text == "";
+    private _ctrlButton = OrbatSettings_ctrlGroup controlsGroupCtrl _idcButton;
+    _ctrlButton ctrlSetText (["\a3\3DEN\Data\Displays\Display3DEN\search_end_ca.paa", "\a3\3DEN\Data\Displays\Display3DEN\search_start_ca.paa"] select _empty);
+    _ctrlButton ctrlSetTooltip (["Clear the search", "Type in the box to search"] select _empty);
+};
+
 switch _mode do {
     case "onLoad": {
        #include "OrbatSettings_onLoad.sqf"
@@ -116,13 +125,16 @@ switch _mode do {
         with uiNamespace do {
             if (_text isEqualTo OrbatSettings_search) exitWith {};
             OrbatSettings_search = _text;
+            [130, _text] call fn_updateSearchIcon;
             ["refreshTree"] call OrbatSettings_script;
         };
     };
     case "searchClear": {
         with uiNamespace do {
             (OrbatSettings_ctrlGroup controlsGroupCtrl 129) ctrlSetText "";
+            ctrlSetFocus (OrbatSettings_ctrlGroup controlsGroupCtrl 129);
             OrbatSettings_search = "";
+            [130, ""] call fn_updateSearchIcon;
             ["refreshTree"] call OrbatSettings_script;
         };
     };
@@ -131,13 +143,16 @@ switch _mode do {
         with uiNamespace do {
             if (_text isEqualTo OrbatSettings_moveSearch) exitWith {};
             OrbatSettings_moveSearch = _text;
+            [132, _text] call fn_updateSearchIcon;
             ["buildMoveTree"] call OrbatSettings_script;
         };
     };
     case "moveSearchClear": {
         with uiNamespace do {
             (OrbatSettings_ctrlGroup controlsGroupCtrl 131) ctrlSetText "";
+            ctrlSetFocus (OrbatSettings_ctrlGroup controlsGroupCtrl 131);
             OrbatSettings_moveSearch = "";
+            [132, ""] call fn_updateSearchIcon;
             ["buildMoveTree"] call OrbatSettings_script;
         };
     };

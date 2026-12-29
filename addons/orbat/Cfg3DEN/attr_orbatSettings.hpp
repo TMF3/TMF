@@ -73,7 +73,7 @@ class ORBATSettings : Toolbox
         class TreeSearchClear : ctrlButtonPictureKeepAspect
         {
             idc = 130;
-            text = "\a3\3DEN\Data\Displays\Display3DEN\search_end_ca.paa";
+            text = "\a3\3DEN\Data\Displays\Display3DEN\search_start_ca.paa"; // Becomes the clear button once there is text, see fn_updateSearchIcon
             x = QUOTE((SIZE_M + ORBAT_W - ORBAT_ICON_W) * GRID_W);
             y = QUOTE(1.25 * SIZE_M * GRID_H);
             w = QUOTE(ORBAT_ICON_W * GRID_W);
@@ -84,7 +84,7 @@ class ORBATSettings : Toolbox
             colorText[] = {1,1,1,0.8};
             colorTextActive[] = {1,1,1,1};
             onButtonClick = "['searchClear',_this] call (uinamespace getvariable 'ORBATSettings_script');";
-            tooltip = "Clear the search";
+            tooltip = "Type in the box to search";
         };
 
         class TreeMove : ctrlButton
@@ -183,7 +183,7 @@ class ORBATSettings : Toolbox
         class TreeRename : TreeTop
         {
             idc = 128;
-            text = "\a3\3DEN\Data\Displays\Display3DEN\search_start_ca.paa";
+            text = "\a3\3DEN\Data\Displays\Display3DEN\PanelRight\customcomposition_edit_ca.paa"; // Not the magnifier, which the search box uses
             y = QUOTE((24 * SIZE_M - ORBAT_ARROW_W) * GRID_H);
             onButtonClick = "(ctrlParent (_this select 0)) createDisplay 'tmf_orbat_renamer';";
             tooltip = "Find & Replace in group callsigns and unit role descriptions, e.g. 'NATO' with 'US Army'.";
