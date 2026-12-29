@@ -1,3 +1,11 @@
+// Layout of the ORBAT window, in grid units
+// ORBAT_W: width from x = SIZE_M to the right edge. ORBAT_TREE_Y is in rows
+#define ORBAT_W (ATTRIBUTE_TITLE_W + ATTRIBUTE_CONTENT_W - SIZE_M)
+#define ORBAT_GAP 1
+#define ORBAT_BUTTON_W ((ORBAT_W - 3 * ORBAT_GAP) / 4)
+#define ORBAT_ARROW_W (1.5 * SIZE_M)
+#define ORBAT_TREE_Y 3.75
+
 class ORBATSettings : Toolbox
 {
     scriptName = "ORBATSettings";
@@ -38,80 +46,60 @@ class ORBATSettings : Toolbox
 
             onToolboxSelChanged = "['orbatBinChanged',_this] call (uinamespace getvariable 'ORBATSettings_script');"; // missionnamespace setvariable ['Rank_value',_this select 1];
         };
-        class orbatToggleButton : RscButtonMenu
+        class orbatToggleButton : ctrlButton
         {
             idc = 101;
-            class Attributes {
-                align = "center";
-            };
-            text = "&lt; Configure X &gt;";
-            h = QUOTE(SIZE_M * GRID_H);
+            text = "< Configure X >";
             x = QUOTE(SIZE_M * GRID_W);
-            w = QUOTE((((ATTRIBUTE_TITLE_W+ATTRIBUTE_CONTENT_W) - SIZE_M ) * GRID_W));
-            y = QUOTE(2 * SIZE_M * GRID_H);
-            action = "['orbatToggleButton',_this] call (uinamespace getvariable 'ORBATSettings_script');";
+            y = QUOTE(1.25 * SIZE_M * GRID_H);
+            w = QUOTE(ORBAT_W * GRID_W);
+            h = QUOTE(SIZE_M * GRID_H);
+            onButtonClick = "['orbatToggleButton',_this] call (uinamespace getvariable 'ORBATSettings_script');";
             tooltip = "Toggle through the various sides/factions (Only toggles through sides/factions with playable units)";
         };
-        class OrbatTitle : LangTitle
-        {
-            idc = 103;
-            text = "Orbat hierarchy:";
-            x = QUOTE(SIZE_M * GRID_W);
-            style = ST_LEFT;
-            y = QUOTE(3 * SIZE_M * GRID_H);
-            tooltip = "Hierarchy tree of ORBAT";
-        };
 
-        /*class OrbatTreeBackground: ctrlStatic
-        {
-            x = SIZE_M * GRID_W;
-            y = 5 * SIZE_M * GRID_H;
-            w = (ATTRIBUTE_TITLE_W+ATTRIBUTE_CONTENT_W) * GRID_W;
-            h = 14 * SIZE_M * GRID_H;
-            colorBackground[] = {0,0,0,0.1};
-        };*/
-        class TreeMove : RscButtonMenu
+        class TreeMove : ctrlButton
         {
             idc = 104;
             text = "Move";
-            h = QUOTE(SIZE_M * GRID_H);
             x = QUOTE(SIZE_M * GRID_W);
-            w = QUOTE((((ATTRIBUTE_TITLE_W+ATTRIBUTE_CONTENT_W) - SIZE_M ) * GRID_W)/4);
-            y = QUOTE(4 * SIZE_M * GRID_H);
-            action = "['treeMoveClick',_this] call (uinamespace getvariable 'ORBATSettings_script');";
-            tooltip = "Move the selected elements. Hold Ctrl or Shift to select several";
+            y = QUOTE(2.5 * SIZE_M * GRID_H);
+            w = QUOTE(ORBAT_BUTTON_W * GRID_W);
+            h = QUOTE(SIZE_M * GRID_H);
+            onButtonClick = "['treeMoveClick',_this] call (uinamespace getvariable 'ORBATSettings_script');";
+            tooltip = "Move the selected elements to a new parent. Hold Ctrl or Shift to select several";
         };
         class TreeAdd : TreeMove
         {
             idc = 105;
             text = "Add";
-            x = QUOTE((((ATTRIBUTE_TITLE_W+ATTRIBUTE_CONTENT_W) - SIZE_M ) * GRID_W)/4 + SIZE_M * GRID_W);
-            action = "['treeAddClick',_this] call (uinamespace getvariable 'ORBATSettings_script');";
+            x = QUOTE((SIZE_M + 1 * (ORBAT_BUTTON_W + ORBAT_GAP)) * GRID_W);
+            onButtonClick = "['treeAddClick',_this] call (uinamespace getvariable 'ORBATSettings_script');";
             tooltip = "Add a new virtual element as a child of the selected element. You can not create a virtual element on a real group.";
         };
         class TreeEdit : TreeMove
         {
             idc = 106;
             text = "Edit";
-            x = QUOTE((((ATTRIBUTE_TITLE_W+ATTRIBUTE_CONTENT_W) - SIZE_M ) * GRID_W)/4 *2 + SIZE_M * GRID_W);
-            action = "['treeEditClick',_this] call (uinamespace getvariable 'ORBATSettings_script');";
+            x = QUOTE((SIZE_M + 2 * (ORBAT_BUTTON_W + ORBAT_GAP)) * GRID_W);
+            onButtonClick = "['treeEditClick',_this] call (uinamespace getvariable 'ORBATSettings_script');";
             tooltip = "Edit the orbat settings for the selected element";
         };
         class TreeDel : TreeMove
         {
             idc = 107;
             text = "Delete";
-            x = QUOTE((((ATTRIBUTE_TITLE_W+ATTRIBUTE_CONTENT_W) - SIZE_M ) * GRID_W)/4 *3 + SIZE_M * GRID_W);
-            action = "['treeDelClick',_this] call (uinamespace getvariable 'ORBATSettings_script');";
+            x = QUOTE((SIZE_M + 3 * (ORBAT_BUTTON_W + ORBAT_GAP)) * GRID_W);
+            onButtonClick = "['treeDelClick',_this] call (uinamespace getvariable 'ORBATSettings_script');";
             tooltip = "Delete the virtual element. This will not delete real groups";
         };
         class OrbatTree : ctrlTree
         {
             idc = 102;
             x = QUOTE(SIZE_M * GRID_W);
-            w = QUOTE((ATTRIBUTE_TITLE_W+ATTRIBUTE_CONTENT_W - (3.5*SIZE_M)) * GRID_W);
-            y = QUOTE(5 * SIZE_M * GRID_H);
-            h = QUOTE(19 * SIZE_M * GRID_H);
+            y = QUOTE(ORBAT_TREE_Y * SIZE_M * GRID_H);
+            w = QUOTE((ORBAT_W - ORBAT_ARROW_W - ORBAT_GAP) * GRID_W);
+            h = QUOTE((24 - ORBAT_TREE_Y) * SIZE_M * GRID_H);
             multiselectEnabled = 1;
             disableKeyboardSearch = 1;
             colorDisabled[] = {1,1,1,0.25};
@@ -120,73 +108,41 @@ class ORBATSettings : Toolbox
             colorBackground[] = {0,0,0,0.3};
         };
 
-        class TreeTop : RscButtonMenu
+        // Column of arrows right next to the tree
+        class TreeTop : ctrlButtonPictureKeepAspect
         {
             idc = 124;
-            style = ST_CENTER + ST_PICTURE + ST_KEEP_ASPECT_RATIO;
-
-            animTextureNormal = "\x\tmf\addons\orbat\ui\arrow_top_ca.paa";
-            animTextureDisabled =  "\x\tmf\addons\orbat\ui\arrow_top_ca.paa";
-            animTextureOver =  "\x\tmf\addons\orbat\ui\arrow_top_ca.paa";
-            animTextureFocused =  "\x\tmf\addons\orbat\ui\arrow_top_ca.paa";
-            animTexturePressed =  "\x\tmf\addons\orbat\ui\arrow_top_ca.paa";
-            animTextureDefault =  "\x\tmf\addons\orbat\ui\arrow_top_ca.paa";
-
-            color[] = {0,0,0,0.6};
-            color2[] = {0,0,0,1};
-            colorDisabled[] = {0,0,0,0.3};
-            colorBackground[] = {1,1,1,1};
-            colorBackground2[] = {1,1,1,0.5};
-
-            text = "";
-            h = QUOTE(1*SIZE_M * GRID_H);//(ATTRIBUTE_TITLE_W+ATTRIBUTE_CONTENT_W  - SIZE_M) * GRID_W * 0.1; //SIZE_M * GRID_H; //keep square
-            x = QUOTE((ATTRIBUTE_TITLE_W+ATTRIBUTE_CONTENT_W - (2.5*SIZE_M)) * GRID_W);
-            w = QUOTE(2.5*SIZE_M * GRID_W); //(ATTRIBUTE_TITLE_W+ATTRIBUTE_CONTENT_W  - SIZE_M) * GRID_W * 0.1;
-            y = QUOTE(8.3 * SIZE_M * GRID_H);
-            action = "['moveTop',_this] call (uinamespace getvariable 'ORBATSettings_script');";
-            tooltip = "Move the current entry to the top.";
+            text = "\x\tmf\addons\orbat\ui\arrow_top_ca.paa";
+            x = QUOTE((SIZE_M + ORBAT_W - ORBAT_ARROW_W) * GRID_W);
+            y = QUOTE(ORBAT_TREE_Y * SIZE_M * GRID_H);
+            w = QUOTE(ORBAT_ARROW_W * GRID_W);
+            h = QUOTE(ORBAT_ARROW_W * GRID_H);
+            onButtonClick = "['moveTop',_this] call (uinamespace getvariable 'ORBATSettings_script');";
+            tooltip = "Move the selected entries to the top.";
         };
         class TreeUp : TreeTop
         {
             idc = 125;
-            y = QUOTE(10.45* SIZE_M * GRID_H);
-
-            animTextureNormal = "\a3\ui_f\data\gui\Rsc\RscDisplayMultiplayer\arrow_up_ca.paa";
-            animTextureDisabled = "\a3\ui_f\data\gui\Rsc\RscDisplayMultiplayer\arrow_up_ca.paa";
-            animTextureOver = "\a3\ui_f\data\gui\Rsc\RscDisplayMultiplayer\arrow_up_ca.paa";
-            animTextureFocused = "\a3\ui_f\data\gui\Rsc\RscDisplayMultiplayer\arrow_up_ca.paa";
-            animTexturePressed = "\a3\ui_f\data\gui\Rsc\RscDisplayMultiplayer\arrow_up_ca.paa";
-            animTextureDefault = "\a3\ui_f\data\gui\Rsc\RscDisplayMultiplayer\arrow_up_ca.paa";
-
-            action = "['moveUp',_this] call (uinamespace getvariable 'ORBATSettings_script');";
-            tooltip = "Move the current entry up.";
+            text = "\a3\ui_f\data\gui\Rsc\RscDisplayMultiplayer\arrow_up_ca.paa";
+            y = QUOTE(ORBAT_TREE_Y * SIZE_M * GRID_H + 1 * (ORBAT_ARROW_W + ORBAT_GAP) * GRID_H);
+            onButtonClick = "['moveUp',_this] call (uinamespace getvariable 'ORBATSettings_script');";
+            tooltip = "Move the selected entries up.";
         };
         class TreeDown : TreeTop
         {
             idc = 126;
-            animTextureNormal = "\a3\ui_f\data\gui\Rsc\RscDisplayMultiplayer\arrow_down_ca.paa";
-            animTextureDisabled = "\a3\ui_f\data\gui\Rsc\RscDisplayMultiplayer\arrow_down_ca.paa";
-            animTextureOver = "\a3\ui_f\data\gui\Rsc\RscDisplayMultiplayer\arrow_down_ca.paa";
-            animTextureFocused = "\a3\ui_f\data\gui\Rsc\RscDisplayMultiplayer\arrow_down_ca.paa";
-            animTexturePressed = "\a3\ui_f\data\gui\Rsc\RscDisplayMultiplayer\arrow_down_ca.paa";
-            animTextureDefault = "\a3\ui_f\data\gui\Rsc\RscDisplayMultiplayer\arrow_down_ca.paa";
-            y = QUOTE(12.6 * SIZE_M * GRID_H);
-            action = "['moveDown',_this] call (uinamespace getvariable 'ORBATSettings_script');";
-            tooltip = "Move the current entry down.";
+            text = "\a3\ui_f\data\gui\Rsc\RscDisplayMultiplayer\arrow_down_ca.paa";
+            y = QUOTE(ORBAT_TREE_Y * SIZE_M * GRID_H + 2 * (ORBAT_ARROW_W + ORBAT_GAP) * GRID_H);
+            onButtonClick = "['moveDown',_this] call (uinamespace getvariable 'ORBATSettings_script');";
+            tooltip = "Move the selected entries down.";
         };
-        class TreeBottom : TreeDown
+        class TreeBottom : TreeTop
         {
-            animTextureNormal = "\x\tmf\addons\orbat\ui\arrow_bottom_ca.paa";
-            animTextureDisabled =  "\x\tmf\addons\orbat\ui\arrow_bottom_ca.paa";
-            animTextureOver =  "\x\tmf\addons\orbat\ui\arrow_bottom_ca.paa";
-            animTextureFocused =  "\x\tmf\addons\orbat\ui\arrow_bottom_ca.paa";
-            animTexturePressed =  "\x\tmf\addons\orbat\ui\arrow_bottom_ca.paa";
-            animTextureDefault =  "\x\tmf\addons\orbat\ui\arrow_bottom_ca.paa";
-
             idc = 127;
-            y = QUOTE(14.75 * SIZE_M * GRID_H);
-            action = "['moveBottom',_this] call (uinamespace getvariable 'ORBATSettings_script');";
-            tooltip = "Move the current entry to the bottom.";
+            text = "\x\tmf\addons\orbat\ui\arrow_bottom_ca.paa";
+            y = QUOTE(ORBAT_TREE_Y * SIZE_M * GRID_H + 3 * (ORBAT_ARROW_W + ORBAT_GAP) * GRID_H);
+            onButtonClick = "['moveBottom',_this] call (uinamespace getvariable 'ORBATSettings_script');";
+            tooltip = "Move the selected entries to the bottom.";
         };
 
         //Move GUI
@@ -194,24 +150,23 @@ class ORBATSettings : Toolbox
         {
             idc = 120;
             text = "Select the new parent (double click)";
-            w = QUOTE((ATTRIBUTE_TITLE_W+ATTRIBUTE_CONTENT_W-SIZE_M) * GRID_W);
+            w = QUOTE(ORBAT_W * GRID_W);
             x = QUOTE(SIZE_M * GRID_W);
             style = ST_LEFT;
-            y = QUOTE(3.25 * SIZE_M * GRID_H);
+            y = QUOTE(1.25 * SIZE_M * GRID_H);
             tooltip = "Hierarchy tree of ORBAT";
         };
 
         class MoveTree : ctrlTree
         {
             idc = 108;
-            x = QUOTE(1 * SIZE_M * GRID_W);
-            w = QUOTE((ATTRIBUTE_TITLE_W+ATTRIBUTE_CONTENT_W-SIZE_M) * GRID_W);
-            y = QUOTE(4.5 * SIZE_M * GRID_H);
-            h = QUOTE(19 * SIZE_M * GRID_H);
+            x = QUOTE(SIZE_M * GRID_W);
+            w = QUOTE(ORBAT_W * GRID_W);
+            y = QUOTE(2.5 * SIZE_M * GRID_H);
+            h = QUOTE(21 * SIZE_M * GRID_H);
             multiselectEnabled = 0; // Only one new parent
             disableKeyboardSearch = 1;
             colorDisabled[] = {1,1,1,0.25};
-            //action = "['treeClick',_this] call (uinamespace getvariable 'ORBATSettings_script');";
             onTreeDblClick = "['moveTreeDoubleClick',_this] call (uinamespace getvariable 'ORBATSettings_script');";
             colorBackground[] = {0,0,0,0.3};
         };
@@ -220,8 +175,8 @@ class ORBATSettings : Toolbox
             idc = 121;
             text = "Cancel";
             y = QUOTE(24 * SIZE_M * GRID_H);
-            x = QUOTE((((ATTRIBUTE_TITLE_W+ATTRIBUTE_CONTENT_W) - SIZE_M ) * GRID_W / 8)*4.5 + SIZE_M * GRID_W);
-            action = "['editOrbatEntryClickCancel',_this] call (uinamespace getvariable 'ORBATSettings_script');";
+            x = QUOTE((SIZE_M + ORBAT_W - ORBAT_BUTTON_W) * GRID_W);
+            onButtonClick = "['editOrbatEntryClickCancel',_this] call (uinamespace getvariable 'ORBATSettings_script');";
             tooltip = "Cancel moving the element.";
         };
 
@@ -390,22 +345,22 @@ class ORBATSettings : Toolbox
             onToolboxSelChanged = ""; // missionnamespace setvariable ['Rank_value',_this select 1];
         };
 
-        class EditOrbatEntryOk : RscButtonMenu
+        class EditOrbatEntryOk : ctrlButton
         {
             idc = 118;
             text = "Ok";
             y = QUOTE(23.5 * SIZE_M * GRID_H);
-            w = QUOTE(((ATTRIBUTE_TITLE_W+ATTRIBUTE_CONTENT_W) - SIZE_M ) * GRID_W / 6);
-            x = QUOTE((((ATTRIBUTE_TITLE_W+ATTRIBUTE_CONTENT_W) - SIZE_M ) * GRID_W / 6)*1.5 + SIZE_M * GRID_W);
+            w = QUOTE(ORBAT_BUTTON_W * GRID_W);
+            x = QUOTE((SIZE_M + ORBAT_W - 2 * ORBAT_BUTTON_W - ORBAT_GAP) * GRID_W);
             h = QUOTE(SIZE_M * GRID_H);
-            action = "['editOrbatEntryClickOkay',_this] call (uinamespace getvariable 'ORBATSettings_script');";
+            onButtonClick = "['editOrbatEntryClickOkay',_this] call (uinamespace getvariable 'ORBATSettings_script');";
         };
         class EditOrbatEntryCancel : EditOrbatEntryOk
         {
             idc = 119;
             text = "Cancel";
-            x = QUOTE((((ATTRIBUTE_TITLE_W+ATTRIBUTE_CONTENT_W) - SIZE_M ) * GRID_W / 6)*3.5 + SIZE_M * GRID_W);
-            action = "['editOrbatEntryClickCancel',_this] call (uinamespace getvariable 'ORBATSettings_script');";
+            x = QUOTE((SIZE_M + ORBAT_W - ORBAT_BUTTON_W) * GRID_W);
+            onButtonClick = "['editOrbatEntryClickCancel',_this] call (uinamespace getvariable 'ORBATSettings_script');";
         };
 
     };

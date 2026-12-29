@@ -157,6 +157,8 @@ class ctrlToolbox;// : ctrlDefaultText;
 class ctrlCombo;
 
 class RscButtonMenu;
+class ctrlButton;
+class ctrlButtonPictureKeepAspect;
 
 class CfgScriptPaths
 {

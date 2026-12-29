@@ -83,20 +83,6 @@ with uiNamespace do {
                 _toPlace pushBack [_reserveId, _x];
             };
 
-            {
-                private _markerEntry = ([_x, "TMF_SpecialistMarker"] call fn_getDraft) # 0;
-                if (_markerEntry isEqualType "") then { _markerEntry = call compile _markerEntry; };
-                if (count _markerEntry > 0) then {
-                    _markerEntry params ["_mTexture"];
-                    if (_mTexture != "") then {
-                        if (_var != -1) then {
-                            _toPlace pushBack [_var, _x];
-                        } else {
-                            _toPlace pushBack [_reserveId, _x];
-                        };
-                    };
-                };
-            } forEach (units _x);
         };
     } forEach _relevantGroups;
 
@@ -122,15 +108,16 @@ with uiNamespace do {
         _entry params ["_data", "_children"];
         _data params ["_uniqueID","_name","_tex1","_tex2",["_fName",""]];
 
-        private _string = _fName;
+        private _string = [_fName, "(unnamed)"] select (_fName == "");
         if (_name != "") then {
-            _string = format["%1 (Marker: %2)", _fName, _name];
+            _string = format ["%1  [%2]", _string, _name];
         };
 
         private _myLocation = _location + [_ctrlTree tvAdd [_location, _string]];
         _ctrlTree tvExpand _myLocation;
         _ctrlTree tvSetPicture [_myLocation, _tex1];
         _ctrlTree tvSetValue [_myLocation, OrbatTree_Data pushBack _uniqueID];
+        _ctrlTree tvSetTooltip [_myLocation, format ["Briefing: %1\nMarker: %2", _fName, _name]];
         OrbatTree_Paths pushBack _myLocation;
 
         //ENTITY,SORT_ID
@@ -191,26 +178,6 @@ with uiNamespace do {
                     };
 
                     _toPlace set [_forEachIndex,-1];
-                } else {
-                    if (_entity isEqualType objNull) then {
-                        private _markerEntry = ([_entity, "TMF_SpecialistMarker"] call fn_getDraft) # 0;
-                        if (_markerEntry isEqualType "") then { _markerEntry = call compile _markerEntry; };
-                        private _sortId = 0;
-                        if (count _markerEntry > 0) then {
-                            _markerEntry params ["_mTexture","",["_sortId",0]];
-                            if (_mTexture != "") then {
-                                private _returnedId = [_sortId, _entity] call _fnc_addinQueue;
-                                if (_returnedId != _sortId) then {
-                                    _markerEntry set [2,_returnedId];
-                                    [_entity, "TMF_SpecialistMarker", str _markerEntry] call fn_setDraft
-                                };
-                            };
-                        };/* else {
-                            _markerEntry = ["","",0];
-                        };*/
-
-                        _toPlace set [_forEachIndex,-1];
-                    };
                 };
             };
         } forEach _toPlace;
@@ -225,57 +192,78 @@ with uiNamespace do {
             if (_entry isEqualType []) then {
                 [_entry, _myLocation] call fn_processTreeEntry;
             };
-            //Groups
+            //Groups and vehicles
             private _isVeh = _entry in vehicles;
             if (_entry isEqualType grpNull || _isVeh) then {
                 private _groupMarkerData =  ([_entry, "TMF_groupMarker"] call fn_getDraft) select 0;
                 if (_groupMarkerData isEqualType "") then { _groupMarkerData = call compile _groupMarkerData; };
+                _groupMarkerData params [["_icon", ""], ["_mName", ""]];
 
                 private _string = "";
+                private _tooltip = "";
                 if (_isVeh) then {
-                    // Get callsign.
                     private _callsign = (_entry get3DENAttribute "TMF_orbat_vehicleCallsign") param [0,""];
-                    _string = format ["VEHICLE - %1",getText (configOf _entry >> "displayName")];
-                    if (count _callsign > 0) then {
-                        _string = _string + format [" (Callsign: %1)",_callsign];
-                    }
-                } else { // Not Veh must be group
-                    _string = format["GROUP - %1", groupId _entry];
-                };
-                if (count _groupMarkerData > 0) then {
-                    if ((_groupMarkerData select 1) != "") then {
-                        _string = _string + format[" (Marker: %1)", _groupMarkerData select 1];
+                    _string = getText (configOf _entry >> "displayName");
+                    _tooltip = "Vehicle: " + _string;
+                    if (_callsign != "") then {
+                        _string = format ["%1 ""%2""", _string, _callsign];
+                        _tooltip = _tooltip + "\nCallsign: " + _callsign;
                     };
+                } else {
+                    _string = groupId _entry;
+                    _tooltip = "Group: " + _string;
+                };
+                if (_mName != "") then {
+                    _string = format ["%1  [%2]", _string, _mName];
+                    _tooltip = _tooltip + "\nMarker: " + _mName;
                 };
                 private _location = _myLocation + [_ctrlTree tvAdd [_myLocation, _string]];
 
                 _ctrlTree tvSetValue [_location, OrbatTree_Data pushBack _entry];
                 OrbatTree_Paths pushBack _location;
-                if (count _groupMarkerData > 0) then {
-                    _groupMarkerData params ["_icon"];//,"_mName","_size"];
+                if (_icon != "") then {
                     _ctrlTree tvSetPicture [_location, _icon];
+                } else {
+                    if (_isVeh) then { _ctrlTree tvSetPicture [_location, getText (configOf _entry >> "picture")]; };
+                    _ctrlTree tvSetColor [_location, [1, 1, 1, 0.6]];
+                    _tooltip = _tooltip + "\nNo map marker";
                 };
-            } else {
-                if (_entry isEqualType objNull) then {
-                    private _unitMarkerData =  ([_entry, "TMF_SpecialistMarker"] call fn_getDraft) select 0;
-                    if (_unitMarkerData isEqualType "") then { _unitMarkerData = call compile _unitMarkerData; };
-                    if (count _unitMarkerData > 0) then {
-                        _unitMarkerData params ["_unitIcon","_mName"];
-                        private _roleDesc = ((_entry get3DENAttribute "description") select 0);
+                if ((([_entry, "TMF_OrbatParent"] call fn_getDraft) param [0, -1]) == -1) then {
+                    _ctrlTree tvSetColor [_location, [1, 0.7, 0.2, 1]];
+                    _tooltip = _tooltip + "\nNot placed in the ORBAT yet. It stays under the top entry until you move it.";
+                };
+                _ctrlTree tvSetTooltip [_location, _tooltip];
+
+                // Units with a specialist marker, under their own group
+                if (!_isVeh) then {
+                    private _units = [];
+                    {
+                        private _unitMarkerData = ([_x, "TMF_SpecialistMarker"] call fn_getDraft) select 0;
+                        if (_unitMarkerData isEqualType "") then { _unitMarkerData = call compile _unitMarkerData; };
+                        _unitMarkerData params [["_unitIcon", ""], ["_unitMarker", ""], ["_unitSortId", 0]];
+                        if (_unitIcon != "") then {
+                            _units pushBack [_unitSortId, _forEachIndex, _x, _unitIcon, _unitMarker];
+                        };
+                    } forEach (units _entry);
+                    _units sort true;
+                    {
+                        _x params ["", "", "_unit", "_unitIcon", "_unitMarker"];
+                        // Role descriptions often end with @group, which the parent already shows
+                        private _roleDesc = (((_unit get3DENAttribute "description") select 0) splitString "@") param [0, ""];
                         if (_roleDesc isEqualTo "") then {
-                            _roleDesc =    getText (configOf _entry >> "displayName");
+                            _roleDesc = getText (configOf _unit >> "displayName");
                         };
-                        private _string = format["UNIT - %1", _roleDesc];
-                        if (_mName != "") then {
-                            _string = format["%1 (Marker: %2)", _string, _mName];
+                        private _unitString = _roleDesc;
+                        if (_unitMarker != "") then {
+                            _unitString = format ["%1  [%2]", _roleDesc, _unitMarker];
                         };
-
-                        _location = _myLocation + [_ctrlTree tvAdd [_myLocation, _string]];
-
-                        _ctrlTree tvSetPicture [_location, _unitIcon];
-                        _ctrlTree tvSetValue [_location, OrbatTree_Data pushBack _entry];
-                        OrbatTree_Paths pushBack _location;
-                    };
+                        private _unitLocation = _location + [_ctrlTree tvAdd [_location, _unitString]];
+                        _ctrlTree tvSetPicture [_unitLocation, _unitIcon];
+                        _ctrlTree tvSetTooltip [_unitLocation, format ["Unit: %1\nMarker: %2", _roleDesc, _unitMarker]];
+                        _ctrlTree tvSetValue [_unitLocation, OrbatTree_Data pushBack _unit];
+                        OrbatTree_Paths pushBack _unitLocation;
+                    } forEach _units;
+                    _ctrlTree tvExpand _location;
                 };
             };
         } forEach orbat_queue;

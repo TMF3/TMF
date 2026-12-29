@@ -3,7 +3,7 @@
 params ["_mode",["_params",[]]];
 
 //idcs for various controls, as to hide/show them as needed.
-#define MAIN_IDCS [102,103,104,105,106,107,124,125,126,127]
+#define MAIN_IDCS [102,104,105,106,107,124,125,126,127]
 #define EDIT_IDCS [109,110,111,112,113,114,115,116,117,118,119,122,123]
 #define MOVE_IDCS [120,108,121]
 
