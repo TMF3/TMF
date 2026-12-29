@@ -34,6 +34,7 @@ params ["_mode", ["_params", []]];
 #define IDC_TREE_NETWORK 1543
 #define IDC_TREE 189437
 #define IDC_TREE_SEARCH 1552
+#define IDC_TREE_SEARCH_CLEAR 1553
 
 // Channel editor window, see displayRadioEditor.hpp
 #define IDC_EDITOR_SHORT 100
@@ -540,6 +541,8 @@ with uiNamespace do {
                 COLOR_NORMAL
             }];
             _ctrlTree tvSetPictureRight [_path, if (_status == STATUS_OFF) then {""} else {STATUS_ICONS select _status}];
+            // The icons look alike, so colour them: green has it, amber some or the leader, faint none
+            _ctrlTree tvSetPictureRightColor [_path, [[1,1,1,0.25], [1,0.7,0.2,1], [1,0.7,0.2,1], [0.4,0.9,0.4,1]] select (_status max 0)];
         } forEach RadioChannels_nodes;
     };
 
@@ -701,6 +704,14 @@ with uiNamespace do {
         RadioCurrentNetwork
     };
 
+    // Magnifier while the search is empty, a cross to clear it otherwise
+    RadioChannels_fnc_updateSearchIcon = {
+        private _empty = RadioChannels_search == "";
+        private _ctrlButton = RadioChannels_ctrlGroup controlsGroupCtrl IDC_TREE_SEARCH_CLEAR;
+        _ctrlButton ctrlSetText (["\a3\3DEN\Data\Displays\Display3DEN\search_end_ca.paa", "\a3\3DEN\Data\Displays\Display3DEN\search_start_ca.paa"] select _empty);
+        _ctrlButton ctrlSetTooltip (["Clear the search", "Search by side, faction, group or role"] select _empty);
+    };
+
     RadioChannels_fnc_refreshAll = {
         call RadioChannels_fnc_fillNetworkCombos;
         call RadioChannels_fnc_refreshChannels;
@@ -773,6 +784,7 @@ with uiNamespace do {
 
             RadioChannels_treeBuilt = nil;
             RadioChannels_search = "";
+            call RadioChannels_fnc_updateSearchIcon;
             [""] call RadioChannels_fnc_buildTree;
             call RadioChannels_fnc_refreshAll;
         };
@@ -964,6 +976,7 @@ with uiNamespace do {
             _params params ["", "_text"];
             if (_text isEqualTo RadioChannels_search) exitWith {};
             RadioChannels_search = _text;
+            call RadioChannels_fnc_updateSearchIcon;
             [_text] call RadioChannels_fnc_buildTree;
             call RadioChannels_fnc_updateTree;
         };
@@ -971,6 +984,7 @@ with uiNamespace do {
         case "searchClear": {
             (RadioChannels_ctrlGroup controlsGroupCtrl IDC_TREE_SEARCH) ctrlSetText "";
             RadioChannels_search = "";
+            call RadioChannels_fnc_updateSearchIcon;
             [""] call RadioChannels_fnc_buildTree;
             call RadioChannels_fnc_updateTree;
         };
