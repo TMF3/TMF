@@ -24,7 +24,7 @@ private _screenSize = [(0.04 * (safeZoneW min (safeZoneH * 4 / 3))), (0.01 * saf
     // check if the average pos is on the screen
     private _screenPos = worldToScreen _grpPos;
     private _distToCam = _grpPos distance _camPos;
-    private _render = (GVAR(showGroupMarkers) == 1 || !_isAI) && {_screenPos isNotEqualTo [] && _distToCam <= _viewDistance};
+    private _render = (GVAR(showGroupMarkers) == 1 || !_isAI) && {_screenPos isNotEqualTo [] && _distToCam <= _viewDistance} && {units _x findIf {!isObjectHidden _x} != -1};
 
     // circumevent the restriction on storing controls in namespace
     private _control = _x getVariable [QGVAR(tagControl), [controlNull]] select 0;
@@ -62,7 +62,7 @@ private _screenSize = [(0.04 * (safeZoneW min (safeZoneH * 4 / 3))), (0.01 * saf
 
                 // circumevent the restriction on storing controls in namespace
 
-                if (_screenPos isNotEqualTo [] && _distToCam <= 500) then {
+                if (_screenPos isNotEqualTo [] && {_distToCam <= 500} && {!isObjectHidden _x}) then {
                     if (isNull _control) then {
                         [_x] call FUNC(createUnitControl);
                         _control = _x getVariable [QGVAR(tagControl), [controlNull]] select 0;
@@ -117,7 +117,7 @@ private _screenSize = [(0.04 * (safeZoneW min (safeZoneH * 4 / 3))), (0.01 * saf
     private _screenPos = worldToScreen _pos;
     private _distToCam = _pos distance _camPos;
 
-    if (alive _x && { _screenPos isNotEqualTo [] } && {crew _x findIf {alive _x} != -1} && {_distToCam <= 500} ) then {
+    if (alive _x && { _screenPos isNotEqualTo [] } && {!isObjectHidden _x} && {crew _x findIf {alive _x} != -1} && {_distToCam <= 500} ) then {
         private _color = (side _x) call CFUNC(sideToColor);
         private _hasFired = _x getVariable [QGVAR(fired), 0];
         if (_hasFired > 0) then {
@@ -193,7 +193,7 @@ if(!GVAR(tracers)) exitWith {};
     _x params ["_object","_posArray","_last","_time","_type"];
     private _pos = _posArray select -1;
     if (!isNull _object) then {
-        private _pos = [_object] call CFUNC(getPosVisual);
+        _pos = [_object] call CFUNC(getPosVisual);
     };
     private _render = (_camPos distance2D _pos <= 400);
     if (_type > 0 && _render) then {
