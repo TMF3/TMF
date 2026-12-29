@@ -115,6 +115,10 @@
 
 /* RESPAWN MENU */
 
+// Entries of the side and faction lists with and without players
+#define TMF_ADMINMENU_RESP_COLOR_PLAYERS [1, 0.8, 0.2, 1]
+#define TMF_ADMINMENU_RESP_COLOR_EMPTY [0.5, 0.5, 0.5, 1]
+
 #define IDC_TMF_ADMINMENU_RESP_SOMETHING            5641243
 #define IDC_TMF_ADMINMENU_RESP_SPECTATORLIST        26891
 #define IDC_TMF_ADMINMENU_RESP_GROUPLIST            26892

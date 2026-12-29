@@ -8,7 +8,7 @@ GVAR(spectatorList) = [];
 GVAR(selectedRespawnGroup) = [];
 GVAR(respawn_rank) = 0; // initialize
 
-if (isNil QGVAR(lastFactionSelection)) then {GVAR(lastFactionSelection) = [0,0];};
+if (isNil QGVAR(lastFactionSelection)) then {GVAR(lastFactionSelection) = ["",""];}; // Category, faction
 // GVAR(selectedRespawnGroup) format 
 // Rank: Int (0-6), Object: Player, Role: Int (0 -> count respawnMenuRoles)
 
@@ -37,26 +37,66 @@ private _index = -1;
 // Handle all the factions
 
 // Build up a pool of who is using what faction from assign gear.
-private _playerFactions = [] call CBA_fnc_hashCreate;
+private _players = [] call FUNC(respawn_getPlayers);
+private _playerFactions = createHashMap;
 {
-    private _faction = _x getVariable ["tmf_assignGear_faction",""];
+    _x params ["", "_faction"];
     if (_faction != "") then {
-        if ([_playerFactions,_faction] call CBA_fnc_hashHasKey) then {
-            private _value = [_playerFactions,_faction] call CBA_fnc_hashGet;
-            [_playerFactions,_faction,_value + 1] call CBA_fnc_hashSet;
-        } else {
-            [_playerFactions,_faction,1] call CBA_fnc_hashSet;
-        };
+        _playerFactions set [_faction, (_playerFactions getOrDefault [_faction, 0]) + 1];
     };
-} forEach (allPlayers);
+} forEach _players;
+
+// Preselect the side and faction of the players. The last selection is only kept if it still has players
+private _sidePlayerCounts = [east, west, independent, civilian] apply { // Same order as GVAR(selectedSide)
+    private _side = _x;
+    {(_x select 0) isEqualTo _side} count _players
+};
+if (isNil QGVAR(selectedSide)) then {GVAR(selectedSide) = 1;};
+if ((_sidePlayerCounts select GVAR(selectedSide)) == 0 && {selectMax _sidePlayerCounts > 0}) then {
+    GVAR(selectedSide) = _sidePlayerCounts find (selectMax _sidePlayerCounts);
+};
+
+GVAR(lastFactionSelection) params ["_selectedCategory", "_selectedFaction"];
+private _selectedSide = GVAR(selectedSide) call EFUNC(common,numToSide);
+private _sideFactions = (_players select {(_x select 0) isEqualTo _selectedSide}) apply {_x select 1};
+_sideFactions = _sideFactions select {
+    _x != "" && {isClass (missionConfigFile >> "CfgLoadouts" >> _x) || {isClass (configFile >> "CfgLoadouts" >> _x)}}
+};
+if (_sideFactions isNotEqualTo []) then {
+    if !(_selectedFaction in _sideFactions) then {
+        private _mostPlayers = 0;
+        {
+            private _faction = _x;
+            private _count = {_x == _faction} count _sideFactions;
+            if (_count > _mostPlayers) then {
+                _mostPlayers = _count;
+                _selectedFaction = _faction;
+            };
+        } forEach (_sideFactions arrayIntersect _sideFactions);
+    };
+    if (isClass (missionConfigFile >> "CfgLoadouts" >> _selectedFaction)) then {
+        _selectedCategory = "mission";
+    } else {
+        _selectedCategory = getText (configFile >> "CfgLoadouts" >> _selectedFaction >> "category");
+        if (_selectedCategory == "") then {_selectedCategory = "Other";};
+    };
+};
+
+// Selects the entry with the data, or the first one if there is none
+private _fnc_selectData = {
+    params ["_control", "_data"];
+    private _newIdx = 0;
+    for "_i" from 0 to (lbSize _control - 1) do {
+        if ((_control lbData _i) == _data) exitWith {_newIdx = _i;};
+    };
+    _control lbSetCurSel _newIdx;
+};
 
 if (_missionConfig isNotEqualTo []) then {
     private _players = 0;
     {
         private _factionName = (toLower(configName _x));
-            if ([_playerFactions,_factionName] call CBA_fnc_hashHasKey) then {
-            _players = _players + ([_playerFactions,_factionName] call CBA_fnc_hashGet);
-        };
+        _players = _players + (_playerFactions getOrDefault [_factionName, 0]);
     } forEach _missionConfig;
 
     private _text = "From Mission File";
@@ -65,6 +105,10 @@ if (_missionConfig isNotEqualTo []) then {
     };
     private _index = _control lbAdd _text;
     _control lbSetData [_index, "mission"];
+    if (_players > 0) then {
+        _control lbSetColor [_index, TMF_ADMINMENU_RESP_COLOR_PLAYERS];
+        _control lbSetSelectColor [_index, TMF_ADMINMENU_RESP_COLOR_PLAYERS];
+    };
 };
 
 private _factionCategories = [];
@@ -76,9 +120,7 @@ private _factionCategoryPlayerCounts = [];
     private _players = 0;
     // Mission faction class overrides so show 0 if configFile class is of same name.
     if (!isClass (missionConfigFile >> "CfgLoadouts" >> _configName)) then {
-        if ([_playerFactions,_configName] call CBA_fnc_hashHasKey) then {
-            _players = [_playerFactions,_configName] call CBA_fnc_hashGet;
-        };
+        _players = _playerFactions getOrDefault [_configName, 0];
     };
 
     private _idx = _factionCategories find _category;
@@ -104,23 +146,20 @@ _factionCategories sort true;
     };
     private _index = _control lbAdd _displayText;
     _control lbSetData [_index,_factionName];
+    if (_players > 0) then {
+        _control lbSetColor [_index, TMF_ADMINMENU_RESP_COLOR_PLAYERS];
+        _control lbSetSelectColor [_index, TMF_ADMINMENU_RESP_COLOR_PLAYERS];
+    };
 } forEach _factionCategories;
 
 GVAR(currentFactionCategory) = "";
 if (lbSize _control > 0) then {
-    private _lastIndex = GVAR(lastFactionSelection) select 0;
-    if (lbSize _control <= _lastIndex) then {
-        _lastIndex = 0;
-    };
-    _control lbSetCurSel _lastIndex; // set to previously used element.
-    GVAR(currentFactionCategory) = _control lbData _lastIndex;
-    GVAR(lastFactionSelection) set [0,_lastIndex];
+    [_control, _selectedCategory] call _fnc_selectData;
+    GVAR(currentFactionCategory) = _control lbData (lbCurSel _control);
 };
 _control ctrlAddEventHandler ["LBSelChanged",{[ctrlParent (param [0])] call FUNC(respawn_factionCategoryChanged);}];
 
 // Faction selector Control
-private _lastIndex = GVAR(lastFactionSelection) select 1; // Store this before executing below code, otherwise it will override.
-
 _control = (_display displayCtrl IDC_TMF_ADMINMENU_RESP_FACTION); /* respawnMenuFactionCombo */
 lbClear _control;
 _control ctrlAddEventHandler ["LBSelChanged",{[ctrlParent (param [0])] call FUNC(respawn_factionChanged);}];
@@ -128,12 +167,7 @@ _control ctrlAddEventHandler ["LBSelChanged",{[ctrlParent (param [0])] call FUNC
 [_display] call FUNC(respawn_factionCategoryChanged);
 
 if (lbSize _control > 0) then {
-    private _newIdx = lbCurSel _control;
-    if (lbSize _control > _lastIndex) then {
-        _control lbSetCurSel _lastIndex; // set to previously used element.
-        _newIdx = _lastIndex;
-    };
-    GVAR(lastFactionSelection) set [1,_newIdx];
+    [_control, _selectedFaction] call _fnc_selectData;
 };
 /* Fill Roles */
 
@@ -143,37 +177,25 @@ if (lbSize _control > 0) then {
 
 /* Fill Side selection */
 
-private _west = 0; private _east = 0; private _resistance = 0; private _civilian = 0;
-{
-    switch (side _x) do {
-        case blufor: {_west = _west + 1;};
-        case opfor: {_east = _east + 1;};
-        case independent: {_resistance = _resistance + 1;};
-        case civilian: {_civilian = _civilian + 1;};
-    };
-} forEach (allPlayers select {alive _x});
-
-
 _control = (_display displayCtrl IDC_TMF_ADMINMENU_RESP_SIDE); /* Side control */
 lbClear _control;
 
-private _idx = _control lbAdd format["BLUFOR (%1p)",_west];
-_control lbSetValue [_idx,1];
-_control lbSetColor [_idx,(west) call EFUNC(common,sideToColor)];
-private _idx = _control lbAdd format["OPFOR (%1p)",_east];
-_control lbSetValue [_idx,0];
-_control lbSetColor [_idx,(east) call EFUNC(common,sideToColor)];
-private _idx = _control lbAdd format["GREENFOR (%1p)",_resistance];
-_control lbSetValue [_idx,2];
-_control lbSetColor [_idx,(independent) call EFUNC(common,sideToColor)];
-private _idx = _control lbAdd format["Civilian (%1p)",_civilian];
-_control lbSetValue [_idx,3];
-if (!isNil QGVAR(selectedSide)) then {
-    _control lbSetCurSel ([1,0,2,3] find GVAR(selectedSide));
-} else {
-    _control lbSetCurSel 0;
-    GVAR(selectedSide) = 1;
-};
+{
+    _x params ["_name", "_sideNum"];
+    private _count = _sidePlayerCounts select _sideNum;
+    private _idx = _control lbAdd format ["%1 (%2p)", _name, _count];
+    _control lbSetValue [_idx, _sideNum];
+    // Only sides with players get their colour
+    private _color = if (_count > 0) then {
+        (_sideNum call EFUNC(common,numToSide)) call EFUNC(common,sideToColor)
+    } else {
+        TMF_ADMINMENU_RESP_COLOR_EMPTY
+    };
+    _control lbSetColor [_idx, _color];
+    if (_sideNum == GVAR(selectedSide)) then {
+        _control lbSetCurSel _idx;
+    };
+} forEach [["BLUFOR", 1], ["OPFOR", 0], ["GREENFOR", 2], ["Civilian", 3]];
 _control ctrlAddEventHandler ["LBSelChanged",{GVAR(selectedSide) = (_this select 0) lbValue (_this select 1);}];
 
 //Default Rank listbox

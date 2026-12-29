@@ -4,7 +4,7 @@ private _oldUnit = player;
 private _oldUnitdata = _oldUnit getVariable [QEGVAR(spectator,unitData), false];
 
 if (_oldUnitdata isEqualType []) then {
-    _oldUnitdata params ["_group", "_faction", "_role", "_side", "_pos", "_objectParent", ["_groupData", []], ["_orbatFaction", ""]];
+    _oldUnitdata params ["_group", "_faction", "_role", "_side", "_pos", "_objectParent", ["_groupData", []], ["_orbatFaction", ""], ["_radios", []]];
 
     private _unitType = switch (_side) do {
         case blufor: {"B_Soldier_F"};
@@ -20,6 +20,8 @@ if (_oldUnitdata isEqualType []) then {
     if (_orbatFaction != "") then {
         _newUnit setVariable [QEGVAR(orbat,faction), _orbatFaction, true];
     };
+
+    _newUnit setVariable [QEGVAR(acre2,respawnRadios), _radios]; // Same radio channels as before
 
     if (!isNull _objectParent && {alive _objectParent}) then {
         _newUnit moveInAny _objectParent;

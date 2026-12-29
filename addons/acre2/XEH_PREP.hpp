@@ -1,6 +1,9 @@
 PREP(clientInit);
 PREP(createPresets);
 PREP(edenUnitToRadios);
+PREP(getRespawnRadios);
+PREP(initRespawnRadios);
+PREP(unitToChannels);
 PREP(unitToPreset);
 PREP(testBabel);
 PREP(testNets);

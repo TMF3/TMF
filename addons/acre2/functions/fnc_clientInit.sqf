@@ -83,28 +83,32 @@ if (!alive player) exitWith {};
 
     private _presetName = "default";
 
-    private _unitVarChannelList = _unit getVariable ["TMF_Channellist", []];
-    if (_unitVarChannelList isEqualType "") then { _unitVarChannelList = call compile _unitVarChannelList; };
-    private _groupVarChannelList = _unitGroup getVariable ["TMF_Channellist", []];
-    if (_groupVarchannelList isEqualType "") then { _groupVarchannelList = call compile _groupVarchannelList; };
-    private _groupVarLeaderChannelList = _unitGroup getVariable ["TMF_ChannellistLeader", []];
-    if (_groupVarLeaderChannelList isEqualType "") then { _groupVarLeaderChannelList = call compile _groupVarLeaderChannelList; };
+    // Respawned players are in a new group without network settings, so they get these from the respawn
+    (_unit getVariable [QGVAR(respawnRadios), []]) params [["_respawnNetwork", -1], ["_respawnChannels", []]];
+    private _unitChannels = [];
 
-    private _isGroupLeader = (leader _unitGroup == _unit);
     {
         private _radioPresetSetting = _x;
         private _radioPresetIdx = _forEachIndex;
         _radioPresetSetting params ["_conditions"];
-        private _passes = [_unit, _conditions] call EFUNC(common,evaluateCondArray);
+        private _passes = false;
+        if (_respawnNetwork != -1) then {
+            _passes = _respawnNetwork == _radioPresetIdx;
+        } else {
+            _passes = [_unit, _conditions] call EFUNC(common,evaluateCondArray);
 
-        private _groupCond = _unitGroup getVariable ["TMF_Network",-1];
-        if (_groupCond == _radioPresetIdx) then { _passes = true; };
-        private _unitCond = _unit getVariable ["TMF_Network",-1];
-        if (_unitCond == _radioPresetIdx) then { _passes = true; };
+            private _groupCond = _unitGroup getVariable ["TMF_Network",-1];
+            if (_groupCond == _radioPresetIdx) then { _passes = true; };
+            private _unitCond = _unit getVariable ["TMF_Network",-1];
+            if (_unitCond == _radioPresetIdx) then { _passes = true; };
+        };
 
         if (_passes) exitWith {
             //uses these presets.
             _ourPresetIndex = _radioPresetIdx;
+
+            _unitChannels = [_unit, _ourPresetIndex] call FUNC(unitToChannels);
+            {_unitChannels pushBackUnique _x} forEach _respawnChannels;
 
             _presetName = format["tmf_preset%1",_ourPresetIndex];
             {
@@ -113,20 +117,14 @@ if (!alive player) exitWith {};
             } forEach GVAR(radioCoreSettings);
 
             {
-                _x params ["", "", "_radio", ["_chanConditions",[]]];
-
-                private _unitOnThisChannel = false;
-                call {
-                    if ([_unit, _chanConditions] call EFUNC(common,evaluateCondArray)) exitWith { _unitOnThisChannel = true; };
-                    if (_forEachIndex in _groupVarChannelList) exitWith { _unitOnThisChannel = true; };
-                    if (_forEachIndex in _unitVarChannelList) exitWith { _unitOnThisChannel = true; };
-                    if (_isGroupLeader && {_forEachIndex in _groupVarLeaderChannelList}) exitWith { _unitOnThisChannel = true; };
-                };
+                _x params ["", "", "_radio"];
+                private _unitOnThisChannel = _forEachIndex in _unitChannels;
                 (_channelsProcessed select ([_radio] call tmf_acre2_radioBasenameToSettingsIdx)) pushBack (_x + [_unitOnThisChannel]);
             } forEach ((_radioPresetSetting select 1)); // loop through channels for the preset
         };
     } forEach GVAR(networksWithRadioChannels);
     if (_ourPresetIndex == -1) then { systemChat "[Warning] TMF-ACRE no preset assigned for myself"; };
+    _unit setVariable [QGVAR(channels), [_ourPresetIndex, _unitChannels], true]; // Used when the player respawns
 
 
     // ====================================================================================

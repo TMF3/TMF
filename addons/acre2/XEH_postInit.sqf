@@ -66,6 +66,11 @@ if (_tmfNetworkEnabled) then {
         };
 
         publicVariable QGVAR(channelFrequencyOffsets);
+
+        // Wait until the units have their role and the network settings of their group
+        [{time > 5}, {
+            [] call FUNC(initRespawnRadios);
+        }] call CBA_fnc_waitUntilAndExecute;
     };
 
     GVAR(giveMissingRadios) = true;

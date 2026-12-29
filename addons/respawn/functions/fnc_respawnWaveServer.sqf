@@ -8,6 +8,12 @@
 
 params ["_groupName", "_position", "_faction", "_selectedRespawnGroup", "_markerType", "_markerColor", "_markerName", "_halo", "_side"];
 
+// Radio network and channels of each player, only set if the TMF radio networks are used
+private _radios = [];
+if (!isNil QEGVAR(acre2,respawnRadioRules)) then {
+    _radios = [_side, _faction, _selectedRespawnGroup apply {[_x select 1, _x select 2]}] call EFUNC(acre2,getRespawnRadios);
+};
+
 // Loop through each proposed client for respawn.
 {
     if (_halo) then {
@@ -26,7 +32,7 @@ params ["_groupName", "_position", "_faction", "_selectedRespawnGroup", "_marker
       _typeOfUnit,
       _rank,
       GVAR(serverRespawnPlayerCounter),
-      _leader,_halo,_side,_groupName] remoteExec [QFUNC(respawnLocalClient), _client];
+      _leader,_halo,_side,_groupName,_radios param [_forEachIndex, []]] remoteExec [QFUNC(respawnLocalClient), _client];
     
     //Setup respawned player to die if he disconnects?
     [GVAR(serverRespawnPlayerCounter)] spawn {
