@@ -66,7 +66,7 @@ fn_fillBinCombo = {
     OrbatSettings_fillingCombo = true; // lbSetCurSel fires LBSelChanged
     lbClear _ctrlCombo;
     private _bins = +([OrbatFactionsPresent, OrbatSidesPresent] select (OrbatSelection isEqualType east));
-    if !(OrbatSelection in _bins) then { _bins pushBack OrbatSelection; };
+    _bins pushBackUnique OrbatSelection;
     {
         private _index = -1;
         if (_x isEqualType east) then {
