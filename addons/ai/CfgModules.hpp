@@ -1,3 +1,5 @@
+class CBA_Extended_EventHandlers_base;
+
 class CfgVehicles
 {
     class Logic;

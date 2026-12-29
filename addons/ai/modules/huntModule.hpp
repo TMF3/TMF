@@ -20,7 +20,8 @@ class GVAR(huntModule) : Module_F
     // Menu displayed when the module is placed or double-clicked on by Zeus
 
 
-    class EventHandlers {
+    class EventHandlers: EventHandlers {
+        class CBA_Extended_EventHandlers: CBA_Extended_EventHandlers_base {};
         init = "if (isServer) then {[_this select 0] call tmf_AI_fnc_huntInit;}; _this call bis_fnc_moduleInit;";
     };
     

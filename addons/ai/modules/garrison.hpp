@@ -63,7 +63,8 @@ class GVAR(garrisonQuantity) : Module_F
     isTriggerActivated = 1;
     isDisposable = 0; // broken in EDEN;
     canSetArea=1;
-    class EventHandlers {
+    class EventHandlers: EventHandlers {
+        class CBA_Extended_EventHandlers: CBA_Extended_EventHandlers_base {};
         init = "if(isServer && !is3DEN) then {[{_this call tmf_AI_fnc_garrisonQuantity;}, [_this select 0,[],false]] call CBA_fnc_execNextFrame;};_this call bis_fnc_moduleInit;";
     };
     class AttributeValues {

@@ -11,6 +11,7 @@ class GVAR(wavespawn) : Module_F {
     isDisposable = 0;
 
     class EventHandlers: EventHandlers {
+        class CBA_Extended_EventHandlers: CBA_Extended_EventHandlers_base {};
         init = "if(isServer && !is3DEN) then {[{_this call tmf_AI_fnc_waveInit;}, [_this select 0,[],false]] call CBA_fnc_execNextFrame;};_this call bis_fnc_moduleInit;";
     };
 
