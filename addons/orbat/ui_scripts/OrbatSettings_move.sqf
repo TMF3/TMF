@@ -37,41 +37,6 @@ with uiNamespace do {
     private _rootEntry = (OrbatSettings_Array select _idx) select 1;
     {
         private _value = _x;
-        if (_value isEqualType objNull) then {
-            // Units are shown under their own group, so they move among its units with a marker
-            private _siblings = [];
-            {
-                private _markerEntry = ([_x, "TMF_SpecialistMarker"] call fn_getDraft) select 0;
-                if (_markerEntry isEqualType "") then { _markerEntry = call compile _markerEntry; };
-                if ((_markerEntry param [0, ""]) != "") then {
-                    _siblings pushBack [_markerEntry param [2, 0], _forEachIndex, _x, _markerEntry];
-                };
-            } forEach (units group _value);
-            _siblings sort true;
-            private _order = _siblings apply {_x select 2};
-            private _index = _order find _value;
-            if (_index == -1) then { continue };
-            private _newIndex = switch (_mode) do {
-                case "moveTop": {0};
-                case "moveBottom": {count _order - 1};
-                case "moveUp": {(_index - 1) max 0};
-                default {(_index + 1) min (count _order - 1)};
-            };
-            private _neighbour = _order select _newIndex;
-            if (_mode in ["moveUp", "moveDown"] && {_neighbour isNotEqualTo _value} && {_neighbour in _moveValues}) then { continue };
-            _order deleteAt _index;
-            _order insert [_newIndex, [_value]];
-            // Store the new order as sort IDs 0, 1, 2...
-            {
-                private _unit = _x;
-                private _markerEntry = +((_siblings select (_siblings findIf {(_x select 2) isEqualTo _unit})) select 3);
-                if ((_markerEntry param [2, -1]) != _forEachIndex) then {
-                    _markerEntry set [2, _forEachIndex];
-                    [_unit, "TMF_SpecialistMarker", str _markerEntry] call fn_setDraft;
-                };
-            } forEach _order;
-            continue;
-        };
         private _toPlace = [];
         private _reserveId = (_rootEntry select 0) select 0;
         private _playableUnits = (playableUnits+switchableUnits+[player]);
@@ -84,6 +49,20 @@ with uiNamespace do {
                 } else {
                     _toPlace pushBack [_reserveId, _x];
                 };
+                {
+                    private _markerEntry = ([_x, "TMF_SpecialistMarker"] call fn_getDraft) # 0;
+                    if (_markerEntry isEqualType "") then { _markerEntry = call compile _markerEntry; };
+                    if (count _markerEntry > 0) then {
+                        _markerEntry params ["_mTexture"];
+                        if (_mTexture != "") then {
+                            if (_var != -1) then {
+                                _toPlace pushBack [_var, _x];
+                            } else {
+                                _toPlace pushBack [_reserveId, _x];
+                            };
+                        };
+                    };
+                } forEach (units _x);
             };
         } forEach _relevantGroups;
         //Find existing IDs in the tree.
