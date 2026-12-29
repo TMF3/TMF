@@ -12,6 +12,8 @@ cacheAllPlayerGroups = allGroups select {(units _x) findIf {_x in _playableUnits
 OrbatSettings_drafts = createHashMap; // See fn_setDraft
 OrbatSettings_treeBin = nil; // See refreshTree
 OrbatSettings_moveItems = nil;
+OrbatSettings_search = "";
+OrbatSettings_moveSearch = "";
 
 _ctrlGroup ctrlAddEventHandler ["SetFocus",{with uiNamespace do {OrbatSettings_ctrlGroup = _this select 0;};}];
 {(_ctrlGroup controlsGroupCtrl _x) ctrlShow true;} forEach (MAIN_IDCS);

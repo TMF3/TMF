@@ -3,9 +3,9 @@
 params ["_mode",["_params",[]]];
 
 //idcs for various controls, as to hide/show them as needed.
-#define MAIN_IDCS [102,104,105,106,107,124,125,126,127,128]
+#define MAIN_IDCS [101,102,104,105,106,107,124,125,126,127,128,129,130]
 #define EDIT_IDCS [109,110,111,112,113,114,115,116,117,118,119,122,123]
-#define MOVE_IDCS [120,108,121]
+#define MOVE_IDCS [120,108,121,131,132]
 
 /*
 TODO
@@ -106,6 +106,40 @@ switch _mode do {
     };
     case "editOrbatEntryClickOkay":{
        #include "OrbatSettings_editOrbatEntryClickOkay.sqf"
+    };
+    case "buildMoveTree": {
+       #include "OrbatSettings_buildMoveTree.sqf"
+    };
+    // Search boxes, see refreshTree and buildMoveTree
+    case "searchChanged": {
+        _params params ["", "_text"];
+        with uiNamespace do {
+            if (_text isEqualTo OrbatSettings_search) exitWith {};
+            OrbatSettings_search = _text;
+            ["refreshTree"] call OrbatSettings_script;
+        };
+    };
+    case "searchClear": {
+        with uiNamespace do {
+            (OrbatSettings_ctrlGroup controlsGroupCtrl 129) ctrlSetText "";
+            OrbatSettings_search = "";
+            ["refreshTree"] call OrbatSettings_script;
+        };
+    };
+    case "moveSearchChanged": {
+        _params params ["", "_text"];
+        with uiNamespace do {
+            if (_text isEqualTo OrbatSettings_moveSearch) exitWith {};
+            OrbatSettings_moveSearch = _text;
+            ["buildMoveTree"] call OrbatSettings_script;
+        };
+    };
+    case "moveSearchClear": {
+        with uiNamespace do {
+            (OrbatSettings_ctrlGroup controlsGroupCtrl 131) ctrlSetText "";
+            OrbatSettings_moveSearch = "";
+            ["buildMoveTree"] call OrbatSettings_script;
+        };
     };
     case "treeMoveClick": {
        #include "OrbatSettings_treeMoveClick.sqf"

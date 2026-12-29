@@ -5,6 +5,8 @@
 #define ORBAT_BUTTON_W ((ORBAT_W - 3 * ORBAT_GAP) / 4)
 #define ORBAT_ARROW_W (1.2 * SIZE_M)
 #define ORBAT_TREE_Y 3.75
+#define ORBAT_HALF_W ((ORBAT_W - ORBAT_GAP) / 2)
+#define ORBAT_ICON_W SIZE_M
 
 class ORBATSettings : Toolbox
 {
@@ -51,10 +53,38 @@ class ORBATSettings : Toolbox
             idc = 101;
             x = QUOTE(SIZE_M * GRID_W);
             y = QUOTE(1.25 * SIZE_M * GRID_H);
-            w = QUOTE(ORBAT_W * GRID_W);
+            w = QUOTE(ORBAT_HALF_W * GRID_W);
             h = QUOTE(SIZE_M * GRID_H);
             onLBSelChanged = "['orbatComboChanged',_this] call (uinamespace getvariable 'ORBATSettings_script');";
             tooltip = "The side or faction whose ORBAT you are editing. Only sides and factions with playable units are listed.";
+        };
+
+        // Search next to the side/faction dropdown, filters as you type
+        class TreeSearch : ctrlEdit
+        {
+            idc = 129;
+            x = QUOTE((SIZE_M + ORBAT_HALF_W + ORBAT_GAP) * GRID_W);
+            y = QUOTE(1.25 * SIZE_M * GRID_H);
+            w = QUOTE((ORBAT_HALF_W - ORBAT_ICON_W - ORBAT_GAP) * GRID_W);
+            h = QUOTE(SIZE_M * GRID_H);
+            onEditChanged = "['searchChanged',_this] call (uinamespace getvariable 'ORBATSettings_script');";
+            tooltip = "Search the ORBAT. A match shows everything under it.";
+        };
+        class TreeSearchClear : ctrlButtonPictureKeepAspect
+        {
+            idc = 130;
+            text = "\a3\3DEN\Data\Displays\Display3DEN\search_end_ca.paa";
+            x = QUOTE((SIZE_M + ORBAT_W - ORBAT_ICON_W) * GRID_W);
+            y = QUOTE(1.25 * SIZE_M * GRID_H);
+            w = QUOTE(ORBAT_ICON_W * GRID_W);
+            h = QUOTE(SIZE_M * GRID_H);
+            colorBackground[] = {0,0,0,0.3};
+            colorBackgroundActive[] = {1,1,1,0.15};
+            colorFocused[] = {0,0,0,0.3};
+            colorText[] = {1,1,1,0.8};
+            colorTextActive[] = {1,1,1,1};
+            onButtonClick = "['searchClear',_this] call (uinamespace getvariable 'ORBATSettings_script');";
+            tooltip = "Clear the search";
         };
 
         class TreeMove : ctrlButton
@@ -164,11 +194,23 @@ class ORBATSettings : Toolbox
         {
             idc = 120;
             text = "Select the new parent (double click)";
-            w = QUOTE(ORBAT_W * GRID_W);
+            w = QUOTE(ORBAT_HALF_W * GRID_W);
             x = QUOTE(SIZE_M * GRID_W);
             style = ST_LEFT;
             y = QUOTE(1.25 * SIZE_M * GRID_H);
             tooltip = "Hierarchy tree of ORBAT";
+        };
+
+        class MoveSearch : TreeSearch
+        {
+            idc = 131;
+            onEditChanged = "['moveSearchChanged',_this] call (uinamespace getvariable 'ORBATSettings_script');";
+            tooltip = "Search for the new parent";
+        };
+        class MoveSearchClear : TreeSearchClear
+        {
+            idc = 132;
+            onButtonClick = "['moveSearchClear',_this] call (uinamespace getvariable 'ORBATSettings_script');";
         };
 
         class MoveTree : ctrlTree
