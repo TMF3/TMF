@@ -15,7 +15,8 @@ private _maxWeightKG = ACE_MASSTOKG(_maxWeight);
 private _output = [];
 
 #undef GETGEAR
-#define GETGEAR(var) [_config >> var] call CFUNC(getCfgEntryFromPath)
+// A missing entry (e.g. no magazines[]) reads as nil, so default it to an empty array
+#define GETGEAR(var) ([[_config >> var] call CFUNC(getCfgEntryFromPath)] param [0, []])
 
 private _fnc_checkExists = {
     params ["_subarray","_config"];
