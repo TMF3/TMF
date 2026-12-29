@@ -19,3 +19,4 @@ class CfgPatches
 #include "CfgEventHandlers.hpp"
 
 #include "display3DEN.hpp"
+#include "displayRenamer.hpp"

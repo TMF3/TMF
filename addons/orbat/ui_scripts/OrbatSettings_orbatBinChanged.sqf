@@ -14,7 +14,7 @@ private _text = [
     "Split the ORBAT by faction instead of side?<br/><br/>Each faction gets a copy of the hierarchy of its side, with its own groups in it.",
     "Split the ORBAT by side instead of faction?<br/><br/>Each side gets the hierarchy of its factions. If a side has several factions, each one keeps its own branch."
 ] select _toSides;
-uiNamespace setVariable ["OrbatSettings_switch", [ctrlParentControlsGroup _ctrlBin, _toSides]];
+uiNamespace setVariable ["OrbatSettings_switch", [_toSides]];
 [
     _text + "<br/><br/>Check the hierarchy afterwards. The mission does not change until you press OK in the ORBAT settings, and Cancel there undoes the switch.",
     "Switch ORBAT hierarchy",

@@ -10,9 +10,12 @@ _playableUnits pushBackUnique player;
 cacheAllPlayerGroups = allGroups select {(units _x) findIf {_x in _playableUnits} != -1};
 
 OrbatSettings_drafts = createHashMap; // See fn_setDraft
+OrbatSettings_treeBin = nil; // See refreshTree
+OrbatSettings_moveItems = nil;
+OrbatSettings_search = "";
+OrbatSettings_moveSearch = "";
 
 _ctrlGroup ctrlAddEventHandler ["SetFocus",{with uiNamespace do {OrbatSettings_ctrlGroup = _this select 0;};}];
-_ctrlGroup ctrlAddEventHandler ["KillFocus",{with uiNamespace do {OrbatSettings_ctrlGroup = nil;};}];
 {(_ctrlGroup controlsGroupCtrl _x) ctrlShow true;} forEach (MAIN_IDCS);
 {(_ctrlGroup controlsGroupCtrl _x) ctrlShow false;} forEach (EDIT_IDCS);
 {(_ctrlGroup controlsGroupCtrl _x) ctrlShow false;} forEach (MOVE_IDCS);
@@ -77,7 +80,6 @@ if (count OrbatSettings_array > 0) then {
 
 
 private _ctrlBin = _ctrlGroup controlsGroupCtrl 100;
-private _ctrlToggle = _ctrlGroup controlsGroupCtrl 101;
 private _ctrlTree = _ctrlGroup controlsGroupCtrl 102;
 
 OrbatFactionsPresent = [];
@@ -89,7 +91,6 @@ OrbatSidesPresent = [];
 } forEach cacheAllPlayerGroups;
 
 
-private _string = "";
 private _found = false;
 //Open on last open thing if valid.
 if (!isNil "OrbatSelection") then {
@@ -111,14 +112,7 @@ if (!_found) then {
     };
 };
 _ctrlBin lbSetCurSel (parseNumber !(OrbatSelection isEqualType east)); // 0: side, 1: faction
-if (OrbatSelection isEqualType east) then {
-    _string = OrbatSelection call EFUNC(common,sideToString);
-};
-if (OrbatSelection isEqualType "") then {
-    _string = getText (configFile >> "CfgFactionClasses" >> OrbatSelection >> "displayName");
-};
-
-_ctrlToggle ctrlSetText format["< %1 >", _string];
+call fn_fillBinCombo;
 
 
 

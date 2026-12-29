@@ -10,7 +10,6 @@ class Attributes
         };
     };
     #include "attr_team.hpp"
-    #include "attr_renamer.hpp"
     #include "attr_twGroupMarker.hpp"
     #include "attr_twUnitMarker.hpp"
     #include "attr_orbatSettings.hpp"

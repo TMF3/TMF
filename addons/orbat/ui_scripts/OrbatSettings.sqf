@@ -3,9 +3,9 @@
 params ["_mode",["_params",[]]];
 
 //idcs for various controls, as to hide/show them as needed.
-#define MAIN_IDCS [102,103,104,105,106,107,124,125,126,127]
+#define MAIN_IDCS [101,102,104,105,106,107,124,125,126,127,128,129,130]
 #define EDIT_IDCS [109,110,111,112,113,114,115,116,117,118,119,122,123]
-#define MOVE_IDCS [120,108,121]
+#define MOVE_IDCS [120,108,121,131,132]
 
 /*
 TODO
@@ -60,6 +60,37 @@ fn_setDraft = {
     (uiNamespace getVariable "OrbatSettings_drafts") set [[get3DENEntityID _entity, _attribute], [_entity, _value]];
 };
 
+// Fills the side/faction dropdown with the bins of the current mode and selects OrbatSelection
+fn_fillBinCombo = {
+    private _ctrlCombo = OrbatSettings_ctrlGroup controlsGroupCtrl 101;
+    OrbatSettings_fillingCombo = true; // lbSetCurSel fires LBSelChanged
+    lbClear _ctrlCombo;
+    private _bins = +([OrbatFactionsPresent, OrbatSidesPresent] select (OrbatSelection isEqualType east));
+    _bins pushBackUnique OrbatSelection;
+    {
+        private _index = -1;
+        if (_x isEqualType east) then {
+            _index = _ctrlCombo lbAdd (_x call EFUNC(common,sideToString));
+        } else {
+            private _config = configFile >> "CfgFactionClasses" >> _x;
+            _index = _ctrlCombo lbAdd getText (_config >> "displayName");
+            _ctrlCombo lbSetPicture [_index, getText (_config >> "icon")];
+        };
+        if (_x isEqualTo OrbatSelection) then { _ctrlCombo lbSetCurSel _index; };
+    } forEach _bins;
+    OrbatSettings_comboBins = _bins;
+    OrbatSettings_fillingCombo = false;
+};
+
+// The button next to a search box shows a magnifier while the box is empty, and clears it once there is text
+fn_updateSearchIcon = {
+    params ["_idcButton", "_text"];
+    private _empty = trim _text == "";
+    private _ctrlButton = OrbatSettings_ctrlGroup controlsGroupCtrl _idcButton;
+    _ctrlButton ctrlSetText (["\a3\3DEN\Data\Displays\Display3DEN\search_end_ca.paa", "\a3\3DEN\Data\Displays\Display3DEN\search_start_ca.paa"] select _empty);
+    _ctrlButton ctrlSetTooltip (["Clear the search", "Type in the box to search"] select _empty);
+};
+
 switch _mode do {
     case "onLoad": {
        #include "OrbatSettings_onLoad.sqf"
@@ -67,8 +98,8 @@ switch _mode do {
     case "refreshTree": {
        #include "OrbatSettings_refreshTree.sqf"
     };
-    case "orbatToggleButton": {
-       #include "OrbatSettings_orbatToggleButton.sqf"
+    case "orbatComboChanged": {
+       #include "OrbatSettings_orbatComboChanged.sqf"
     };
     case "treeDelClick": {
        #include "OrbatSettings_treeDelClick.sqf"
@@ -84,6 +115,46 @@ switch _mode do {
     };
     case "editOrbatEntryClickOkay":{
        #include "OrbatSettings_editOrbatEntryClickOkay.sqf"
+    };
+    case "buildMoveTree": {
+       #include "OrbatSettings_buildMoveTree.sqf"
+    };
+    // Search boxes, see refreshTree and buildMoveTree
+    case "searchChanged": {
+        _params params ["", "_text"];
+        with uiNamespace do {
+            if (_text isEqualTo OrbatSettings_search) exitWith {};
+            OrbatSettings_search = _text;
+            [130, _text] call fn_updateSearchIcon;
+            ["refreshTree"] call OrbatSettings_script;
+        };
+    };
+    case "searchClear": {
+        with uiNamespace do {
+            (OrbatSettings_ctrlGroup controlsGroupCtrl 129) ctrlSetText "";
+            ctrlSetFocus (OrbatSettings_ctrlGroup controlsGroupCtrl 129);
+            OrbatSettings_search = "";
+            [130, ""] call fn_updateSearchIcon;
+            ["refreshTree"] call OrbatSettings_script;
+        };
+    };
+    case "moveSearchChanged": {
+        _params params ["", "_text"];
+        with uiNamespace do {
+            if (_text isEqualTo OrbatSettings_moveSearch) exitWith {};
+            OrbatSettings_moveSearch = _text;
+            [132, _text] call fn_updateSearchIcon;
+            ["buildMoveTree"] call OrbatSettings_script;
+        };
+    };
+    case "moveSearchClear": {
+        with uiNamespace do {
+            (OrbatSettings_ctrlGroup controlsGroupCtrl 131) ctrlSetText "";
+            ctrlSetFocus (OrbatSettings_ctrlGroup controlsGroupCtrl 131);
+            OrbatSettings_moveSearch = "";
+            [132, ""] call fn_updateSearchIcon;
+            ["buildMoveTree"] call OrbatSettings_script;
+        };
     };
     case "treeMoveClick": {
        #include "OrbatSettings_treeMoveClick.sqf"
