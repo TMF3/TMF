@@ -225,7 +225,6 @@ with uiNamespace do {
                     _ctrlTree tvSetPicture [_location, _icon];
                 } else {
                     if (_isVeh) then { _ctrlTree tvSetPicture [_location, getText (configOf _entry >> "picture")]; };
-                    _ctrlTree tvSetColor [_location, [1, 1, 1, 0.6]];
                     _tooltip = _tooltip + "\nNo map marker";
                 };
                 if ((([_entry, "TMF_OrbatParent"] call fn_getDraft) param [0, -1]) == -1) then {

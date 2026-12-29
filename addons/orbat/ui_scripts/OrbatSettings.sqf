@@ -60,6 +60,28 @@ fn_setDraft = {
     (uiNamespace getVariable "OrbatSettings_drafts") set [[get3DENEntityID _entity, _attribute], [_entity, _value]];
 };
 
+// Fills the side/faction dropdown with the bins of the current mode and selects OrbatSelection
+fn_fillBinCombo = {
+    private _ctrlCombo = OrbatSettings_ctrlGroup controlsGroupCtrl 101;
+    OrbatSettings_fillingCombo = true; // lbSetCurSel fires LBSelChanged
+    lbClear _ctrlCombo;
+    private _bins = +([OrbatFactionsPresent, OrbatSidesPresent] select (OrbatSelection isEqualType east));
+    if !(OrbatSelection in _bins) then { _bins pushBack OrbatSelection; };
+    {
+        private _index = -1;
+        if (_x isEqualType east) then {
+            _index = _ctrlCombo lbAdd (_x call EFUNC(common,sideToString));
+        } else {
+            private _config = configFile >> "CfgFactionClasses" >> _x;
+            _index = _ctrlCombo lbAdd getText (_config >> "displayName");
+            _ctrlCombo lbSetPicture [_index, getText (_config >> "icon")];
+        };
+        if (_x isEqualTo OrbatSelection) then { _ctrlCombo lbSetCurSel _index; };
+    } forEach _bins;
+    OrbatSettings_comboBins = _bins;
+    OrbatSettings_fillingCombo = false;
+};
+
 switch _mode do {
     case "onLoad": {
        #include "OrbatSettings_onLoad.sqf"
@@ -67,8 +89,8 @@ switch _mode do {
     case "refreshTree": {
        #include "OrbatSettings_refreshTree.sqf"
     };
-    case "orbatToggleButton": {
-       #include "OrbatSettings_orbatToggleButton.sqf"
+    case "orbatComboChanged": {
+       #include "OrbatSettings_orbatComboChanged.sqf"
     };
     case "treeDelClick": {
        #include "OrbatSettings_treeDelClick.sqf"

@@ -3,7 +3,7 @@
 #define ORBAT_W (ATTRIBUTE_TITLE_W + ATTRIBUTE_CONTENT_W - SIZE_M)
 #define ORBAT_GAP 1
 #define ORBAT_BUTTON_W ((ORBAT_W - 3 * ORBAT_GAP) / 4)
-#define ORBAT_ARROW_W (1.5 * SIZE_M)
+#define ORBAT_ARROW_W (1.2 * SIZE_M)
 #define ORBAT_TREE_Y 3.75
 
 class ORBATSettings : Toolbox
@@ -46,16 +46,15 @@ class ORBATSettings : Toolbox
 
             onToolboxSelChanged = "['orbatBinChanged',_this] call (uinamespace getvariable 'ORBATSettings_script');"; // missionnamespace setvariable ['Rank_value',_this select 1];
         };
-        class orbatToggleButton : ctrlButton
+        class orbatBinCombo : ctrlCombo
         {
             idc = 101;
-            text = "< Configure X >";
             x = QUOTE(SIZE_M * GRID_W);
             y = QUOTE(1.25 * SIZE_M * GRID_H);
             w = QUOTE(ORBAT_W * GRID_W);
             h = QUOTE(SIZE_M * GRID_H);
-            onButtonClick = "['orbatToggleButton',_this] call (uinamespace getvariable 'ORBATSettings_script');";
-            tooltip = "Toggle through the various sides/factions (Only toggles through sides/factions with playable units)";
+            onLBSelChanged = "['orbatComboChanged',_this] call (uinamespace getvariable 'ORBATSettings_script');";
+            tooltip = "The side or faction whose ORBAT you are editing. Only sides and factions with playable units are listed.";
         };
 
         class TreeMove : ctrlButton
@@ -117,6 +116,11 @@ class ORBATSettings : Toolbox
             y = QUOTE(ORBAT_TREE_Y * SIZE_M * GRID_H);
             w = QUOTE(ORBAT_ARROW_W * GRID_W);
             h = QUOTE(ORBAT_ARROW_W * GRID_H);
+            colorBackground[] = {0,0,0,0.3}; // Same as the tree, so the arrows don't outshine it
+            colorBackgroundActive[] = {1,1,1,0.15};
+            colorFocused[] = {0,0,0,0.3};
+            colorText[] = {1,1,1,0.8};
+            colorTextActive[] = {1,1,1,1};
             onButtonClick = "['moveTop',_this] call (uinamespace getvariable 'ORBATSettings_script');";
             tooltip = "Move the selected entries to the top.";
         };

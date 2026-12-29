@@ -78,7 +78,6 @@ if (count OrbatSettings_array > 0) then {
 
 
 private _ctrlBin = _ctrlGroup controlsGroupCtrl 100;
-private _ctrlToggle = _ctrlGroup controlsGroupCtrl 101;
 private _ctrlTree = _ctrlGroup controlsGroupCtrl 102;
 
 OrbatFactionsPresent = [];
@@ -90,7 +89,6 @@ OrbatSidesPresent = [];
 } forEach cacheAllPlayerGroups;
 
 
-private _string = "";
 private _found = false;
 //Open on last open thing if valid.
 if (!isNil "OrbatSelection") then {
@@ -112,14 +110,7 @@ if (!_found) then {
     };
 };
 _ctrlBin lbSetCurSel (parseNumber !(OrbatSelection isEqualType east)); // 0: side, 1: faction
-if (OrbatSelection isEqualType east) then {
-    _string = OrbatSelection call EFUNC(common,sideToString);
-};
-if (OrbatSelection isEqualType "") then {
-    _string = getText (configFile >> "CfgFactionClasses" >> OrbatSelection >> "displayName");
-};
-
-_ctrlToggle ctrlSetText format["< %1 >", _string];
+call fn_fillBinCombo;
 
 
 

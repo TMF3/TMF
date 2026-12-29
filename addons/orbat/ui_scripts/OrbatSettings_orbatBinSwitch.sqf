@@ -173,12 +173,7 @@ with uiNamespace do {
     {(OrbatSettings_ctrlGroup controlsGroupCtrl _x) ctrlShow true;} forEach (MAIN_IDCS);
     {(OrbatSettings_ctrlGroup controlsGroupCtrl _x) ctrlShow false;} forEach (EDIT_IDCS);
     {(OrbatSettings_ctrlGroup controlsGroupCtrl _x) ctrlShow false;} forEach (MOVE_IDCS);
-    private _string = if (_toSides) then {
-        OrbatSelection call EFUNC(common,sideToString)
-    } else {
-        getText (configFile >> "CfgFactionClasses" >> OrbatSelection >> "displayName")
-    };
-    (OrbatSettings_ctrlGroup controlsGroupCtrl 101) ctrlSetText format ["< %1 >", _string];
+    call fn_fillBinCombo;
     (OrbatSettings_ctrlGroup controlsGroupCtrl 100) lbSetCurSel (parseNumber !_toSides);
     ["refreshTree"] call OrbatSettings_script;
 };
