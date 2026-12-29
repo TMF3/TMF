@@ -214,7 +214,8 @@ with uiNamespace do {
                     _tooltip = "Group: " + _string;
                 };
                 if (_mName != "") then {
-                    _string = format ["%1  [%2]", _string, _mName];
+                    // Only show the marker text when it adds something, e.g. not "CSAT CO  [CSAT CO]"
+                    if (_mName != _string) then { _string = format ["%1  [%2]", _string, _mName]; };
                     _tooltip = _tooltip + "\nMarker: " + _mName;
                 };
                 private _location = _myLocation + [_ctrlTree tvAdd [_myLocation, _string]];
