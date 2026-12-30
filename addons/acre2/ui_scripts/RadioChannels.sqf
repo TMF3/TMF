@@ -45,6 +45,7 @@ params ["_mode", ["_params", []]];
 #define IDC_EDITOR_OK 105
 
 #define RADIO_CLASSNAMES ["ACRE_PRC343","ACRE_PRC148","ACRE_PRC152","ACRE_PRC117F","ACRE_PRC77","ACRE_SEM52SL","ACRE_BF888S"]
+#define RADIO_SHORT_NAMES ["343","148","152","117F","77","SEM 52","BF-888S"]
 // Radios that share channel numbers, as in GVAR(radioCoreSettings)
 #define RADIO_KINDS [["ACRE_PRC343"],["ACRE_PRC148","ACRE_PRC152","ACRE_PRC117F"],["ACRE_SEM52SL"],["ACRE_PRC77"],["ACRE_BF888S"]]
 
@@ -290,8 +291,7 @@ with uiNamespace do {
                     format ["Ch %1", _number + 1]
                 };
                 private _radioName = getText (configFile >> "CfgWeapons" >> _radio >> "displayName");
-                private _row = _ctrlList lnbAddRow ["", _numberText, _shortName, [_longName, format ["%1 (shared)", _longName]] select _shared];
-                _ctrlList lnbSetPicture [[_row, 0], getText (configFile >> "CfgWeapons" >> _radio >> "picture")];
+                private _row = _ctrlList lnbAddRow [RADIO_SHORT_NAMES param [RADIO_CLASSNAMES find _radio, _radio], _numberText, _shortName, [_longName, format ["%1 (shared)", _longName]] select _shared];
                 _ctrlList lnbSetTooltip [[_row, 0], format ["%1, %2 on the radio%3", _radioName, _numberText, ["", ". Shared: same frequency on every network"] select _shared]];
             } forEach _channels;
             RadioChannels_currentChannel = (RadioChannels_currentChannel max 0) min (count _channels - 1);

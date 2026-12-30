@@ -109,7 +109,7 @@ class RadioChannels : Toolbox
             drawSideArrows = 0;
             idcLeft = -1;
             idcRight = -1;
-            columns[] = {0, 0.07, 0.22, 0.45};
+            columns[] = {0, 0.11, 0.25, 0.47};
             disableOverflow = 1;
             colorBackground[] = {0,0,0,0.3};
             onLBSelChanged = "['channelSelChanged',_this] call (uiNamespace getVariable 'RadioChannels_script');";

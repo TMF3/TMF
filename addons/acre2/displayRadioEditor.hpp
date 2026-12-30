@@ -179,3 +179,27 @@ class GVAR(networkName) : GVAR(channelEditor)
         };
     };
 };
+
+class GVAR(babelName) : GVAR(networkName)
+{
+    onKeyDown = "params ['_display', '_key']; if (_key in [28, 156]) then { ['langNameOk', [_display]] call (uiNamespace getVariable 'BabelSettings_script'); true } else { false }";
+    class Controls : Controls
+    {
+        class Title : Title
+        {
+            text = "Add language";
+        };
+        class ShortTitle : ShortTitle
+        {
+            tooltip = "E.g. Russian";
+        };
+        class Short : Short
+        {
+            onEditChanged = "params ['_ctrl', '_text']; ((ctrlParent _ctrl) displayCtrl 105) ctrlEnable ((trim _text) != '');";
+        };
+        class ButtonOk : ButtonOk
+        {
+            onButtonClick = "['langNameOk', [ctrlParent (_this select 0)]] call (uiNamespace getVariable 'BabelSettings_script');";
+        };
+    };
+};
