@@ -1,0 +1,72 @@
+[project]
+site_name = "TMF Documentation"
+site_description = "Documentation for the Teamwork Mission Framework, an Arma 3 mission framework built for the Eden editor."
+site_url = "https://tmf3.github.io/TMF/"
+repo_url = "https://github.com/TMF3/TMF"
+repo_name = "TMF3/TMF"
+edit_uri = "edit/dev/docs/"
+docs_dir = "docs"
+site_dir = "site"
+copyright = "TMF is released under the Arma Public License Share-Alike (APL-SA)."
+
+nav = [
+  { "Home" = "index.md" },
+  { "Getting started" = [
+    "getting-started/install.md",
+    "getting-started/first-mission.md",
+  ] },
+  { "Mission making" = [
+    "mission-making/gear.md",
+    "mission-making/briefing.md",
+    "mission-making/radios.md",
+    "mission-making/orbat.md",
+    "mission-making/modules.md",
+  ] },
+  { "In game" = "in-game.md" },
+  { "Server admins" = "server-admins.md" },
+  { "Contributing" = "contributing.md" },
+]
+
+[project.theme]
+language = "en"
+features = [
+  "content.action.edit",
+  "content.code.annotate",
+  "content.code.copy",
+  "content.tabs.link",
+  "content.tooltips",
+  "navigation.footer",
+  "navigation.indexes",
+  "navigation.instant",
+  "navigation.path",
+  "navigation.sections",
+  "navigation.top",
+  "navigation.tracking",
+  "search.highlight",
+]
+
+[project.theme.icon]
+logo = "lucide/book-open"
+repo = "fontawesome/brands/github"
+
+[[project.theme.palette]]
+scheme = "default"
+primary = "blue grey"
+accent = "orange"
+toggle.icon = "lucide/sun"
+toggle.name = "Switch to dark mode"
+
+[[project.theme.palette]]
+scheme = "slate"
+primary = "blue grey"
+accent = "orange"
+toggle.icon = "lucide/moon"
+toggle.name = "Switch to light mode"
+
+[[project.extra.social]]
+icon = "fontawesome/brands/discord"
+link = "https://discord.gg/0uICmkBFR3w3dKbJ"
+
+[[project.extra.social]]
+icon = "fontawesome/brands/steam"
+link = "https://steamcommunity.com/sharedfiles/filedetails/?id=2049316130"
